@@ -136,6 +136,15 @@ const MIGRATIONS = [
   `ALTER TABLE pret ADD COLUMN compte_solde INTEGER NOT NULL DEFAULT 0`,
   // Icône d'un budget (D46) : nom du catalogue ou photo, comme pour une catégorie.
   `ALTER TABLE budget ADD COLUMN icone TEXT`,
+  // Récurrentes à la date (D47) : mois de création (les mois d'avant ne sont jamais réclamés ; les récurrentes
+  // existantes partent du mois en cours) et mois qu'on a choisi d'ignorer.
+  `ALTER TABLE recurrente ADD COLUMN depuis TEXT;
+   UPDATE recurrente SET depuis = strftime('%Y-%m', 'now', 'localtime');
+   CREATE TABLE recurrente_ignoree (
+     recurrente_id INTEGER NOT NULL REFERENCES recurrente(id) ON DELETE CASCADE,
+     mois TEXT NOT NULL,
+     PRIMARY KEY (recurrente_id, mois)
+   )`,
 ];
 
 export function migrer(db) {

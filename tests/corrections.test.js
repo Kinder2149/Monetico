@@ -31,6 +31,8 @@ test('D34 : les prêts créés avant la mise à jour passent pour mémoire', () 
   const db = new SQL.Database();
   const ancienne = creerBase(db);
   db.run('PRAGMA user_version = 8');
+  db.run('DROP TABLE recurrente_ignoree');
+  db.run('ALTER TABLE recurrente DROP COLUMN depuis');
   db.run('ALTER TABLE budget DROP COLUMN icone');
   db.run('ALTER TABLE pret DROP COLUMN compte_solde');
   const pm = depot.creerPorteMonnaie(ancienne, { nom: 'Courant', soldeDepart: 10000 });

@@ -99,9 +99,11 @@ function MenuOperation({ operation: o, ouvrir, fermer }) {
   );
 }
 
-// Liste d'opérations regroupées par jour, réutilisée par l'accueil.
-// `prevues` : récurrentes à valider, mêlées aux opérations (onglet « À venir ») ; `croissant` : plus proches d'abord.
-export function ListeOperations({ operations, ouvrir, vide, prevues = [], croissant = false }) {
+// Liste d'opérations regroupées par jour : la seule présentation des transactions de l'appli (D48),
+// utilisée par l'accueil, les opérations, le détail d'un budget et celui d'un graphique.
+// `prevues` : récurrentes à valider, mêlées aux opérations (onglet « À venir ») ; `croissant` : plus proches d'abord ;
+// `action(o)` : bouton ajouté à droite d'une ligne (ex. « Exclure » d'un budget) ; une opération `exclue` est grisée.
+export function ListeOperations({ operations, ouvrir, vide, prevues = [], croissant = false, action = null }) {
   const [menu, setMenu] = useState(null);
   const elements = [
     ...operations,
@@ -115,8 +117,10 @@ export function ListeOperations({ operations, ouvrir, vide, prevues = [], croiss
           <h2 className="titre-section">{libelleJour(jour)}</h2>
           <ul className="carte liste">
             {duJour.map((o) => (
-              <li key={o.prevue ? `prevue-${o.id}-${o.date}` : o.id}>
+              <li key={o.prevue ? `prevue-${o.id}-${o.date}` : o.id}
+                className={(action && !o.prevue ? 'avec-action' : '') + (o.exclue ? ' exclue' : '')}>
                 {o.prevue ? <LignePrevue prevue={o} /> : <LigneOperation operation={o} ouvrir={ouvrir} menu={setMenu} />}
+                {action && !o.prevue && action(o)}
               </li>
             ))}
           </ul>
@@ -220,7 +224,7 @@ function recurrentesPrevues(base, compteId, jour) {
   const demain = decaler(jour, 1);
   return [jour, decalerMois(`${moisDe(jour)}-01`, 1)].flatMap((dansLeMois) =>
     recurrentesAValider(base, moisDe(dansLeMois))
-      .filter((r) => porteMonnaieId === null || r.porteMonnaieId === porteMonnaieId)
+      .filter((r) => compteId === null || r.porteMonnaieId === compteId)
       .map((r) => {
         const prevu = jourPrevu(r.jour, dansLeMois);
         return { ...r, date: prevu < demain ? demain : prevu };

@@ -1,5 +1,6 @@
 // Lectures et écritures métier. Les montants sont en centimes.
 import { cleNom, PARENTS_IMPORT } from '../logique/importMoneyLover.js';
+import { aujourdhui, decalerMois, jourPrevu, moisDe } from '../logique/dates.js';
 
 // Tri alphabétique français (accents compris : « Électricité » avant « Internet »).
 const parNom = (a, b) => a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' });
@@ -178,7 +179,7 @@ export function exclureDuBudget(base, budgetId, operationId, exclue) {
 
 export function listerRecurrentes(base) {
   return base.lire(
-    `SELECT r.id, r.type, r.montant, r.jour, r.note,
+    `SELECT r.id, r.type, r.montant, r.jour, r.note, r.depuis,
             r.categorie_id AS categorieId, c.nom AS categorie, c.icone AS icone, parent.nom AS categorieParent,
             r.porte_monnaie_id AS porteMonnaieId, p.nom AS porteMonnaie
      FROM recurrente r
@@ -194,8 +195,8 @@ const valeursRecurrente = ({ type, montant, categorieId, porteMonnaieId, jour, n
 
 export function creerRecurrente(base, recurrente) {
   return base.ecrire(
-    `INSERT INTO recurrente (type, montant, categorie_id, porte_monnaie_id, jour, note)
-     VALUES (?, ?, ?, ?, ?, ?)`, valeursRecurrente(recurrente)
+    `INSERT INTO recurrente (type, montant, categorie_id, porte_monnaie_id, jour, note, depuis)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`, [...valeursRecurrente(recurrente), moisDe(aujourdhui())]
   );
 }
 
@@ -211,10 +212,35 @@ export function supprimerRecurrente(base, id) {
   base.ecrire('DELETE FROM recurrente WHERE id = ?', [id]);
 }
 
-// Récurrentes pas encore validées pour le mois `mois` (« AAAA-MM »).
+// Récurrentes pas encore traitées (ni validées, ni ignorées) pour le mois `mois` (« AAAA-MM »).
 export function recurrentesAValider(base, mois) {
-  const validees = new Set(base.lire('SELECT recurrente_id AS id FROM recurrente_validation WHERE mois = ?', [mois]).map((v) => v.id));
-  return listerRecurrentes(base).filter((r) => !validees.has(r.id));
+  const traitees = new Set(base.lire(
+    `SELECT recurrente_id AS id FROM recurrente_validation WHERE mois = ?
+     UNION SELECT recurrente_id FROM recurrente_ignoree WHERE mois = ?`, [mois, mois]
+  ).map((v) => v.id));
+  return listerRecurrentes(base).filter((r) => !traitees.has(r.id));
+}
+
+// Récurrentes à traiter maintenant (D47) : le jour prévu est arrivé (aujourd'hui compris), pour le mois en cours
+// comme pour les mois précédents depuis leur création. Chaque élément porte son `mois` et sa `date` prévue.
+export function recurrentesDues(base, jour) {
+  const traitees = new Set(base.lire(
+    `SELECT recurrente_id AS id, mois FROM recurrente_validation
+     UNION SELECT recurrente_id, mois FROM recurrente_ignoree`
+  ).map((v) => `${v.id}|${v.mois}`));
+  const dues = [];
+  for (const r of listerRecurrentes(base)) {
+    for (let mois = r.depuis ?? moisDe(jour); mois <= moisDe(jour); mois = moisDe(decalerMois(`${mois}-01`, 1))) {
+      const date = jourPrevu(r.jour, `${mois}-01`);
+      if (date <= jour && !traitees.has(`${r.id}|${mois}`)) dues.push({ ...r, mois, date });
+    }
+  }
+  return dues.sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+}
+
+// « Ignorer ce mois » : la récurrente n'est plus réclamée pour ce mois, sans créer d'opération.
+export function ignorerRecurrente(base, recurrenteId, mois) {
+  base.ecrire('INSERT OR IGNORE INTO recurrente_ignoree (recurrente_id, mois) VALUES (?, ?)', [recurrenteId, mois]);
 }
 
 // Valider = créer l'opération à la date réelle d'encaissement ; c'est seulement là que le solde change.

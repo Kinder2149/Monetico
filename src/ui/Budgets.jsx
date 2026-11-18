@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Feuille, Champ, Message, useRetour } from './Commun.jsx';
+import { Feuille, PagePleine, Champ, Message, useRetour } from './Commun.jsx';
+import { ListeOperations } from './Operations.jsx';
 import { Pastille, ChoixIcone } from './Categories.jsx';
 import {
   formaterEuros, lireMontant, montantPourSaisie, etatBudget, historiqueBudget, argentDisponible, repartitionBudgets,
@@ -58,7 +59,7 @@ function FenetreCategories({ base, choisies, choisir, fermer }) {
   return (
     <div className="fenetre-plein" role="dialog" aria-label="Catégories suivies">
       <div className="entete-plein">
-        <button type="button" className="retour" aria-label="Fermer" onClick={fermer}>←</button>
+        <button type="button" className="retour" aria-label="Retour" onClick={fermer}>‹</button>
         <h2>Catégories suivies</h2>
       </div>
       <label className="champ recherche">
@@ -250,7 +251,7 @@ function moisDuBudget(base, b) {
 }
 
 // Détail d'un budget : les dépenses comptées (chacune excluable, D9) et l'historique mois par mois (D46).
-function Detail({ base, budget: b, modifier, fermer, rafraichir }) {
+function Detail({ base, budget: b, modifier, fermer, rafraichir, ouvrir }) {
   const historique = historiqueBudget(b.maximum, moisDuBudget(base, b));
 
   function basculer(o) {
@@ -259,31 +260,19 @@ function Detail({ base, budget: b, modifier, fermer, rafraichir }) {
   }
 
   return (
-    <Feuille titre={b.nom} fermer={fermer}>
-      <p className="texte-2 periode">{libellePeriode(b.periode)}</p>
-      <BarreBudget budget={b} />
-      <button className="bouton secondaire espace" onClick={modifier}>Modifier le budget</button>
+    <PagePleine titre={b.nom} fermer={fermer}>
+      <div className="carte">
+        <p className="texte-2 periode">{libellePeriode(b.periode)}</p>
+        <BarreBudget budget={b} />
+      </div>
+      <button className="bouton secondaire" onClick={modifier}>Modifier le budget</button>
       <h3 className="titre-section">Dépenses de la période</h3>
-      {b.depenses.length === 0 ? (
-        <p className="texte-2">Aucune dépense dans ces catégories pour l'instant.</p>
-      ) : (
-        <ul className="liste depenses-budget">
-          {b.depenses.map((o) => (
-            <li key={o.id} className={o.exclue ? 'exclue' : ''}>
-              <span className="ligne-nom">
-                {o.categorie}
-                <small className="texte-2 detail">{[libelleJour(o.date), o.note].filter(Boolean).join(' · ')}</small>
-              </span>
-              <span className="montant-budget">{formaterEuros(o.montant)}</span>
-              <button className="bouton-petit" onClick={() => basculer(o)}>
-                {o.exclue ? 'Réintégrer' : 'Exclure'}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+      <ListeOperations operations={b.depenses} ouvrir={ouvrir} vide="Aucune dépense dans ces catégories pour l'instant."
+        action={(o) => (
+          <button className="bouton-petit" onClick={() => basculer(o)}>{o.exclue ? 'Réintégrer' : 'Exclure'}</button>
+        )} />
       <h3 className="titre-section">Historique mois par mois</h3>
-      <ul className="liste historique-budget">
+      <ul className="carte liste historique-budget">
         {historique.map((h) => (
           <li key={h.periode.debut}>
             <span className="ligne-nom">
@@ -301,11 +290,11 @@ function Detail({ base, budget: b, modifier, fermer, rafraichir }) {
           </li>
         ))}
       </ul>
-    </Feuille>
+    </PagePleine>
   );
 }
 
-export default function Budgets({ base, rafraichir }) {
+export default function Budgets({ base, rafraichir, ouvrir }) {
   const [ouvert, setOuvert] = useState(null); // id du budget affiché
   const [edition, setEdition] = useState(null); // null, 'nouveau' ou un budget
   const budgets = budgetsEnCours(base);
@@ -327,7 +316,7 @@ export default function Budgets({ base, rafraichir }) {
       <button className="bouton" onClick={() => setEdition('nouveau')}>Créer un budget</button>
 
       {affiche && !edition && (
-        <Detail base={base} budget={affiche} rafraichir={rafraichir}
+        <Detail base={base} budget={affiche} rafraichir={rafraichir} ouvrir={ouvrir}
           modifier={() => setEdition(affiche)} fermer={() => setOuvert(null)} />
       )}
       {edition && (

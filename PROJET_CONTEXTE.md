@@ -3,7 +3,7 @@
 > Document de référence du projet. Toute décision figée est en section 6.
 > Ce qui n'est pas écrit ici n'est pas décidé : on demande à Kinder.
 
-Dernière mise à jour : 2026-11-18 — retouches D47 (récurrentes à la date) et D48 (charte et listes unifiées) figées ; critères du bloc H proposés, en attente de validation par Kinder (phase 5).
+Dernière mise à jour : 2026-11-18 — retouches D47 (récurrentes à la date) et D48 (charte et listes unifiées) codées, critères du bloc H validés par Kinder ; en attente de ses captures sur téléphone (phase 6).
 
 ---
 
@@ -18,6 +18,7 @@ PHASE : 6 Implémentation
   Étape : 8 à 13 Budgets, récurrentes, prêts, graphiques, icône galerie, réglages — Close — critère : critères de la section 10 vérifiés sur le téléphone virtuel le 2026-11-04 (écart de l'étape 12 accepté, D29)
   Étape : 14 Sauvegarde Google Drive — Codée, vérification à faire — critère : sans connexion Google l'appli fonctionne ; connecté, « Dernière sauvegarde : à l'instant » ; la sauvegarde suit chaque modification, « en attente » hors connexion, puis part seule ; restauration depuis le Drive (section 10, 7 critères)
   Étape : Corrections après test (D34 à D41) — Codées, vérifiées dans l'aperçu — critère : section 10, « Corrections après test »
+  Étape : Retouches D47 et D48 (bloc H) — Codées, 48 tests réussis, vérifiées dans l'aperçu ; captures de Kinder sur téléphone à faire — critère : section 10, « Retouches D47 et D48 »
   Étape : 15 Moneta sur PC — Planifiée — critère : voir section 10 (P9 à trancher avant)
 MISSION : Bloc D — Version ordinateur (étape 15) — En attente (1)
 SESSIONS : aucune
@@ -78,7 +79,7 @@ jamais vers un serveur de l'éditeur.
 - Données conservées dans le stockage interne du téléphone (IndexedDB de l'appli).
 - Police Manrope intégrée (`public/polices/`), aucun chargement en ligne.
 - Identifiant Android de l'appli : `fr.kinder.moneta` (définitif une fois publiée).
-- Tests automatiques : `tests/` (31 tests au 2026-11-17).
+- Tests automatiques : `tests/` (48 tests au 2026-11-18).
 - Partie Android écrite dans le projet : `GoogleDrivePlugin` (D33) et `PartagePlugin` (menu « Partager » d'Android pour l'export, D40), sans bibliothèque ajoutée.
 
 ## 4. Fonctionnalités (périmètre complet du produit)
@@ -189,6 +190,23 @@ Maquette de référence (écran d'accueil) : https://claude.ai/artifact/EPjjEzJ3
 - Bouton « + » central : carré arrondi 56 px, couleur principale, légère ombre, en relief dans la barre du bas.
 - Barre du bas : Accueil · Opérations · « + » · Budgets · Comptes.
 - Zones tactiles : 44 px minimum. Contrastes lisibles (4,5:1 minimum pour le texte).
+
+### Briques communes (D48)
+
+Chaque brique est construite une seule fois ; un écran ne refait jamais la sienne. Valeurs dans `src/style.css`, briques dans `src/ui/Commun.jsx` (et `ListeOperations` dans `Operations.jsx`).
+
+| Brique | Règle |
+|---|---|
+| **Écran** (onglet ou écran secondaire) | Marges 20 px en haut, 16 px sur les côtés. Titre 24 px gras, marge basse 18 px. Un écran secondaire a la flèche « ‹ » (44 px) à gauche du titre. |
+| **Page plein écran** (`PagePleine`) | Détail d'un budget, d'un prêt, d'un graphique. Même fond, mêmes marges, même titre et même flèche « ‹ » qu'un écran secondaire ; le contenu défile ; le bouton retour du téléphone la ferme. Les panneaux du bas s'ouvrent par-dessus. |
+| **Carte** | Fond blanc, coins 20 px, marge intérieure 16 px, 16 px d'espace dessous. Une carte cliquable n'a ni bordure ni ombre. |
+| **Titre de section** | 13 px, gras, majuscules, gris ; 20 px au-dessus (28 px hors d'un jour). |
+| **Ligne de transaction** (`ListeOperations`) | La seule présentation d'une opération, partout : dessin de la catégorie à gauche, nom en gras, sous-titre gris 12 px (catégorie parente · note · porte-monnaie), montant à droite (vert « + », rouge « − », gris pour un transfert). Lignes groupées par jour, une carte par jour, 56 px de haut au moins. Toucher = modifier ; appui long = Modifier / Dupliquer / Supprimer. Un bouton peut s'ajouter à droite (ex. « Exclure ») ; une ligne exclue est grisée et barrée. |
+| **Ligne de liste** (porte-monnaie, catégories, prêts, récurrentes) | Même ligne que ci-dessus : pastille à gauche, nom, valeur à droite, dans une carte ; séparateur fin entre lignes. |
+| **Panneau du bas** (`Feuille`) | Formulaires et confirmations : titre 18 px gras, champs de 48 px, bouton principal en bas. Jamais pour afficher une liste. |
+| **Fenêtre pleine page de choix** | Choix d'une catégorie : mêmes titre et flèche « ‹ » ; bouton de validation en bas. |
+| **Boutons** | Principal (vert, 48 px, pleine largeur) ; secondaire (gris menthe) ; « danger » (rouge, pour confirmer une suppression) ; « lien-danger » (texte rouge en bas d'un formulaire). Petit bouton (44 px) pour une action dans une ligne. |
+| **Montants** | Format français, vert pour une entrée, rouge pour une sortie ; jamais de couleur seule : le signe « + » ou « − » l'accompagne. |
 
 Écran d'accueil de référence (de haut en bas) : sélecteur de porte-monnaie + recherche ;
 solde total ; carte du mois (entrées, sorties) ; carte de budget avec barre ;
@@ -397,7 +415,7 @@ P1 (nom) se tranche avant la publication.
 - Bloc F — Transactions : (7) appui long → Dupliquer ouvre la création pré-remplie ; (8) filtre par compte et par catégorie (parent = sous-catégories comprises), totaux qui suivent ; (9) la date proposée est celle de la dernière saisie, un montant déjà saisi 2 fois propose sa catégorie, « car » propose « Carrefour » et remplit la catégorie ; (10) Catégories : parents repliés, la flèche déplie ; (11) glissement entre mois : le contenu suit le doigt puis finit en carrousel.
 - Bloc G — Graphiques et sauvegarde : (12) toucher une part du camembert ou sa ligne ouvre les transactions de cette catégorie, total égal à la part ; (13) toucher un point de la courbe donne date, solde, variation et les opérations du mois ; (14) « Sauvegarder maintenant » met à jour la date de dernière sauvegarde, ou affiche l'erreur exacte.
 
-**Retouches D47 et D48 (2026-11-18), critères proposés — à valider par Kinder avant tout code**
+**Retouches D47 et D48 (2026-11-18), critères validés par Kinder le 2026-11-18**
 - Bloc H1 — Charte et listes (D48) : (1) la section 5 décrit, pour chaque brique (en-tête de page, carte, ligne de transaction, fenêtre, boutons, espacements), l'aspect et les tailles ; (2) l'accueil, l'onglet Opérations, le détail d'un budget et le détail d'un graphique (part du camembert, point de la courbe) affichent la même ligne de transaction : dessin de la catégorie, nom, sous-titre, montant en vert ou rouge, cartes regroupées par jour ; (3) dans chacune de ces listes, toucher une transaction l'ouvre en modification, l'appui long propose Modifier / Dupliquer / Supprimer, et au retour les totaux du budget ou du graphique ont suivi ; (4) les écrans Comptes, Catégories, Budgets, Prêts, Récurrentes, Réglages et Saisie ont le même en-tête, les mêmes cartes, les mêmes boutons et les mêmes fenêtres : sur les captures de chaque écran, la liste des écarts à la charte est vide.
 - Bloc H2 — Récurrentes (D47) : (5) une récurrente prévue le 20 n'apparaît pas dans « À valider » avant le 20, et apparaît le 20 ; (6) Valider propose le jour prévu comme date, modifiable ; juste après, le solde du porte-monnaie et le « dépensé » du budget qui contient sa catégorie ont bougé du montant ; (7) tant qu'elle n'est pas validée, aucun solde ni budget ne change, et elle reste sur l'accueil les jours suivants, y compris le mois d'après si elle n'a pas été traitée ; (8) « Ignorer ce mois » la retire de l'accueil pour ce mois sans créer d'opération ; (9) elle revient le mois suivant à son jour prévu.
 

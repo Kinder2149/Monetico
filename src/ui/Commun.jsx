@@ -37,6 +37,21 @@ export function Feuille({ titre, fermer, children }) {
   );
 }
 
+// Page plein écran avec flèche de retour (D48) : détail d'un budget, d'un graphique…
+// Même en-tête et même fond que les écrans de l'appli ; le contenu défile.
+export function PagePleine({ titre, fermer, children }) {
+  useRetour(true, fermer);
+  return (
+    <div className="page-plein" role="dialog" aria-label={titre}>
+      <div className="entete-plein">
+        <button type="button" className="retour" aria-label="Retour" onClick={fermer}>‹</button>
+        <h2>{titre}</h2>
+      </div>
+      <div className="contenu-plein">{children}</div>
+    </div>
+  );
+}
+
 export function Champ({ libelle, ...props }) {
   return (
     <label className="champ">

@@ -1,5 +1,13 @@
 # CHANGELOG — Moneta
 
+## 2026-11-18 — Retouches après test, 3e série : code (D47, D48)
+
+- Listes de transactions : le détail d'un budget et celui d'un graphique (part du camembert, point de la courbe) reprennent la liste de l'onglet Opérations (dessin, cartes par jour, toucher pour modifier, appui long : Modifier / Dupliquer / Supprimer). Le bouton « Exclure » d'un budget reste à droite de la ligne ; une ligne exclue est grisée et barrée.
+- Pages : nouvelle page plein écran commune (budget, prêt, graphique) au même en-tête que les écrans (titre 24 px, flèche « ‹ »). Le détail d'un prêt passe de panneau à page. Une seule flèche de retour et une seule taille de titre dans toute l'appli. Charte écrite en section 5 (briques communes).
+- Récurrentes : la carte « À valider » n'apparaît qu'à partir du jour prévu, y compris pour les mois précédents non traités (depuis la création de la récurrente) ; nouveau bouton « Ignorer ce mois » (avec confirmation). Base : deux ajouts (mois de création, mois ignorés), données existantes conservées.
+- Défaut corrigé au passage : l'onglet « À venir » des opérations plantait dès qu'une récurrente était en attente.
+- 48 tests réussis (6 ajoutés pour D47). Vérifié dans l'aperçu avec des données de test ; pas encore sur le téléphone de Kinder.
+
 ## 2026-11-18 — Retouches après test, 3e série : cadrage (D47, D48)
 
 - Retours de Kinder : récurrentes à valider quand leur date arrive pour entrer dans le budget ; pages au design unifié ; listes de transactions illisibles (graphiques, budgets) à remettre au design habituel avec transactions cliquables.

@@ -3,10 +3,10 @@ import { Feuille, Champ, Message } from './Commun.jsx';
 import { Pastille } from './Categories.jsx';
 import { ChoixCategorie, ChoixPorteMonnaie } from './Saisie.jsx';
 import { formaterEuros, lireMontant, montantPourSaisie } from '../logique/argent.js';
-import { aujourdhui, jourPrevu, libelleJour } from '../logique/dates.js';
+import { aujourdhui, jourPrevu, libelleJour, nomDuMois } from '../logique/dates.js';
 import {
   listerRecurrentes, creerRecurrente, modifierRecurrente, supprimerRecurrente,
-  recurrentesAValider, validerRecurrente,
+  recurrentesDues, ignorerRecurrente, validerRecurrente,
 } from '../donnees/depot.js';
 
 const signe = (r) => (r.type === 'revenu' ? '+' : '−');
@@ -140,7 +140,7 @@ export default function Recurrentes({ base, porteMonnaie, rafraichir }) {
 
 // Validation avec la date réelle d'encaissement (jour prévu proposé).
 function Validation({ base, recurrente: r, mois, fermer, rafraichir }) {
-  const [date, setDate] = useState(jourPrevu(r.jour));
+  const [date, setDate] = useState(r.date ?? jourPrevu(r.jour));
   const [message, setMessage] = useState('');
 
   function valider(e) {
@@ -166,32 +166,54 @@ function Validation({ base, recurrente: r, mois, fermer, rafraichir }) {
   );
 }
 
-// Cartes « À valider » de l'accueil : récurrentes du mois en cours pas encore validées.
+// Cartes « À valider » de l'accueil (D47) : récurrentes dont le jour prévu est arrivé, ce mois-ci ou un mois
+// précédent, pas encore validées ni ignorées.
 export function AValider({ base, rafraichir }) {
   const [enValidation, setEnValidation] = useState(null);
-  const mois = aujourdhui().slice(0, 7);
-  const aValider = recurrentesAValider(base, mois);
+  const [aIgnorer, setAIgnorer] = useState(null);
+  const aValider = recurrentesDues(base, aujourdhui());
   if (aValider.length === 0) return null;
+
+  function ignorer() {
+    ignorerRecurrente(base, aIgnorer.id, aIgnorer.mois);
+    setAIgnorer(null);
+    rafraichir();
+  }
 
   return (
     <>
       {aValider.map((r) => (
-        <div key={r.id} className="carte a-valider">
+        <div key={`${r.id}-${r.mois}`} className="carte a-valider">
           <p className="titre-carte">À valider</p>
           <div className="ligne">
             <Pastille categorie={{ nom: r.categorie, icone: r.icone }} />
             <span className="ligne-nom">
               {r.categorie}
-              <small className="texte-2 detail">{[`Prévu ${libelleJour(jourPrevu(r.jour)).toLowerCase()}`, r.note].filter(Boolean).join(' · ')}</small>
+              <small className="texte-2 detail">{[`Prévu ${libelleJour(r.date).toLowerCase()}`, r.note].filter(Boolean).join(' · ')}</small>
             </span>
             <span className={couleur(r)}>{signe(r)} {formaterEuros(r.montant)}</span>
           </div>
-          <button className="bouton" onClick={() => setEnValidation(r)}>Valider</button>
+          <div className="actions">
+            <button className="bouton secondaire" onClick={() => setAIgnorer(r)}>Ignorer ce mois</button>
+            <button className="bouton" onClick={() => setEnValidation(r)}>Valider</button>
+          </div>
         </div>
       ))}
       {enValidation && (
-        <Validation base={base} recurrente={enValidation} mois={mois}
+        <Validation base={base} recurrente={enValidation} mois={enValidation.mois}
           fermer={() => setEnValidation(null)} rafraichir={rafraichir} />
+      )}
+      {aIgnorer && (
+        <Feuille titre="Ignorer ce mois ?" fermer={() => setAIgnorer(null)}>
+          <p className="texte-2">
+            « {aIgnorer.categorie} » ne sera pas comptée pour {nomDuMois(`${aIgnorer.mois}-01`)} : aucune opération n'est créée
+            et les soldes ne changent pas. Elle reviendra le mois suivant.
+          </p>
+          <div className="actions">
+            <button className="bouton secondaire" onClick={() => setAIgnorer(null)}>Annuler</button>
+            <button className="bouton" onClick={ignorer}>Ignorer</button>
+          </div>
+        </Feuille>
       )}
     </>
   );

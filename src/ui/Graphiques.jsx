@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Pastille } from './Categories.jsx';
-import { Feuille } from './Commun.jsx';
+import { PagePleine } from './Commun.jsx';
+import { ListeOperations } from './Operations.jsx';
 import { formaterEuros, partsCamembert, entreesSorties } from '../logique/argent.js';
-import { aujourdhui, bornesDuMois, decalerMois, libelleJour, moisCourt, nomDuMois } from '../logique/dates.js';
+import { aujourdhui, bornesDuMois, decalerMois, moisCourt, nomDuMois } from '../logique/dates.js';
 import { depensesParCategorie, soldeTotalAu, listerOperations } from '../donnees/depot.js';
 
 // Couleurs des parts : la couleur principale de la charte puis des teintes bien distinctes ; gris pour « Autres ».
@@ -28,33 +29,19 @@ function arc(debut, fin, r = 80, epaisseur = 28) {
 }
 
 // Liste en lecture seule des opérations derrière un graphique (D46), avec leur total.
-function DetailOperations({ titre, operations, fermer }) {
+function DetailOperations({ titre, operations, fermer, ouvrir }) {
   const { entrees, sorties } = entreesSorties(operations);
   return (
-    <Feuille titre={titre} fermer={fermer}>
+    <PagePleine titre={titre} fermer={fermer}>
       <p className="texte-2">
         {operations.length} opération(s) · {entrees > 0 && `+ ${formaterEuros(entrees)} `}{sorties > 0 && `− ${formaterEuros(sorties)}`}
       </p>
-      {operations.length === 0 ? <p className="vide">Aucune opération.</p> : (
-        <ul className="liste depenses-budget">
-          {operations.map((o) => (
-            <li key={o.id}>
-              <span className="ligne-nom">
-                {o.type === 'transfert' ? 'Transfert' : o.categorie}
-                <small className="texte-2 detail">{[libelleJour(o.date), o.note, o.porteMonnaie].filter(Boolean).join(' · ')}</small>
-              </span>
-              <span className={o.type === 'revenu' ? 'positif' : o.type === 'depense' ? 'negatif' : ''}>
-                {o.type === 'revenu' ? '+ ' : o.type === 'depense' ? '− ' : ''}{formaterEuros(o.montant)}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Feuille>
+      <ListeOperations operations={operations} ouvrir={ouvrir} vide="Aucune opération." />
+    </PagePleine>
   );
 }
 
-export function Camembert({ base }) {
+export function Camembert({ base, ouvrir }) {
   const [mois, setMois] = useState(aujourdhui());
   const [detail, setDetail] = useState(null); // part touchée
   const categories = depensesParCategorie(base, bornesDuMois(mois));
@@ -107,7 +94,7 @@ export function Camembert({ base }) {
         </>
       )}
       {detail && (
-        <DetailOperations titre={`${detail.nom} · ${nomDuMois(mois)}`} fermer={() => setDetail(null)}
+        <DetailOperations titre={`${detail.nom} · ${nomDuMois(mois)}`} fermer={() => setDetail(null)} ouvrir={ouvrir}
           operations={listerOperations(base, bornesDuMois(mois)).filter((o) => {
             if (o.type !== 'depense') return false;
             const groupe = o.categorieParentId ?? o.categorieId;
@@ -119,7 +106,7 @@ export function Camembert({ base }) {
 }
 
 // Solde total à la fin de chacun des 12 derniers mois (D22).
-export function CourbeSolde({ base }) {
+export function CourbeSolde({ base, ouvrir }) {
   const jour = aujourdhui();
   const [choisi, setChoisi] = useState(11); // point touché (11 = mois en cours)
   const [detail, setDetail] = useState(false);
@@ -166,17 +153,17 @@ export function CourbeSolde({ base }) {
         <span className="texte-2">Variation du mois : {variationMois < 0 ? '− ' : '+ '}{formaterEuros(Math.abs(variationMois))}</span>
         <button type="button" className="bouton secondaire" onClick={() => setDetail(true)}>Voir les opérations du mois</button>
       </div>
-      {detail && <DetailOperations titre={nomDuMois(pointChoisi.mois)} operations={operationsMois} fermer={() => setDetail(false)} />}
+      {detail && <DetailOperations titre={nomDuMois(pointChoisi.mois)} operations={operationsMois} fermer={() => setDetail(false)} ouvrir={ouvrir} />}
     </div>
   );
 }
 
 // Écran Graphiques (ouvert depuis la carte du mois de l'accueil, D27) : seulement ces deux graphiques (D11).
-export default function Graphiques({ base }) {
+export default function Graphiques({ base, ouvrir }) {
   return (
     <>
-      <Camembert base={base} />
-      <CourbeSolde base={base} />
+      <Camembert base={base} ouvrir={ouvrir} />
+      <CourbeSolde base={base} ouvrir={ouvrir} />
     </>
   );
 }

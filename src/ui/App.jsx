@@ -70,7 +70,7 @@ export default function App({ ouvrir }) {
   else if (!base) contenu = null;
   else if (page === 'categories') contenu = <Categories base={base} />;
   else if (page === 'reglages') contenu = <Reglages base={base} rafraichir={rafraichir} />;
-  else if (page === 'graphiques') contenu = <Graphiques base={base} />;
+  else if (page === 'graphiques') contenu = <Graphiques base={base} ouvrir={setSaisie} />;
   else if (page === 'prets') contenu = <Prets base={base} porteMonnaie={porteMonnaie} rafraichir={rafraichir} />;
   else if (page === 'recurrentes') contenu = <Recurrentes base={base} porteMonnaie={porteMonnaie} rafraichir={rafraichir} />;
   else if (actif === 'accueil') contenu = (
@@ -87,7 +87,7 @@ export default function App({ ouvrir }) {
       ouvrirCategories={() => setPage('categories')} ouvrirRecurrentes={() => setPage('recurrentes')}
       ouvrirPrets={() => setPage('prets')} />
   );
-  else contenu = <Budgets base={base} rafraichir={rafraichir} />;
+  else contenu = <Budgets base={base} rafraichir={rafraichir} ouvrir={setSaisie} />;
 
   return (
     <div className="appli">

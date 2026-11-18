@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Feuille, Champ, Message } from './Commun.jsx';
+import { Feuille, PagePleine, Champ, Message } from './Commun.jsx';
 import { ChoixPorteMonnaie } from './Saisie.jsx';
 import { formaterEuros, lireMontant, montantPourSaisie } from '../logique/argent.js';
 import { aujourdhui, libelleJour } from '../logique/dates.js';
@@ -122,29 +122,26 @@ function Detail({ base, pret: p, rembourser, modifier, fermer, rafraichir }) {
     rafraichir();
   }
 
-  if (aSupprimer) {
-    return (
-      <Feuille titre={aSupprimer === 'pret' ? 'Supprimer ce prêt ?' : 'Supprimer ce remboursement ?'} fermer={() => setASupprimer(null)}>
-        <p className="texte-2">
-          {aSupprimer === 'pret'
-            ? `Le prêt et ses remboursements seront supprimés${p.compteSolde ? ' ; les soldes reviendront comme avant le prêt' : ''}.`
-            : `Le remboursement de ${formaterEuros(aSupprimer.montant)} sera supprimé et le reste dû remontera d'autant.`}
-        </p>
-        <div className="actions">
-          <button className="bouton secondaire" onClick={() => setASupprimer(null)}>Annuler</button>
-          <button className="bouton danger" onClick={supprimer}>Supprimer</button>
-        </div>
-      </Feuille>
-    );
-  }
-
   return (
-    <Feuille titre={p.personne} fermer={fermer}>
+    <PagePleine titre={p.personne} fermer={fermer}>
+      {aSupprimer && (
+        <Feuille titre={aSupprimer === 'pret' ? 'Supprimer ce prêt ?' : 'Supprimer ce remboursement ?'} fermer={() => setASupprimer(null)}>
+          <p className="texte-2">
+            {aSupprimer === 'pret'
+              ? `Le prêt et ses remboursements seront supprimés${p.compteSolde ? ' ; les soldes reviendront comme avant le prêt' : ''}.`
+              : `Le remboursement de ${formaterEuros(aSupprimer.montant)} sera supprimé et le reste dû remontera d'autant.`}
+          </p>
+          <div className="actions">
+            <button className="bouton secondaire" onClick={() => setASupprimer(null)}>Annuler</button>
+            <button className="bouton danger" onClick={supprimer}>Supprimer</button>
+          </div>
+        </Feuille>
+      )}
       <p className="texte-2">
         {[`Prêté ${libelleJour(p.date).toLowerCase()}`, p.compteSolde ? `depuis ${p.porteMonnaie}` : 'pour mémoire (hors solde)', p.note]
           .filter(Boolean).join(' · ')}
       </p>
-      <div className="chiffres-pret">
+      <div className="carte chiffres-pret">
         <div><span className="texte-2">Prêté</span><strong>{formaterEuros(p.montant)}</strong></div>
         <div><span className="texte-2">Remboursé</span><strong className="positif">{formaterEuros(p.rembourse)}</strong></div>
         <div>
@@ -158,14 +155,16 @@ function Detail({ base, pret: p, rembourser, modifier, fermer, rafraichir }) {
       {p.remboursements.length === 0 ? (
         <p className="texte-2">Aucun pour l'instant.</p>
       ) : (
-        <ul className="liste depenses-budget">
+        <ul className="carte liste">
           {p.remboursements.map((r) => (
-            <li key={r.id}>
-              <span className="ligne-nom">
-                {libelleJour(r.date)}
-                {p.compteSolde && <small className="texte-2 detail">Sur {r.porteMonnaie}</small>}
-              </span>
-              <span className="positif">+ {formaterEuros(r.montant)}</span>
+            <li key={r.id} className="avec-action">
+              <div className="ligne">
+                <span className="ligne-nom">
+                  {libelleJour(r.date)}
+                  {p.compteSolde && <small className="texte-2 detail">Sur {r.porteMonnaie}</small>}
+                </span>
+                <span className="positif">+ {formaterEuros(r.montant)}</span>
+              </div>
               <button className="bouton-petit" onClick={() => setASupprimer(r)}>Supprimer</button>
             </li>
           ))}
@@ -176,7 +175,7 @@ function Detail({ base, pret: p, rembourser, modifier, fermer, rafraichir }) {
         <button className="bouton secondaire" onClick={modifier}>Modifier</button>
         <button className="bouton secondaire texte-danger" onClick={() => setASupprimer('pret')}>Supprimer</button>
       </div>
-    </Feuille>
+    </PagePleine>
   );
 }
 

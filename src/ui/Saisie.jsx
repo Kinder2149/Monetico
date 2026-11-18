@@ -26,7 +26,7 @@ export function FenetreCategories({ categories, choisie, prendre, fermer }) {
   return (
     <div className="fenetre-plein" role="dialog" aria-label="Choisir une catégorie">
       <div className="entete-plein">
-        <button type="button" className="retour" aria-label="Fermer" onClick={fermer}>←</button>
+        <button type="button" className="retour" aria-label="Retour" onClick={fermer}>‹</button>
         <h2>Choisir une catégorie</h2>
       </div>
       <label className="champ recherche">

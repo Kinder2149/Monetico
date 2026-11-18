@@ -1,5 +1,11 @@
 # CHANGELOG — Moneta
 
+## 2026-11-18 — Retouches après test, 3e série : cadrage (D47, D48)
+
+- Retours de Kinder : récurrentes à valider quand leur date arrive pour entrer dans le budget ; pages au design unifié ; listes de transactions illisibles (graphiques, budgets) à remettre au design habituel avec transactions cliquables.
+- Constat : la carte « À valider » apparaissait dès le 1er du mois ; les listes des graphiques et des budgets étaient des lignes simples, sans dessin ni toucher.
+- D47 (récurrentes à la date) et D48 (charte écrite, briques communes, listes identiques) figées. Critères du bloc H proposés dans la section 10. Aucun code.
+
 ## 2026-11-17 — Retouches après test sur téléphone, 2e série (D46)
 
 - Budgets : fenêtre de choix des catégories, icône, historique mois par mois, encadré « Argent disponible » à la création.

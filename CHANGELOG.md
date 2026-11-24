@@ -1,5 +1,11 @@
 # CHANGELOG — Moneta
 
+## 2026-11-24 — Bloc C : étape 14 validée par Kinder
+
+- APK de test refabriqué (Java 21 d'Android Studio) ; Kinder a testé les 6 manipulations de la sauvegarde Google Drive (connexion, envoi, mode avion, restauration, confirmation de remplacement) et les a validées par écrit.
+- Bloc C : étape 14 close ; bloc fusionné dans main, en attente de la capture de Kinder pour la fermeture (R11). Le bloc E peut démarrer (R29).
+- Aucun code modifié.
+
 ## 2026-11-24 — Feuille de route vers l'APK final : bloc G « Livraison » (Plan prêt)
 
 - Audit : 43 tests réussis ; seul un APK de test existe (version 1.0, sans signature de publication) ; aucune étape du plan ne produisait l'APK final.

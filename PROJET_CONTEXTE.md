@@ -13,19 +13,19 @@ Dernière mise à jour : 2026-11-24 — feuille de route vers l'APK final : bloc
 STATUT DU PROJET : En développement
 MISSION : Bloc A — Saisie de base (étapes 1 à 6) — Close
 MISSION : Bloc B — Import (étape 7) — Close
-MISSION : Bloc C — Le reste (étapes 8 à 14) — En implémentation (seule mission active, R29)
+MISSION : Bloc C — Le reste (étapes 8 à 14) — Fusionné dans main, en attente de la capture de Kinder (R29)
 PHASE : 6 Implémentation
   Étape : 8 à 13 Budgets, récurrentes, prêts, graphiques, icône galerie, réglages — Close — critère : critères de la section 10 vérifiés sur le téléphone virtuel le 2026-11-04 (écart de l'étape 12 accepté, D29)
-  Étape : 14 Sauvegarde Google Drive — Critère 1 vérifié sur le téléphone virtuel (2026-11-18) ; critères 2 à 7 : Kinder les teste lui-même avec sa connexion Google — critère : sans connexion Google l'appli fonctionne ; connecté, « Dernière sauvegarde : à l'instant » ; la sauvegarde suit chaque modification, « en attente » hors connexion, puis part seule ; restauration depuis le Drive (section 10, 7 critères)
+  Étape : 14 Sauvegarde Google Drive — Close — critère 1 vérifié sur le téléphone virtuel (2026-11-18) ; critères 2 à 7 : les 6 manipulations testées et validées par Kinder avec sa connexion Google (2026-11-24, sur l'APK de test du 2026-11-24) — critère : sans connexion Google l'appli fonctionne ; connecté, « Dernière sauvegarde : à l'instant » ; la sauvegarde suit chaque modification, « en attente » hors connexion, puis part seule ; restauration depuis le Drive (section 10, 7 critères)
   Étape : Corrections après test (D34 à D41) — Codées, vérifiées dans l'aperçu — critère : section 10, « Corrections après test »
   Étape : Retouches D44, D45, D46 — Codées et fusionnées dans main (2026-11-17)
   Étape : Correction du plantage de « À venir » (D56) — Codée et vérifiée (branche claude/correction-a-venir-d56, 43 tests réussis, 2026-11-18) — critère : avec au moins une récurrente à valider, l'onglet Opérations › « À venir » s'affiche (liste et solde prévu), sans écran blanc
-MISSION : Bloc E — Refonte des écrans (étapes E0 à E11) — Plan prêt — En attente (1) : démarre à la clôture du bloc C (R29, D56)
+MISSION : Bloc E — Refonte des écrans (étapes E0 à E11) — Plan prêt — Peut démarrer : le bloc C est fusionné, en attente de la capture (R29, D56)
 MISSION : Bloc F — Évolutions après usage (étapes F0 à F8) — Plan prêt — En attente (2) : démarre à la clôture du bloc E (D57)
 MISSION : Bloc G — Livraison de l'APK final (étapes G0 à G5) — Plan prêt — En attente (3) : démarre à la clôture du bloc F (D65)
 MISSION : Bloc D — Version ordinateur (étape 15) — En attente (4), après l'APK final
   Étape : 15 Moneta sur PC — Planifiée — critère : voir section 10 (P9 à trancher avant)
-CAPTURE : aucune
+CAPTURE : attendue de Kinder pour fermer le bloc C (test final, R11) ; il a validé les 6 manipulations de l'étape 14 par écrit le 2026-11-24
 SESSIONS : aucune
 IDÉES PARQUÉES :
   - aucune notée

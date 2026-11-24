@@ -1,5 +1,17 @@
 # CHANGELOG — Moneta
 
+## 2026-11-24 — Réflexion « Évolutions après usage » : Plan prêt (phase 4, bloc F)
+
+- Plan F0 à F8 (nom, calculatrice, catégories repliables, masquer, épargne, packs d'icônes, charte et logo, mode sombre, clôture) et critères validés par Kinder (« je valide ») : sections 9 et 10 du PROJET_CONTEXTE. F3 et F4 marquées « opus ». Statut : Plan prêt, en attente (2) ; le bloc D passe en attente (3).
+- Aucun code modifié.
+
+## 2026-11-24 — Réflexion « Évolutions après usage » (phases 1 à 3, bloc F)
+
+- Sept demandes de Kinder après usage : calculatrice dans la saisie, catégories repliables dans le choix, masquer une dépense du solde, mode sombre, vrai logo et charte, packs d'icônes, épargne et placements hors quotidien.
+- Décisions D57 à D64 figées par Kinder (« je fige »). Ajuste D44 (D59) ; complète D42 (D63) ; remplacera D17 (D64) une fois la piste de charte choisie.
+- Nom préféré « Moneto », à vérifier avant tout dessin (P1). Le bloc F passe après le bloc E (D57).
+- Plan et critères : voir l'entrée ci-dessus.
+
 ## 2026-11-18 — Reprise du bloc C : étape 14, critère 1 (phase 6)
 
 - Appli fabriquée sur ce PC (Java 21 d'Android Studio) et lancée sur le téléphone virtuel : sans connexion Google, tout fonctionne et Réglages › Sauvegarde propose « Se connecter à Google » sans jamais exiger de compte (critère 1 réussi).

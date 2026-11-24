@@ -49,6 +49,24 @@ export function partsCamembert(categories, nb = 6) {
   return { total, parts: parts.map((p) => ({ ...p, part: total ? p.montant / total : 0 })) };
 }
 
+// Ligne d'opération unique (D48). Titre = note, sinon la catégorie ; dessous = la catégorie
+// (ou, sans note, la catégorie parente). Transfert : titre = note, sinon « Transfert » ; dessous = « A → B ».
+export function titreOperation(o) {
+  if (o.type === 'transfert') return o.note || 'Transfert';
+  return o.note || o.categorie || '?';
+}
+
+export function detailOperation(o) {
+  if (o.type === 'transfert') return `${o.porteMonnaie} → ${o.versPorteMonnaie}`;
+  return (o.note ? o.categorie : o.categorieParent) ?? '';
+}
+
+// Total du jour affiché dans le titre du jour : entrées − sorties ; les transferts ne comptent pas (D48).
+export function totalDuJour(operations) {
+  const { entrees, sorties } = entreesSorties(operations);
+  return entrees - sorties;
+}
+
 // Regroupe des opérations déjà triées par date en [{ jour, operations }].
 export function parJour(operations) {
   const groupes = [];

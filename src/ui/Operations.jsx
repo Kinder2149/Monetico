@@ -1,74 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pastille } from './Categories.jsx';
-import { Feuille } from './Commun.jsx';
+import { Feuille, LigneOperation } from './Commun.jsx';
 import { FenetreCategories } from './Saisie.jsx';
-import { IconeTransfert } from './Icones.jsx';
-import { formaterEuros, parJour, rechercher, entreesSorties } from '../logique/argent.js';
+import { formaterEuros, parJour, rechercher, entreesSorties, totalDuJour } from '../logique/argent.js';
 import {
   aujourdhui, bornesDuMois, decaler, decalerMois, jourPrevu, libelleJour, libelleOngletMois, moisDe, moisEntre,
 } from '../logique/dates.js';
 import { listerOperations, listerPorteMonnaie, listerCategories, recurrentesAValider } from '../donnees/depot.js';
-
-const DUREE_APPUI_LONG = 500; // millisecondes
-
-// Toucher = `toucher` ; appui long (sans bouger le doigt) = `appuiLong` (D38).
-function useAppuiLong(toucher, appuiLong) {
-  const minuterie = useRef(null);
-  const depart = useRef(null);
-  const declenche = useRef(false);
-  const arreter = () => { clearTimeout(minuterie.current); minuterie.current = null; };
-  useEffect(() => arreter, []);
-  if (!appuiLong) return { onClick: toucher };
-  return {
-    onPointerDown: (e) => {
-      declenche.current = false;
-      depart.current = [e.clientX, e.clientY];
-      arreter();
-      minuterie.current = setTimeout(() => { declenche.current = true; appuiLong(); }, DUREE_APPUI_LONG);
-    },
-    onPointerMove: (e) => {
-      if (!depart.current) return;
-      const [x, y] = depart.current;
-      if (Math.abs(e.clientX - x) > 10 || Math.abs(e.clientY - y) > 10) arreter();
-    },
-    onPointerUp: arreter,
-    onPointerCancel: arreter,
-    onPointerLeave: arreter,
-    onContextMenu: (e) => e.preventDefault(),
-    onClick: () => { if (!declenche.current) toucher(); },
-  };
-}
-
-function LigneOperation({ operation: o, ouvrir, menu }) {
-  const appui = useAppuiLong(() => ouvrir(o), menu && (() => menu(o)));
-  if (o.type === 'transfert') {
-    return (
-      <button className="ligne" {...appui}>
-        <span className="pastille transfert" aria-hidden="true"><IconeTransfert /></span>
-        <span className="ligne-nom">
-          Transfert
-          <small className="texte-2 detail">
-            {[`${o.porteMonnaie} → ${o.versPorteMonnaie}`, o.note].filter(Boolean).join(' · ')}
-          </small>
-        </span>
-        <span>{formaterEuros(o.montant)}</span>
-      </button>
-    );
-  }
-  const signe = o.type === 'revenu' ? '+' : '−';
-  return (
-    <button className="ligne" {...appui}>
-      <Pastille categorie={{ nom: o.categorie ?? '?', icone: o.icone }} />
-      <span className="ligne-nom">
-        {o.categorie}
-        <small className="texte-2 detail">
-          {[o.categorieParent, o.note, o.porteMonnaie].filter(Boolean).join(' · ')}
-        </small>
-      </span>
-      <span className={o.type === 'revenu' ? 'positif' : 'negatif'}>{signe} {formaterEuros(o.montant)}</span>
-    </button>
-  );
-}
 
 // Récurrente pas encore validée, affichée dans « À venir » à titre indicatif.
 function LignePrevue({ prevue: r }) {
@@ -99,6 +37,8 @@ function MenuOperation({ operation: o, ouvrir, fermer }) {
   );
 }
 
+const eurosSignes = (v) => `${v < 0 ? '− ' : ''}${formaterEuros(Math.abs(v))}`;
+
 // Liste d'opérations regroupées par jour, réutilisée par l'accueil.
 // `prevues` : récurrentes à valider, mêlées aux opérations (onglet « À venir ») ; `croissant` : plus proches d'abord.
 export function ListeOperations({ operations, ouvrir, vide, prevues = [], croissant = false }) {
@@ -112,7 +52,10 @@ export function ListeOperations({ operations, ouvrir, vide, prevues = [], croiss
     <>
       {parJour(elements).map(({ jour, operations: duJour }) => (
         <section key={jour}>
-          <h2 className="titre-section">{libelleJour(jour)}</h2>
+          <h2 className="titre-section titre-jour">
+            <span>{libelleJour(jour)}</span>
+            {duJour.some((o) => !o.prevue) && <span>{eurosSignes(totalDuJour(duJour.filter((o) => !o.prevue)))}</span>}
+          </h2>
           <ul className="carte liste">
             {duJour.map((o) => (
               <li key={o.prevue ? `prevue-${o.id}-${o.date}` : o.id}>
@@ -126,8 +69,6 @@ export function ListeOperations({ operations, ouvrir, vide, prevues = [], croiss
     </>
   );
 }
-
-const eurosSignes = (v) => `${v < 0 ? '− ' : ''}${formaterEuros(Math.abs(v))}`;
 
 // Résumé de la période (D44) : le solde du compte en grand au centre, puis entrées, sorties et variation.
 // `solde` : solde du compte à la fin de la période ; `legende` : d'où il vient.

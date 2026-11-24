@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pastille } from './Categories.jsx';
-import { Feuille } from './Commun.jsx';
+import { Feuille, LigneOperation } from './Commun.jsx';
 import { formaterEuros, partsCamembert, entreesSorties } from '../logique/argent.js';
 import { aujourdhui, bornesDuMois, decalerMois, libelleJour, moisCourt, nomDuMois } from '../logique/dates.js';
 import { depensesParCategorie, soldeTotalAu, listerOperations } from '../donnees/depot.js';
@@ -38,15 +38,7 @@ function DetailOperations({ titre, operations, fermer }) {
       {operations.length === 0 ? <p className="vide">Aucune opération.</p> : (
         <ul className="liste depenses-budget">
           {operations.map((o) => (
-            <li key={o.id}>
-              <span className="ligne-nom">
-                {o.type === 'transfert' ? 'Transfert' : o.categorie}
-                <small className="texte-2 detail">{[libelleJour(o.date), o.note, o.porteMonnaie].filter(Boolean).join(' · ')}</small>
-              </span>
-              <span className={o.type === 'revenu' ? 'positif' : o.type === 'depense' ? 'negatif' : ''}>
-                {o.type === 'revenu' ? '+ ' : o.type === 'depense' ? '− ' : ''}{formaterEuros(o.montant)}
-              </span>
-            </li>
+            <li key={o.id}><LigneOperation operation={o} /></li>
           ))}
         </ul>
       )}

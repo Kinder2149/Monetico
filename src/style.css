@@ -320,6 +320,9 @@ label.lien { cursor: pointer; }
 .detail { display: block; font-size: 12px; font-weight: 500; margin-top: 2px; }
 .recherche input { background: var(--carte); border-color: transparent; }
 section .titre-section { margin-top: 20px; }
+.titre-jour { display: flex; justify-content: space-between; align-items: baseline; }
+.ligne.lecture { cursor: default; }
+.depenses-budget .ligne { flex: 1; min-width: 0; }
 
 /* Saisie */
 .montant-saisie { font-size: 24px !important; font-weight: 800; }
@@ -403,6 +406,7 @@ section .titre-section { margin-top: 20px; }
 .choix-categories legend { margin-bottom: 6px; }
 .depenses-budget { list-style: none; margin: 0; padding: 0; }
 .depenses-budget li { display: flex; align-items: center; gap: 10px; min-height: 56px; }
+.depenses-budget li.exclue .ligne { opacity: 0.45; text-decoration: line-through; }
 .depenses-budget li.exclue .ligne-nom, .depenses-budget li.exclue .montant-budget { opacity: 0.45; text-decoration: line-through; }
 .bouton-petit { min-height: 44px; padding: 0 12px; border: 1px solid var(--piste); border-radius: 12px; background: var(--fond); font-weight: 700; font-size: 13px; color: var(--principal); }
 

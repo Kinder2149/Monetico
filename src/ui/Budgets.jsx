@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Feuille, Champ, Message, useRetour } from './Commun.jsx';
+import { Feuille, Champ, Message, useRetour, LigneOperation } from './Commun.jsx';
 import { Pastille, ChoixIcone } from './Categories.jsx';
 import {
   formaterEuros, lireMontant, montantPourSaisie, etatBudget, historiqueBudget, argentDisponible, repartitionBudgets,
@@ -270,11 +270,7 @@ function Detail({ base, budget: b, modifier, fermer, rafraichir }) {
         <ul className="liste depenses-budget">
           {b.depenses.map((o) => (
             <li key={o.id} className={o.exclue ? 'exclue' : ''}>
-              <span className="ligne-nom">
-                {o.categorie}
-                <small className="texte-2 detail">{[libelleJour(o.date), o.note].filter(Boolean).join(' · ')}</small>
-              </span>
-              <span className="montant-budget">{formaterEuros(o.montant)}</span>
+              <LigneOperation operation={o} />
               <button className="bouton-petit" onClick={() => basculer(o)}>
                 {o.exclue ? 'Réintégrer' : 'Exclure'}
               </button>

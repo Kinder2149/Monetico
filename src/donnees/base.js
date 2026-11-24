@@ -242,3 +242,12 @@ export async function ouvrirBase(initSqlJs, urlWasm, apresEnregistrement = () =>
     apresEnregistrement(nouveau);
   });
 }
+
+// Mode démonstration : base neuve gardée en mémoire seulement, remplie par `remplir`.
+// Rien n'est écrit dans le téléphone et rien n'est envoyé au Drive : les vraies données ne sont jamais touchées.
+export async function ouvrirBaseDemonstration(initSqlJs, urlWasm, remplir) {
+  const SQL = await initSqlJs({ locateFile: () => urlWasm });
+  const base = creerBase(new SQL.Database());
+  remplir(base);
+  return base;
+}

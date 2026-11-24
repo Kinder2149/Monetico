@@ -1,5 +1,6 @@
 // Lectures et écritures métier. Les montants sont en centimes.
 import { cleNom, PARENTS_IMPORT } from '../logique/importMoneyLover.js';
+import { decaler, decalerMois } from '../logique/dates.js';
 
 // Tri alphabétique français (accents compris : « Électricité » avant « Internet »).
 const parNom = (a, b) => a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' });
@@ -432,4 +433,71 @@ export function suggestionsNotes(base, type, texte, max = 5) {
     else deja.n += l.n;
   }
   return [...parNote.values()].sort((a, b) => Number(b.debut) - Number(a.debut) || b.n - a.n).slice(0, max);
+}
+
+// --- Mode démonstration (bloc E0) ---
+
+// Remplit une base neuve, en mémoire, avec des données d'essai datées autour d'aujourd'hui :
+// 2 comptes, 3 mois d'opérations, 2 budgets dont un dépassé, 2 récurrentes à valider,
+// une dépense datée plus tard et 2 prêts dont un remboursé. Ne touche jamais aux vraies données.
+export function remplirDemonstration(base, aujourdhuiJour) {
+  const T = aujourdhuiJour;
+  const debutMois = T.slice(0, 8) + '01';
+  const ceMois = (k) => { const d = decaler(T, -k); return d < debutMois ? debutMois : d; };
+  const moisPasse = (m, jour) => decalerMois(debutMois, -m).slice(0, 8) + String(jour).padStart(2, '0');
+  const cat = (nom) => base.lire('SELECT id FROM categorie WHERE nom = ?', [nom])[0].id;
+
+  {
+    const courant = creerPorteMonnaie(base, { nom: 'Compte courant', soldeDepart: 150000 });
+    const epargne = creerPorteMonnaie(base, { nom: 'Épargne', soldeDepart: 200000 });
+    const op = (type, montant, categorie, date, note, compte = courant) =>
+      creerOperation(base, { type, montant, categorieId: categorie ? cat(categorie) : null, porteMonnaieId: compte, date, note });
+
+    // Deux mois passés : salaire, loyer, courses, sorties.
+    for (const m of [2, 1]) {
+      op('revenu', 180000, 'Salaire', moisPasse(m, 1), 'Salaire');
+      op('depense', 65000, 'Loyer', moisPasse(m, 5), 'Loyer');
+      op('depense', 11800, 'Courses', moisPasse(m, 8), 'Carrefour');
+      op('depense', 9400, 'Courses', moisPasse(m, 15), 'Lidl');
+      op('depense', 12900, 'Courses', moisPasse(m, 22), 'Leclerc');
+      op('depense', 5200, 'Restaurant', moisPasse(m, 12), 'Pizzeria');
+      op('depense', 6100, 'Carburant', moisPasse(m, 18), 'Total');
+      op('depense', 2990, 'Sport', moisPasse(m, 10), 'Salle de sport');
+      op('depense', 2400, 'Sorties', moisPasse(m, 20), 'Cinéma');
+    }
+    creerOperation(base, { type: 'transfert', montant: 20000, porteMonnaieId: courant, versPorteMonnaieId: epargne, date: moisPasse(1, 25), note: 'Épargne du mois' });
+
+    // Ce mois-ci : budget Courses dépassé, budget Loisirs avec du prévu.
+    const salaire = creerRecurrente(base, { type: 'revenu', montant: 180000, categorieId: cat('Salaire'), porteMonnaieId: courant, jour: 1, note: 'Salaire' });
+    validerRecurrente(base, listerRecurrentes(base).find((r) => r.id === salaire), T.slice(0, 7), debutMois);
+    op('depense', 8420, 'Courses', ceMois(0), 'Carrefour');
+    op('depense', 14500, 'Courses', ceMois(3), 'Leclerc');
+    op('depense', 12800, 'Courses', ceMois(5), 'Lidl');
+    op('depense', 6600, 'Courses', ceMois(7), 'Biocoop');
+    const cadeau = op('depense', 5000, 'Courses', ceMois(9), 'Repas anniversaire');
+    op('depense', 4200, 'Restaurant', ceMois(2), 'Pizzeria');
+    op('depense', 6500, 'Carburant', ceMois(4), 'Total');
+    op('depense', 1400, 'Sorties', ceMois(1), 'Cinéma');
+    op('depense', 3000, 'Jeux', ceMois(6), 'Jeu vidéo');
+    creerOperation(base, { type: 'transfert', montant: 15000, porteMonnaieId: courant, versPorteMonnaieId: epargne, date: ceMois(8), note: '' });
+    // Une dépense datée plus tard (après-demain).
+    op('depense', 3500, 'Sorties', decaler(T, 2), 'Concert');
+
+    // Deux récurrentes à valider ce mois-ci.
+    creerRecurrente(base, { type: 'depense', montant: 65000, categorieId: cat('Loyer'), porteMonnaieId: courant, jour: 5, note: 'Loyer' });
+    const jourSalle = Math.min(28, Number(T.slice(8)) + 1);
+    creerRecurrente(base, { type: 'depense', montant: 2990, categorieId: cat('Sport'), porteMonnaieId: courant, jour: jourSalle, note: 'Salle de sport' });
+
+    // Budgets.
+    const courses = creerBudget(base, { nom: 'Courses', maximum: 40000, jourDepart: 1, categorieIds: [cat('Courses')], icone: 'shopping-cart' });
+    creerBudget(base, { nom: 'Loisirs', maximum: 15000, jourDepart: 1, categorieIds: [cat('Loisirs')], icone: 'party' });
+    exclureDuBudget(base, courses, cadeau, true);
+
+    // Prêts : un en cours (pour mémoire), un remboursé.
+    const julien = creerPret(base, { personne: 'Julien', montant: 20000, date: moisPasse(1, 14), porteMonnaieId: courant, note: 'Billets de train' });
+    ajouterRemboursement(base, julien, { montant: 5000, date: ceMois(10), porteMonnaieId: courant });
+    const marie = creerPret(base, { personne: 'Marie', montant: 8000, date: moisPasse(2, 20), porteMonnaieId: courant, note: '' });
+    ajouterRemboursement(base, marie, { montant: 3000, date: moisPasse(1, 3), porteMonnaieId: courant });
+    ajouterRemboursement(base, marie, { montant: 5000, date: ceMois(12), porteMonnaieId: courant });
+  }
 }

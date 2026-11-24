@@ -3,7 +3,7 @@
 > Document de référence du projet. Toute décision figée est en section 6.
 > Ce qui n'est pas écrit ici n'est pas décidé : on demande à Kinder.
 
-Dernière mise à jour : 2026-11-18 — réflexion « Refonte des écrans » close : décisions D47 à D56, plan du bloc E validé par Kinder (Plan prêt, en attente de la clôture du bloc C).
+Dernière mise à jour : 2026-11-24 — réflexion « Évolutions après usage » (bloc F) : décisions D57 à D64 figées, plan F0 à F8 et critères validés par Kinder (Plan prêt, en attente de la clôture du bloc E).
 
 ---
 
@@ -21,7 +21,8 @@ PHASE : 6 Implémentation
   Étape : Retouches D44, D45, D46 — Codées et fusionnées dans main (2026-11-17)
   Étape : Correction du plantage de « À venir » (D56) — Codée et vérifiée (branche claude/correction-a-venir-d56, 43 tests réussis, 2026-11-18) — critère : avec au moins une récurrente à valider, l'onglet Opérations › « À venir » s'affiche (liste et solde prévu), sans écran blanc
 MISSION : Bloc E — Refonte des écrans (étapes E0 à E11) — Plan prêt — En attente (1) : démarre à la clôture du bloc C (R29, D56)
-MISSION : Bloc D — Version ordinateur (étape 15) — En attente (2)
+MISSION : Bloc F — Évolutions après usage (étapes F0 à F8) — Plan prêt — En attente (2) : démarre à la clôture du bloc E (D57)
+MISSION : Bloc D — Version ordinateur (étape 15) — En attente (3)
   Étape : 15 Moneta sur PC — Planifiée — critère : voir section 10 (P9 à trancher avant)
 CAPTURE : aucune
 SESSIONS : aucune
@@ -264,6 +265,14 @@ Présentation commune des écrans (bloc E, D47 à D55) :
 | D54 | **Comptes, Récurrentes, Prêts** : même dessin de porte-monnaie pour tous les comptes ; bloc « Gérer » (Catégories, Récurrentes, Prêts) avec un court résumé chacun ; fiche d'un compte (solde, solde de départ, « Voir ses opérations › » = Opérations filtré). Récurrentes rangées en Dépenses / Revenus avec total par mois et état du mois ; fiche avec Valider ou « Validée le … ». Prêts rangés en « En cours » / « Remboursés » ; fiche avec reste dû, mention pour mémoire / compté, remboursements et « Ajouter un remboursement ». Le mot « compte » remplace « porte-monnaie » dans toute l'appli. | 2026-11-18 |
 | D55 | **Périmètre de la refonte** : les 10 écrans. Catégories, Réglages, Graphiques et formulaires de saisie seulement alignés (même en-tête, même flèche, mêmes lignes, mêmes boutons), sans changement de fonctionnement. Aucune fonction nouvelle ; aucune dépendance ; aucun nouveau module (la fiche commune va dans Commun) ; aucune modification de la base de données. | 2026-11-18 |
 | D56 | **Ordre des missions** : le bloc C se termine par la correction du plantage de l'onglet « À venir » (écran blanc dès qu'une récurrente est à valider, constaté le 2026-11-18), puis la vérification de l'étape 14. Bloc E (refonte des écrans) en attente (1), bloc D (version ordinateur) en attente (2). | 2026-11-18 |
+| D57 | **Ordre** : le bloc F « Évolutions après usage » passe après le bloc E et avant le bloc D (PC). | 2026-11-24 |
+| D58 | **Calculatrice** : bouton à droite du champ montant, clavier `+ − × ÷ =`, résultat arrondi au centime ; `3+2` tapé directement devient `5` en quittant le champ ; résultat nul ou négatif refusé. | 2026-11-24 |
+| D59 | **Catégories repliables dans le choix de catégorie** (saisie, récurrentes, budgets) : flèche par grande catégorie, repliées à l'ouverture sauf celle déjà choisie, la recherche déplie. Ajuste D44. | 2026-11-24 |
+| D60 | **Masquer du solde** : l'opération reste dans l'historique, grisée et barrée, mais n'est comptée ni dans le solde, ni dans les entrées et sorties, ni dans les budgets, ni dans les graphiques. Actions « Masquer » et « Réafficher » à côté de Modifier, Dupliquer, Supprimer. Un transfert est masquable aussi. | 2026-11-24 |
+| D61 | **Épargne et placements** : case « Compter dans mon quotidien » par compte, décochée par défaut pour livret, assurance vie, pocket. Le total en grand ne compte que les comptes cochés ; bloc « Épargne et placements » avec son total, et « Patrimoine » = les deux. Transferts entre tous les comptes toujours possibles (D4). Action « Mettre à jour la valeur » : l'écart n'est ni dépense ni revenu. Pas de notion de banque. | 2026-11-24 |
+| D62 | **Mode sombre** : réglage Automatique (par défaut), Clair, Sombre dans Réglages ; contrastes 4,5:1 minimum ; couleurs définies avec la nouvelle charte (D64). | 2026-11-24 |
+| D63 | **Packs d'icônes de catégories** : trois packs (Couleur plat = l'actuel, 3D, Trait simple), un seul actif, choix dans Réglages avec aperçu ; une icône choisie à la main ou venue de la galerie n'est jamais écrasée ; aucune dépendance ajoutée. Complète D42. | 2026-11-24 |
+| D64 | **Nom et charte** : nom préféré « Moneto », à vérifier (marque, Play Store) avant tout dessin, variantes proposées si besoin (P1). Ensuite 3 pistes de charte et de logo en maquette ; la piste choisie remplace « Menthe claire » (D17). Identifiant Android `fr.kinder.moneta` inchangé pour l'instant. | 2026-11-24 |
 
 ## 7. Points ouverts (à trancher au moment indiqué)
 
@@ -348,7 +357,23 @@ Contraintes de toute la mission : aucune dépendance ajoutée ; aucun nouveau mo
 | E10 | Alignement des autres écrans (D55) | Catégories, Réglages, Graphiques et formulaires avec le même en-tête, la même flèche, les mêmes boutons. |
 | E11 | Clôture | Vérification par une autre IA en mode démonstration, fusion avec l'accord de Kinder, test final de Kinder avec capture. |
 
-**Bloc D — Version ordinateur** (en attente (2), après le bloc E)
+**Bloc F — Évolutions après usage** (plan validé par Kinder le 2026-11-24 ; démarre à la clôture du bloc E, D57)
+
+Contraintes de toute la mission : aucune dépendance ajoutée ; 20 modules maximum (19 aujourd'hui) ; hors ligne inchangé ; la base évolue par une migration numérotée, sans perte de données.
+
+| # | Étape | Ce que Kinder verra |
+|---|---|---|
+| F0 | Nom (mission Recherche, sans code) | Un verdict sur « Moneto » (marque, Play Store) ; Kinder choisit le nom définitif. |
+| F1 | Calculatrice (D58) | Un bouton calculatrice à côté du montant ; `3+2` donne `5`. |
+| F2 | Catégories repliables (D59) | Dans le choix de catégorie, des flèches qui déplient les sous-catégories. |
+| F3 | Masquer du solde (D60) — **opus** (calcul d'argent dans le solde, les budgets et les graphiques) | « Masquer » sur une opération : elle devient grisée et ne compte plus. |
+| F4 | Épargne et placements (D61) — **opus** (nouvelle règle de calcul et migration de la base) | La case « Compter dans mon quotidien », le bloc Épargne, le Patrimoine, « Mettre à jour la valeur ». |
+| F5 | Packs d'icônes (D63) | Réglages › Icônes, trois packs avec aperçu. |
+| F6 | Charte et logo (D64), maquettes | 3 pistes (logo, couleurs claires et sombres, police) ; Kinder en choisit une. |
+| F7 | Application de la charte et mode sombre (D62) | La nouvelle charte partout, et Réglages › Apparence : Automatique, Clair, Sombre. |
+| F8 | Clôture | Vérification par une autre IA, fusion sur accord écrit de Kinder, test final avec capture. |
+
+**Bloc D — Version ordinateur** (en attente (2), après les blocs E puis F)
 
 | # | Étape | Ce que Kinder verra |
 |---|---|---|
@@ -572,6 +597,66 @@ P1 (nom) se tranche avant la publication.
 | F9 | L'onglet « À venir » ouvert, sans écran blanc. |
 | F10 | L'écran Catégories avec la nouvelle flèche ←. |
 | F11 | Le détail d'une part du camembert, avec la nouvelle ligne. |
+
+→ **Point de contrôle Kinder** : test final avec capture (R11).
+
+### Bloc F — Évolutions après usage (critères validés par Kinder le 2026-11-24)
+
+> Niveaux de preuve (R34) : N1 = tests de calcul ou écrans rendus sans navigateur ; N2 = appli ouverte dans le navigateur (« une navigation qu'aucun test simulé ne joue ») ; N3 = sans code.
+
+**F0 — Nom** (N3)
+1. Un verdict écrit sur « Moneto » : marque, Play Store, variantes proposées si besoin.
+2. Kinder choisit le nom ; il est noté en section 6.
+
+**F1 — Calculatrice (D58)**
+1. (N1) `3+2` donne 5 ; `10-2,50` donne 7,50 ; `2×3,5` donne 7 ; `7÷2` donne 3,50 ; arrondi au centime.
+2. (N1) Résultat nul, négatif ou calcul incomplet (`3+`) : refusé avec un message clair.
+3. (N2) Le bouton ouvre le clavier ; « OK » met le résultat dans le champ montant ; taper `3+2` dans le champ et le quitter le transforme en `5`.
+
+**F2 — Catégories repliables (D59)**
+1. (N2) À l'ouverture du choix de catégorie, les grandes catégories sont repliées, sauf celle déjà choisie.
+2. (N2) La flèche déplie et replie ; toucher le nom choisit la grande catégorie, toucher une sous-catégorie choisit celle-ci.
+3. (N2) La recherche déplie les catégories qui contiennent un résultat ; même comportement dans les récurrentes et les budgets.
+
+**F3 — Masquer du solde (D60)**
+1. (N1) Une opération masquée n'entre ni dans le solde du compte, ni dans les entrées et sorties du mois, ni dans les budgets, ni dans les graphiques ; la réafficher rétablit tout.
+2. (N1) Un transfert masqué ne change aucun des deux soldes.
+3. (N2) L'opération masquée reste dans l'historique, grisée et barrée ; « Masquer » et « Réafficher » apparaissent à l'appui long.
+4. (N1) Les opérations masquées sont conservées par la sauvegarde, l'export et la restauration.
+
+**F4 — Épargne et placements (D61)**
+1. (N1) Le total en grand ne compte que les comptes « dans mon quotidien » ; « Patrimoine » = quotidien + épargne.
+2. (N1) Un compte non coché n'entre ni dans les entrées et sorties, ni dans les budgets, ni dans la courbe du quotidien.
+3. (N1) Un transfert du quotidien vers l'épargne baisse le solde du quotidien sans compter comme dépense.
+4. (N1) « Mettre à jour la valeur » : l'écart n'est ni dépense, ni revenu, ni compté dans les budgets.
+5. (N1) Les comptes existants restent « dans mon quotidien » : les soldes d'avant ne bougent pas après mise à jour.
+6. (N2) Le bloc « Épargne et placements » avec son total apparaît ; la case est décochée par défaut pour livret, assurance vie et pocket.
+
+**F5 — Packs d'icônes (D63)**
+1. (N2) Réglages › Icônes propose trois packs avec aperçu ; en choisir un change les icônes de toutes les catégories sans icône personnalisée.
+2. (N1) Une icône choisie à la main ou venue de la galerie n'est jamais écrasée ; le pack choisi est conservé après réouverture.
+
+**F6 — Charte et logo (D64)** (N3)
+1. 3 pistes en maquette (logo, couleurs claires et sombres, police) ; Kinder en choisit une, notée en section 6 (remplace D17).
+
+**F7 — Charte appliquée et mode sombre (D62)**
+1. (N2) La charte choisie s'applique partout, avec le nouveau logo et la nouvelle icône d'appli.
+2. (N1) Contrastes de 4,5:1 minimum, en clair et en sombre.
+3. (N2) Apparence : Automatique suit le téléphone ; Clair et Sombre sont forcés ; le choix est gardé après réouverture.
+4. (N1) Tous les tests existants passent ; aucune fonction n'a disparu.
+
+**F8 — Clôture** : selon `3_CHANTIER.md` §6 (vérification par une autre IA, fusion sur accord écrit de Kinder, test final de Kinder avec capture).
+
+**Critères de fin de mission du bloc F** (une capture chacun, écran de téléphone)
+
+| # | Ce que la capture montre |
+|---|---|
+| G1 | La calculatrice ouverte, avec `3+2` et le résultat 5. |
+| G2 | Le choix de catégorie avec une grande catégorie dépliée et les autres repliées. |
+| G3 | Une opération masquée, grisée dans l'historique, avec le solde sans elle. |
+| G4 | Comptes : le bloc « Épargne et placements » et le Patrimoine. |
+| G5 | Réglages › Icônes avec les trois packs. |
+| G6 | L'accueil en mode sombre avec la nouvelle charte et le logo. |
 
 → **Point de contrôle Kinder** : test final avec capture (R11).
 

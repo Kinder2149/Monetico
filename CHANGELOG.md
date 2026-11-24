@@ -1,5 +1,7 @@
 # CHANGELOG — Moneta
 
+## 2026-11-24 — Mise à plat (v7.7, lot 1) : statut unique Actif
+
 ## 2026-11-24 — Réflexion « Évolutions après usage » : Plan prêt (phase 4, bloc F)
 
 - Plan F0 à F8 (nom, calculatrice, catégories repliables, masquer, épargne, packs d'icônes, charte et logo, mode sombre, clôture) et critères validés par Kinder (« je valide ») : sections 9 et 10 du PROJET_CONTEXTE. F3 et F4 marquées « opus ». Statut : Plan prêt, en attente (2) ; le bloc D passe en attente (3).

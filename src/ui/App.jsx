@@ -102,7 +102,7 @@ export default function App({ ouvrir }) {
             <button className="retour" onClick={() => setPage(null)} aria-label="Retour">‹</button>
             <h1 className="titre-ecran">{PAGES[page]}</h1>
           </div>
-        ) : (
+        ) : actif === 'operations' ? null : (
           <div className="entete">
             <h1 className="titre-ecran">{ONGLETS[actif].titre}</h1>
             {actif === 'comptes' && (

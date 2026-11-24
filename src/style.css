@@ -564,3 +564,16 @@ section .titre-section { margin-top: 20px; }
 .fiche-infos li { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; }
 .fiche-valeur { font-weight: 600; text-align: right; }
 .fiche-actions { margin-top: 20px; }
+
+/* Haut de l'onglet Opérations (D50) : titre + icônes, solde en grand, pastilles */
+.entete-operations { justify-content: space-between; }
+.entete-operations .titre-ecran { margin: 0 0 8px; }
+.icones-entete { display: flex; gap: 8px; margin-bottom: 8px; }
+.bouton-rond.active { background: var(--doux); color: var(--principal); }
+.resume-periode { background: none; box-shadow: none; padding: 0; margin: 0 0 4px; display: block; }
+.resume-periode .solde-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; padding: 0 0 8px; border: 0; margin: 0; }
+.resume-periode .solde-grand { font-size: 36px; }
+.pastilles-resume { display: flex; gap: 8px; }
+.pastille-resume { flex: 1; min-width: 0; background: var(--carte); border-radius: 14px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+.pastille-resume strong { font-size: 14px; white-space: nowrap; }
+.filtres .puce { min-height: 36px; padding: 4px 12px; }

@@ -3,7 +3,7 @@ import { Pastille } from './Categories.jsx';
 import { Feuille, LigneOperation, FicheDetail } from './Commun.jsx';
 import { IconeTransfert } from './Icones.jsx';
 import { FenetreCategories } from './Saisie.jsx';
-import { formaterEuros, parJour, rechercher, entreesSorties, totalDuJour, titreOperation } from '../logique/argent.js';
+import { formaterEuros, parJour, rechercher, entreesSorties, totalDuJour, titreOperation, resumePeriode } from '../logique/argent.js';
 import {
   aujourdhui, bornesDuMois, decaler, decalerMois, jourPrevu, libelleJour, libelleOngletMois, moisDe, moisEntre,
 } from '../logique/dates.js';
@@ -76,10 +76,9 @@ export function ListeOperations({ operations, ouvrir, agir, vide, prevues = [], 
 // Résumé de la période (D44) : le solde du compte en grand au centre, puis entrées, sorties et variation.
 // `solde` : solde du compte à la fin de la période ; `legende` : d'où il vient.
 function ResumePeriode({ elements, titre, solde, legende, libelleVariation }) {
-  const { entrees, sorties } = entreesSorties(elements);
-  const variation = entrees - sorties;
+  const { entrees, sorties, variation } = resumePeriode(elements);
   return (
-    <div className="carte resume-periode">
+    <div className="resume-periode">
       {solde !== null && (
         <div className="solde-hero">
           <span className="texte-2">{titre}</span>
@@ -87,11 +86,10 @@ function ResumePeriode({ elements, titre, solde, legende, libelleVariation }) {
           {legende && <small className="texte-2">{legende}</small>}
         </div>
       )}
-      <div><span className="texte-2">Entrées</span><strong className="positif">+ {formaterEuros(entrees)}</strong></div>
-      <div><span className="texte-2">Sorties</span><strong className="negatif">− {formaterEuros(sorties)}</strong></div>
-      <div className="total-periode">
-        <span>{libelleVariation}</span>
-        <strong className={variation < 0 ? 'negatif' : ''}>{eurosSignes(variation)}</strong>
+      <div className="pastilles-resume">
+        <span className="pastille-resume"><small className="texte-2">Entrées</small><strong className="positif">+ {formaterEuros(entrees)}</strong></span>
+        <span className="pastille-resume"><small className="texte-2">Sorties</small><strong className="negatif">− {formaterEuros(sorties)}</strong></span>
+        <span className="pastille-resume"><small className="texte-2">{libelleVariation}</small><strong className={variation < 0 ? 'negatif' : ''}>{eurosSignes(variation)}</strong></span>
       </div>
     </div>
   );
@@ -177,6 +175,7 @@ const A_VENIR = 'avenir';
 export default function Operations({ base, porteMonnaieId, ouvrir, agir, rechercheInitiale = false }) {
   const jour = aujourdhui();
   const [recherche, setRecherche] = useState('');
+  const [rechercheOuverte, setRechercheOuverte] = useState(rechercheInitiale);
   const [periode, setPeriode] = useState(moisDe(jour));
   const ongletActif = useRef(null);
 
@@ -221,7 +220,7 @@ export default function Operations({ base, porteMonnaieId, ouvrir, agir, recherc
     contenu = (
       <>
         <ResumePeriode elements={[...operations, ...prevues]} titre="Solde prévu" solde={filtre.categorie ? null : soldePrevu}
-          legende={legende} libelleVariation="Total à venir" />
+          legende={legende} libelleVariation="À venir" />
         <ListeOperations operations={operations} prevues={prevues} croissant ouvrir={ouvrir} agir={agir}
           vide="Rien de prévu : ni opération datée après aujourd'hui, ni récurrente à valider." />
       </>
@@ -233,31 +232,69 @@ export default function Operations({ base, porteMonnaieId, ouvrir, agir, recherc
     contenu = (
       <>
         <ResumePeriode elements={operations} titre={fin >= jour ? "Solde aujourd'hui" : 'Solde en fin de mois'} solde={filtre.categorie ? null : soldeFin}
-          legende="Solde du compte, tout l'historique compris" libelleVariation="Variation du mois (entrées − sorties)" />
+          legende="Solde du compte, tout l'historique compris" libelleVariation="Variation" />
         <ListeOperations operations={operations} ouvrir={ouvrir}
           vide={toutes.length ? 'Aucune opération ce mois-là.' : 'Aucune opération pour le moment. Touche « + » pour en ajouter une.'} />
       </>
     );
   }
 
+  const IconeLoupe = () => (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+  );
+  const IconeFiltres = () => (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <path d="M4 6h16M7 12h10M10 18h4" /></svg>
+  );
+
   return (
     <>
-      <label className="champ recherche">
-        <span className="sr">Rechercher</span>
-        <input type="search" value={recherche} onChange={(e) => setRecherche(e.target.value)}
-          placeholder="Rechercher une note ou une catégorie" autoFocus={rechercheInitiale} />
-      </label>
-      <div className="filtres">
-        <button className={'puce' + (filtre.compte ? ' active' : '')} onClick={() => setFenetre('compte')}>
-          {filtre.compte ? comptes.find((p) => p.id === filtre.compte)?.nom : 'Tous les comptes'} ▾
-        </button>
-        <button className={'puce' + (filtre.categorie ? ' active' : '')} onClick={() => setFenetre('categorie')}>
-          {categorieFiltree ? categorieFiltree.nom : 'Toutes les catégories'} ▾
-        </button>
-        {(filtre.compte || filtre.categorie) && (
-          <button className="puce" onClick={() => setFiltre({ compte: null, categorie: null })}>× Effacer</button>
-        )}
+      <div className="entete entete-operations">
+        <h1 className="titre-ecran">Opérations</h1>
+        <div className="icones-entete">
+          <button className={'bouton-rond' + (rechercheOuverte ? ' active' : '')} aria-label="Rechercher une opération"
+            onClick={() => { if (rechercheOuverte) setRecherche(''); setRechercheOuverte(!rechercheOuverte); }}>
+            <IconeLoupe />
+          </button>
+          <button className={'bouton-rond' + (filtre.compte || filtre.categorie ? ' active' : '')} aria-label="Filtres"
+            onClick={() => setFenetre('filtres')}>
+            <IconeFiltres />
+          </button>
+        </div>
       </div>
+      {rechercheOuverte && (
+        <label className="champ recherche">
+          <span className="sr">Rechercher</span>
+          <input type="search" value={recherche} onChange={(e) => setRecherche(e.target.value)}
+            placeholder="Rechercher une note ou une catégorie" autoFocus />
+        </label>
+      )}
+      {(filtre.compte || filtre.categorie) && (
+        <div className="filtres">
+          {filtre.compte && (
+            <button className="puce active" onClick={() => setFiltre({ ...filtre, compte: null })}>
+              {comptes.find((p) => p.id === filtre.compte)?.nom} ×
+            </button>
+          )}
+          {filtre.categorie && (
+            <button className="puce active" onClick={() => setFiltre({ ...filtre, categorie: null })}>
+              {categorieFiltree?.nom} ×
+            </button>
+          )}
+        </div>
+      )}
+      {fenetre === 'filtres' && (
+        <Feuille titre="Filtres" fermer={() => setFenetre(null)}>
+          <button className="bouton secondaire espace-haut" onClick={() => setFenetre('compte')}>
+            Compte : {filtre.compte ? comptes.find((p) => p.id === filtre.compte)?.nom : 'tous'} ›
+          </button>
+          <button className="bouton secondaire espace-haut" onClick={() => setFenetre('categorie')}>
+            Catégorie : {categorieFiltree ? categorieFiltree.nom : 'toutes'} ›
+          </button>
+          <button className="bouton espace-haut" onClick={() => setFenetre(null)}>Terminé</button>
+        </Feuille>
+      )}
       {fenetre === 'compte' && (
         <Feuille titre="Filtrer par compte" fermer={() => setFenetre(null)}>
           <button className="bouton secondaire espace-haut" onClick={() => { setFiltre({ ...filtre, compte: null }); setFenetre(null); }}>Tous les comptes</button>

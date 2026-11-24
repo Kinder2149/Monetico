@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import initSqlJs from 'sql.js';
 import { creerBase } from '../src/donnees/base.js';
 import * as depot from '../src/donnees/depot.js';
-import { titreOperation, detailOperation, totalDuJour, parJour } from '../src/logique/argent.js';
+import { titreOperation, detailOperation, totalDuJour, parJour, resumePeriode } from '../src/logique/argent.js';
 
 const SQL = await initSqlJs();
 
@@ -57,4 +57,14 @@ test('E2 (D51) : la fiche d\'une dépense liste ses budgets ; exclure puis réin
   assert.equal(depense(), avant);
   const salaire = depot.listerOperations(base, { debut: '2026-11-01', fin: '2026-11-24' }).find((o) => o.type === 'revenu');
   assert.deepEqual(depot.budgetsDeLOperation(base, salaire), []);
+});
+
+test('E3 (D50) : les pastilles entrées, sorties et variation donnent les mêmes montants qu\'avant', () => {
+  const base = creerBase(new SQL.Database());
+  depot.remplirDemonstration(base, '2026-11-24');
+  const operations = depot.listerOperations(base, { debut: '2026-11-01', fin: '2026-11-24' });
+  const r = resumePeriode(operations);
+  assert.equal(r.entrees, 180000);
+  assert.equal(r.sorties, 8420 + 14500 + 12800 + 6600 + 5000 + 4200 + 6500 + 1400 + 3000);
+  assert.equal(r.variation, r.entrees - r.sorties);
 });

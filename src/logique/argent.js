@@ -34,6 +34,12 @@ export function entreesSorties(operations) {
   return { entrees, sorties };
 }
 
+// Entrées, sorties et variation (entrées − sorties) d'une liste : les trois pastilles du haut de l'onglet Opérations (D50).
+export function resumePeriode(operations) {
+  const { entrees, sorties } = entreesSorties(operations);
+  return { entrees, sorties, variation: entrees - sorties };
+}
+
 // État d'un budget : dépensé (dépenses exclues non comptées), part du maximum, dépassement.
 export function etatBudget(maximum, operations) {
   const depense = operations.reduce((somme, o) => somme + (o.exclue ? 0 : o.montant), 0);

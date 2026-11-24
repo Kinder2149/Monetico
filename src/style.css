@@ -549,3 +549,18 @@ section .titre-section { margin-top: 20px; }
 .ligne-legende { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; padding: 0; }
 .releve-courbe { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 8px; }
 .releve-courbe strong { font-size: 24px; }
+
+/* Fiche de détail (D49) : page pleine, sous les panneaux du bas (z-index 10) */
+.fiche { position: fixed; inset: 0; z-index: 5; background: var(--fond); display: flex; flex-direction: column;
+  max-width: 480px; margin: 0 auto; padding-top: var(--haut); }
+.fiche-haut { padding: 8px 16px 0; }
+.fiche-corps { flex: 1; overflow-y: auto; padding: 0 16px calc(var(--bas) + 24px); }
+.fiche-carte { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 20px 16px; gap: 4px; }
+.fiche-carte .pastille { width: 64px; height: 64px; }
+.pastille.grande { width: 64px; height: 64px; border-radius: 50%; align-items: center; justify-content: center; }
+.fiche-titre { font-size: 20px; font-weight: 800; margin: 8px 0 0; }
+.fiche-montant { font-size: 32px; font-weight: 800; margin: 0; }
+.fiche-infos { margin-top: 12px; }
+.fiche-infos li { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; }
+.fiche-valeur { font-weight: 600; text-align: right; }
+.fiche-actions { margin-top: 20px; }

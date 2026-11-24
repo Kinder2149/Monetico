@@ -39,3 +39,22 @@ test('D48 : le total du jour est égal à la somme de ses opérations (transfert
   assert.equal(titreOperation(carrefour), 'Carrefour');
   assert.equal(detailOperation(carrefour), 'Courses');
 });
+
+test('E2 (D51) : la fiche d\'une dépense liste ses budgets ; exclure puis réintégrer change le dépensé', () => {
+  const base = creerBase(new SQL.Database());
+  depot.remplirDemonstration(base, '2026-11-24');
+  const biocoop = depot.listerOperations(base, { debut: '2026-11-01', fin: '2026-11-24' }).find((o) => o.note === 'Biocoop');
+  const budgets = depot.budgetsDeLOperation(base, biocoop);
+  assert.deepEqual(budgets.map((b) => b.nom), ['Courses']);
+  assert.equal(budgets[0].exclue, false);
+  const periode = { debut: '2026-11-01', fin: '2026-11-30' };
+  const depense = () => depot.depensesDuBudget(base, budgets[0].id, periode).filter((o) => !o.exclue).reduce((s, o) => s + o.montant, 0);
+  const avant = depense();
+  depot.exclureDuBudget(base, budgets[0].id, biocoop.id, true);
+  assert.equal(depot.budgetsDeLOperation(base, biocoop)[0].exclue, true);
+  assert.equal(depense(), avant - biocoop.montant);
+  depot.exclureDuBudget(base, budgets[0].id, biocoop.id, false);
+  assert.equal(depense(), avant);
+  const salaire = depot.listerOperations(base, { debut: '2026-11-01', fin: '2026-11-24' }).find((o) => o.type === 'revenu');
+  assert.deepEqual(depot.budgetsDeLOperation(base, salaire), []);
+});

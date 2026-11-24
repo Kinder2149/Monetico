@@ -175,6 +175,20 @@ export function exclureDuBudget(base, budgetId, operationId, exclue) {
     : 'DELETE FROM budget_exclusion WHERE budget_id = ? AND operation_id = ?', [budgetId, operationId]);
 }
 
+// Budgets qui suivent cette dépense (par sa catégorie ou sa catégorie parente), avec `exclue` (D51 : depuis la fiche de l'opération).
+export function budgetsDeLOperation(base, operation) {
+  if (operation.type !== 'depense') return [];
+  return base.lire(
+    `SELECT b.id, b.nom,
+            EXISTS (SELECT 1 FROM budget_exclusion e WHERE e.budget_id = b.id AND e.operation_id = :o) AS exclue
+     FROM budget b
+     WHERE EXISTS (SELECT 1 FROM budget_categorie bc
+                   WHERE bc.budget_id = b.id
+                     AND (bc.categorie_id = :c OR bc.categorie_id = (SELECT parent_id FROM categorie WHERE id = :c)))`,
+    { ':o': operation.id, ':c': operation.categorieId }
+  ).sort(parNom).map((b) => ({ ...b, exclue: b.exclue === 1 }));
+}
+
 // --- Récurrentes (D10) ---
 
 export function listerRecurrentes(base) {

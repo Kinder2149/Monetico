@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pastille } from './Categories.jsx';
-import { Feuille, LigneOperation } from './Commun.jsx';
+import { Feuille, LigneOperation, FicheDetail } from './Commun.jsx';
+import { IconeTransfert } from './Icones.jsx';
 import { FenetreCategories } from './Saisie.jsx';
-import { formaterEuros, parJour, rechercher, entreesSorties, totalDuJour } from '../logique/argent.js';
+import { formaterEuros, parJour, rechercher, entreesSorties, totalDuJour, titreOperation } from '../logique/argent.js';
 import {
   aujourdhui, bornesDuMois, decaler, decalerMois, jourPrevu, libelleJour, libelleOngletMois, moisDe, moisEntre,
 } from '../logique/dates.js';
-import { listerOperations, listerPorteMonnaie, listerCategories, recurrentesAValider } from '../donnees/depot.js';
+import {
+  listerOperations, listerPorteMonnaie, listerCategories, recurrentesAValider, budgetsDeLOperation, exclureDuBudget,
+} from '../donnees/depot.js';
 
 // Récurrente pas encore validée, affichée dans « À venir » à titre indicatif.
 function LignePrevue({ prevue: r }) {
@@ -24,14 +27,14 @@ function LignePrevue({ prevue: r }) {
 }
 
 // Appui long sur une opération : modifier, dupliquer (D46) ou supprimer (D38).
-function MenuOperation({ operation: o, ouvrir, fermer }) {
+function MenuOperation({ operation: o, agir, fermer }) {
   const titre = o.type === 'transfert' ? 'Transfert' : o.categorie;
   return (
     <Feuille titre={`${titre} · ${formaterEuros(o.montant)}`} fermer={fermer}>
       <p className="texte-2">{[libelleJour(o.date), o.note].filter(Boolean).join(' · ')}</p>
-      <button className="bouton" onClick={() => { fermer(); ouvrir(o); }}>Modifier</button>
-      <button className="bouton secondaire espace-haut" onClick={() => { fermer(); ouvrir({ ...o, dupliquer: true }); }}>Dupliquer</button>
-      <button className="bouton danger espace-haut" onClick={() => { fermer(); ouvrir({ ...o, aSupprimer: true }); }}>Supprimer</button>
+      <button className="bouton" onClick={() => { fermer(); agir(o); }}>Modifier</button>
+      <button className="bouton secondaire espace-haut" onClick={() => { fermer(); agir({ ...o, dupliquer: true }); }}>Dupliquer</button>
+      <button className="bouton danger espace-haut" onClick={() => { fermer(); agir({ ...o, aSupprimer: true }); }}>Supprimer</button>
       <button className="bouton secondaire espace-haut" onClick={fermer}>Annuler</button>
     </Feuille>
   );
@@ -41,7 +44,7 @@ const eurosSignes = (v) => `${v < 0 ? '− ' : ''}${formaterEuros(Math.abs(v))}`
 
 // Liste d'opérations regroupées par jour, réutilisée par l'accueil.
 // `prevues` : récurrentes à valider, mêlées aux opérations (onglet « À venir ») ; `croissant` : plus proches d'abord.
-export function ListeOperations({ operations, ouvrir, vide, prevues = [], croissant = false }) {
+export function ListeOperations({ operations, ouvrir, agir, vide, prevues = [], croissant = false }) {
   const [menu, setMenu] = useState(null);
   const elements = [
     ...operations,
@@ -65,7 +68,7 @@ export function ListeOperations({ operations, ouvrir, vide, prevues = [], croiss
           </ul>
         </section>
       ))}
-      {menu && <MenuOperation operation={menu} ouvrir={ouvrir} fermer={() => setMenu(null)} />}
+      {menu && <MenuOperation operation={menu} agir={agir} fermer={() => setMenu(null)} />}
     </>
   );
 }
@@ -171,7 +174,7 @@ function recurrentesPrevues(base, compteId, jour) {
 const A_VENIR = 'avenir';
 
 // Onglet Opérations (D37) : un onglet par mois, du plus ancien à « Ce mois-ci », puis « À venir ».
-export default function Operations({ base, porteMonnaieId, ouvrir, rechercheInitiale = false }) {
+export default function Operations({ base, porteMonnaieId, ouvrir, agir, rechercheInitiale = false }) {
   const jour = aujourdhui();
   const [recherche, setRecherche] = useState('');
   const [periode, setPeriode] = useState(moisDe(jour));
@@ -203,7 +206,7 @@ export default function Operations({ base, porteMonnaieId, ouvrir, rechercheInit
   let contenu;
   if (recherche.trim()) {
     contenu = (
-      <ListeOperations operations={rechercher(toutes, recherche)} ouvrir={ouvrir} vide="Aucune opération ne correspond." />
+      <ListeOperations operations={rechercher(toutes, recherche)} ouvrir={ouvrir} agir={agir} vide="Aucune opération ne correspond." />
     );
   } else if (periode === A_VENIR) {
     const operations = toutes.filter((o) => o.date > jour);
@@ -219,7 +222,7 @@ export default function Operations({ base, porteMonnaieId, ouvrir, rechercheInit
       <>
         <ResumePeriode elements={[...operations, ...prevues]} titre="Solde prévu" solde={filtre.categorie ? null : soldePrevu}
           legende={legende} libelleVariation="Total à venir" />
-        <ListeOperations operations={operations} prevues={prevues} croissant ouvrir={ouvrir}
+        <ListeOperations operations={operations} prevues={prevues} croissant ouvrir={ouvrir} agir={agir}
           vide="Rien de prévu : ni opération datée après aujourd'hui, ni récurrente à valider." />
       </>
     );
@@ -282,5 +285,52 @@ export default function Operations({ base, porteMonnaieId, ouvrir, rechercheInit
         <div className="zone-glisser" {...(recherche.trim() ? {} : glisser)}>{contenu}</div>
       </div>
     </>
+  );
+}
+
+// Fiche d'une opération (D47, D49) : toucher une ligne l'ouvre ; les actions sont en bas.
+// Pour une dépense, la ligne « Budget » permet de l'exclure d'un budget ou de l'y remettre (D51).
+export function FicheOperation({ base, operation: o, retour, agir, rafraichir }) {
+  const transfert = o.type === 'transfert';
+  const budgets = budgetsDeLOperation(base, o);
+  const type = transfert ? 'Transfert' : o.type === 'revenu' ? 'Revenu' : 'Dépense';
+  const infos = transfert
+    ? [{ libelle: 'De', valeur: o.porteMonnaie }, { libelle: 'Vers', valeur: o.versPorteMonnaie }]
+    : [
+      { libelle: 'Catégorie', valeur: [o.categorieParent, o.categorie].filter(Boolean).join(' › ') },
+      { libelle: 'Compte', valeur: o.porteMonnaie },
+    ];
+  if (o.note && titreOperation(o) !== o.note) infos.push({ libelle: 'Note', valeur: o.note });
+  for (const b of budgets) {
+    infos.push({
+      libelle: 'Budget',
+      cle: b.id,
+      valeur: (
+        <>
+          {b.nom}{b.exclue ? ' (exclue)' : ''}{' '}
+          <button className="bouton-petit" onClick={() => { exclureDuBudget(base, b.id, o.id, !b.exclue); rafraichir(); }}>
+            {b.exclue ? 'Réintégrer' : 'Exclure'}
+          </button>
+        </>
+      ),
+    });
+  }
+  return (
+    <FicheDetail retour={retour}
+      dessin={transfert
+        ? <span className="pastille transfert grande" aria-hidden="true"><IconeTransfert /></span>
+        : <Pastille categorie={{ nom: o.categorie ?? '?', icone: o.icone }} />}
+      titre={titreOperation(o)}
+      montant={`${o.type === 'revenu' ? '+ ' : o.type === 'depense' ? '− ' : ''}${formaterEuros(o.montant)}`}
+      classeMontant={o.type === 'revenu' ? 'positif' : o.type === 'depense' ? 'negatif' : ''}
+      sousTitre={`${type} · ${libelleJour(o.date)}`}
+      infos={infos}
+      actions={(
+        <>
+          <button className="bouton" onClick={() => agir(o)}>Modifier</button>
+          <button className="bouton secondaire espace-haut" onClick={() => agir({ ...o, dupliquer: true })}>Dupliquer</button>
+          <button className="bouton lien-danger" onClick={() => agir({ ...o, aSupprimer: true })}>Supprimer</button>
+        </>
+      )} />
   );
 }

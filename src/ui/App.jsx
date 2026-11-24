@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { IconeAccueil, IconeOperations, IconeBudgets, IconeComptes, IconePlus, IconeReglages } from './Icones.jsx';
 import Accueil from './Accueil.jsx';
-import Operations from './Operations.jsx';
+import Operations, { FicheOperation } from './Operations.jsx';
 import Comptes from './Comptes.jsx';
 import Categories from './Categories.jsx';
 import Saisie from './Saisie.jsx';
@@ -11,7 +11,7 @@ import Prets from './Prets.jsx';
 import Graphiques from './Graphiques.jsx';
 import Reglages from './Reglages.jsx';
 import { useRetour } from './Commun.jsx';
-import { listerPorteMonnaie } from '../donnees/depot.js';
+import { listerPorteMonnaie, listerOperations } from '../donnees/depot.js';
 import { aujourdhui } from '../logique/dates.js';
 
 // Écrans secondaires (Graphiques depuis l'accueil, les autres depuis l'onglet Comptes), avec leur titre.
@@ -41,6 +41,7 @@ export default function App({ ouvrir }) {
   const [page, setPage] = useState(null); // écran secondaire ouvert depuis un onglet
   const [choix, setChoix] = useState('tous');
   const [saisie, setSaisie] = useState(null); // null, 'nouvelle' ou l'opération à modifier
+  const [fiche, setFiche] = useState(null); // identifiant de l'opération dont la fiche est ouverte (D47)
   const [recherche, setRecherche] = useState(false);
   const [, setVersion] = useState(0);
 
@@ -59,8 +60,12 @@ export default function App({ ouvrir }) {
   const choixValide = choix === 'tous' || porteMonnaie.some((p) => p.id === choix) ? choix : 'tous';
   const porteMonnaieId = choixValide === 'tous' ? null : choixValide;
 
+  // La fiche relit l'opération à chaque affichage : modifiée, elle se met à jour ; supprimée, elle disparaît.
+  const operationFiche = base && fiche !== null ? listerOperations(base).find((o) => o.id === fiche) : null;
+
   function changerOnglet(id) {
     setActif(id);
+    setFiche(null);
     setPage(null);
     setRecherche(false);
   }
@@ -75,12 +80,12 @@ export default function App({ ouvrir }) {
   else if (page === 'recurrentes') contenu = <Recurrentes base={base} porteMonnaie={porteMonnaie} rafraichir={rafraichir} />;
   else if (actif === 'accueil') contenu = (
     <Accueil base={base} porteMonnaie={porteMonnaie} choix={choixValide} choisir={setChoix}
-      ouvrir={setSaisie} chercher={() => { setActif('operations'); setRecherche(true); }}
+      ouvrir={(o) => setFiche(o.id)} agir={setSaisie} chercher={() => { setActif('operations'); setRecherche(true); }}
       voirBudgets={() => changerOnglet('budgets')} voirGraphiques={() => setPage('graphiques')}
       rafraichir={rafraichir} />
   );
   else if (actif === 'operations') contenu = (
-    <Operations base={base} porteMonnaieId={porteMonnaieId} ouvrir={setSaisie} rechercheInitiale={recherche} />
+    <Operations base={base} porteMonnaieId={porteMonnaieId} ouvrir={(o) => setFiche(o.id)} agir={setSaisie} rechercheInitiale={recherche} />
   );
   else if (actif === 'comptes') contenu = (
     <Comptes base={base} porteMonnaie={porteMonnaie} rafraichir={rafraichir}
@@ -118,6 +123,9 @@ export default function App({ ouvrir }) {
         <Onglet id="budgets" actif={actif} choisir={changerOnglet} />
         <Onglet id="comptes" actif={actif} choisir={changerOnglet} />
       </nav>
+      {operationFiche && (
+        <FicheOperation base={base} operation={operationFiche} retour={() => setFiche(null)} agir={setSaisie} rafraichir={rafraichir} />
+      )}
       {saisie && (
         <Saisie base={base} porteMonnaie={porteMonnaie} rafraichir={rafraichir}
           operation={saisie === 'nouvelle' ? null : saisie} porteMonnaieParDefaut={porteMonnaieId}

@@ -7,7 +7,7 @@ import { aujourdhui, bornesDuMois, nomDuMois } from '../logique/dates.js';
 import { listerOperations } from '../donnees/depot.js';
 
 // Écran d'accueil : sélecteur de porte-monnaie, solde, carte du mois, opérations du jour, graphiques (D39).
-export default function Accueil({ base, porteMonnaie, choix, choisir, chercher, ouvrir, voirBudgets, voirGraphiques, rafraichir }) {
+export default function Accueil({ base, porteMonnaie, choix, choisir, chercher, ouvrir, agir, voirBudgets, voirGraphiques, rafraichir }) {
   const porteMonnaieId = choix === 'tous' ? null : choix;
   const affiches = choix === 'tous' ? porteMonnaie : porteMonnaie.filter((p) => p.id === choix);
   const jour = aujourdhui();
@@ -59,7 +59,7 @@ export default function Accueil({ base, porteMonnaie, choix, choisir, chercher, 
 
       <AValider base={base} rafraichir={rafraichir} />
 
-      <ListeOperations operations={duJour} ouvrir={ouvrir} vide="Aucune opération aujourd'hui." />
+      <ListeOperations operations={duJour} ouvrir={ouvrir} agir={agir} vide="Aucune opération aujourd'hui." />
 
       <h2 className="titre-section">Graphiques</h2>
       <Camembert base={base} />

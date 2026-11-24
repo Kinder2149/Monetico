@@ -1,5 +1,12 @@
 # CHANGELOG — Moneta
 
+## 2026-11-24 — Feuille de route vers l'APK final : bloc G « Livraison » (Plan prêt)
+
+- Audit : 43 tests réussis ; seul un APK de test existe (version 1.0, sans signature de publication) ; aucune étape du plan ne produisait l'APK final.
+- Ordre fixé : bloc C (test de l'étape 14 par Kinder), bloc E, bloc F, bloc G, puis bloc D (PC) après l'APK final.
+- Décision D65 : livrable = APK signé installable directement ; Play Store hors périmètre. Plan G0 à G5 (clé de signature, version, empreinte Google, fabrication, vérification, clôture) et critères validés par Kinder.
+- Aucun code modifié.
+
 ## 2026-11-24 — Réflexion « Évolutions après usage » : Plan prêt (phase 4, bloc F)
 
 - Plan F0 à F8 (nom, calculatrice, catégories repliables, masquer, épargne, packs d'icônes, charte et logo, mode sombre, clôture) et critères validés par Kinder (« je valide ») : sections 9 et 10 du PROJET_CONTEXTE. F3 et F4 marquées « opus ». Statut : Plan prêt, en attente (2) ; le bloc D passe en attente (3).

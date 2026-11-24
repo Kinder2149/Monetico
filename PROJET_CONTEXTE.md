@@ -3,7 +3,7 @@
 > Document de référence du projet. Toute décision figée est en section 6.
 > Ce qui n'est pas écrit ici n'est pas décidé : on demande à Kinder.
 
-Dernière mise à jour : 2026-11-24 — réflexion « Évolutions après usage » (bloc F) : décisions D57 à D64 figées, plan F0 à F8 et critères validés par Kinder (Plan prêt, en attente de la clôture du bloc E).
+Dernière mise à jour : 2026-11-24 — feuille de route vers l'APK final : blocs C, E, F puis G (livraison, D65), le bloc D (PC) après ; plans et critères de F et G validés par Kinder (Plan prêt).
 
 ---
 
@@ -22,7 +22,8 @@ PHASE : 6 Implémentation
   Étape : Correction du plantage de « À venir » (D56) — Codée et vérifiée (branche claude/correction-a-venir-d56, 43 tests réussis, 2026-11-18) — critère : avec au moins une récurrente à valider, l'onglet Opérations › « À venir » s'affiche (liste et solde prévu), sans écran blanc
 MISSION : Bloc E — Refonte des écrans (étapes E0 à E11) — Plan prêt — En attente (1) : démarre à la clôture du bloc C (R29, D56)
 MISSION : Bloc F — Évolutions après usage (étapes F0 à F8) — Plan prêt — En attente (2) : démarre à la clôture du bloc E (D57)
-MISSION : Bloc D — Version ordinateur (étape 15) — En attente (3)
+MISSION : Bloc G — Livraison de l'APK final (étapes G0 à G5) — Plan prêt — En attente (3) : démarre à la clôture du bloc F (D65)
+MISSION : Bloc D — Version ordinateur (étape 15) — En attente (4), après l'APK final
   Étape : 15 Moneta sur PC — Planifiée — critère : voir section 10 (P9 à trancher avant)
 CAPTURE : aucune
 SESSIONS : aucune
@@ -273,6 +274,7 @@ Présentation commune des écrans (bloc E, D47 à D55) :
 | D62 | **Mode sombre** : réglage Automatique (par défaut), Clair, Sombre dans Réglages ; contrastes 4,5:1 minimum ; couleurs définies avec la nouvelle charte (D64). | 2026-11-24 |
 | D63 | **Packs d'icônes de catégories** : trois packs (Couleur plat = l'actuel, 3D, Trait simple), un seul actif, choix dans Réglages avec aperçu ; une icône choisie à la main ou venue de la galerie n'est jamais écrasée ; aucune dépendance ajoutée. Complète D42. | 2026-11-24 |
 | D64 | **Nom et charte** : nom préféré « Moneto », à vérifier (marque, Play Store) avant tout dessin, variantes proposées si besoin (P1). Ensuite 3 pistes de charte et de logo en maquette ; la piste choisie remplace « Menthe claire » (D17). Identifiant Android `fr.kinder.moneta` inchangé pour l'instant. | 2026-11-24 |
+| D65 | **Livrable final** : un APK signé avec la clé de publication, installable directement sur le téléphone de Kinder. Le Play Store (format AAB, fiche, vérification du nom P1) est hors périmètre, mission à part plus tard. Le bloc D (PC) passe après l'APK final. L'identifiant `fr.kinder.moneta` ne change pas. | 2026-11-24 |
 
 ## 7. Points ouverts (à trancher au moment indiqué)
 
@@ -373,7 +375,20 @@ Contraintes de toute la mission : aucune dépendance ajoutée ; 20 modules maxim
 | F7 | Application de la charte et mode sombre (D62) | La nouvelle charte partout, et Réglages › Apparence : Automatique, Clair, Sombre. |
 | F8 | Clôture | Vérification par une autre IA, fusion sur accord écrit de Kinder, test final avec capture. |
 
-**Bloc D — Version ordinateur** (en attente (2), après les blocs E puis F)
+**Bloc G — Livraison de l'APK final** (plan validé par Kinder le 2026-11-24 ; démarre à la clôture du bloc F, D65)
+
+Contraintes : aucune dépendance ajoutée ; la clé de signature n'est ni lue, ni affichée, ni versionnée ; aucune fonction nouvelle.
+
+| # | Étape | Ce que Kinder verra |
+|---|---|---|
+| G0 | Clé de signature | L'emplacement de la clé dans `V:\DEV\keys` est repéré (sans lire son contenu) ; signature configurée par un fichier local non versionné. |
+| G1 | Version et nom | Version 1.0.0 (code de version supérieur à l'APK de test), nom et icône issus de F0 et F6. |
+| G2 | Connexion Google pour l'APK final | Kinder ajoute l'empreinte de la clé de publication au projet Google `moneta-513715`, guidé pas à pas. |
+| G3 | Fabrication de l'APK final | Un fichier `Moneta-1.0.0.apk` signé, prêt à installer. |
+| G4 | Vérification sur le téléphone virtuel | L'APK final s'installe, se lance, et la connexion Google fonctionne. |
+| G5 | Clôture | Documents à jour, fusion sur accord écrit de Kinder, test final sur son vrai téléphone avec captures (D25). |
+
+**Bloc D — Version ordinateur** (en attente (4), après l'APK final)
 
 | # | Étape | Ce que Kinder verra |
 |---|---|---|
@@ -659,6 +674,40 @@ P1 (nom) se tranche avant la publication.
 | G6 | L'accueil en mode sombre avec la nouvelle charte et le logo. |
 
 → **Point de contrôle Kinder** : test final avec capture (R11).
+
+### Bloc G — Livraison de l'APK final (critères validés par Kinder le 2026-11-24)
+
+> Niveaux de preuve (R34) : N1 = tests de calcul ou de réglages sans navigateur ; N2 = appli lancée sur le téléphone virtuel ; N3 = sans code.
+
+**G0 — Clé de signature** (N3) : l'emplacement de la clé est confirmé par Kinder ; la clé n'est ni lue, ni affichée, ni versionnée ; le fichier local de signature est ignoré par git.
+
+**G1 — Version et nom**
+1. (N1) La version est 1.0.0 et le code de version est supérieur à celui de l'APK de test.
+2. (N1) Tous les tests existants passent.
+
+**G2 — Connexion Google pour l'APK final**
+1. (N3) L'empreinte de la clé de publication est déclarée dans le projet Google, par Kinder avec son compte (aucun identifiant saisi à sa place).
+
+**G3 — Fabrication de l'APK final**
+1. (N3) Le fichier est créé et vérifié signé avec la clé de publication, pas la clé de test.
+2. (N1) Il contient la version finale (les tests passent sur le même code).
+
+**G4 — Vérification sur le téléphone virtuel**
+1. (N2) L'APK s'installe et Moneta s'ouvre avec le bon nom et la bonne icône.
+2. (N2) Hors connexion l'appli fonctionne ; la connexion Google propose le compte, sans exiger de compte à l'ouverture.
+
+**G5 — Clôture** : selon `3_CHANTIER.md` §6 (vérification par une autre IA, fusion sur accord écrit de Kinder, test final de Kinder avec captures).
+
+**Critères de fin de mission du bloc G** (une capture chacun, sur le vrai téléphone de Kinder)
+
+| # | Ce que la capture montre |
+|---|---|
+| H1 | L'icône et le nom de l'appli sur l'écran d'accueil du téléphone. |
+| H2 | Réglages › Sauvegarde : connecté à Google, « Dernière sauvegarde : à l'instant ». |
+| H3 | Une opération saisie, puis l'écran de restauration qui la propose depuis le Drive. |
+| H4 | Réglages : la version 1.0.0. |
+
+→ **Point de contrôle Kinder** : test final avec captures (R11).
 
 ### Bloc D — Version ordinateur
 

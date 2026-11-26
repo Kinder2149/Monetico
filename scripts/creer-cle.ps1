@@ -32,7 +32,7 @@ try {
     )
     Write-Host ''
     Write-Host 'Cle creee. Empreinte a declarer chez Google (ligne SHA1) :'
-    & $keytool -list -v -keystore $cle -alias moneto '-storepass:env' MONETO_MDP | Select-String 'SHA1'
+    & $keytool -list -v -keystore $cle -alias moneto '-storepass:env' MONETO_MDP | Select-String 'SHA ?1'
     Write-Host ''
     Write-Host 'IMPORTANT : sauvegardez V:\DEV\keys et le mot de passe. Sans eux, l''appli ne pourra plus etre mise a jour.'
 } finally {

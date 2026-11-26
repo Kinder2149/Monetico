@@ -157,7 +157,7 @@ function FichePret({ base, pret: p, retour, rembourser, modifier, rafraichir }) 
                   {p.compteSolde && <small className="texte-2 detail">Sur {r.porteMonnaie}</small>}
                 </span>
                 <span className="positif">+ {formaterEuros(r.montant)}</span>
-                <button className="bouton-petit" onClick={() => setASupprimer(r)}>Supprimer</button>
+                <button className="bouton-petit lien-danger" onClick={() => setASupprimer(r)}>Supprimer</button>
               </li>
             ))}
           </ul>

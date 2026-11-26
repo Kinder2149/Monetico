@@ -626,3 +626,6 @@ section .titre-section { margin-top: 20px; }
 /* Prêts (D54) */
 .carte.depenses-budget { padding: 4px 16px; }
 .fiche-carte .pastille.compte { font-size: 28px; font-weight: 800; }
+
+/* Alignement (D55) : Supprimer toujours en lien rouge */
+.bouton-petit.lien-danger { border: 0; background: none; color: var(--negatif); }

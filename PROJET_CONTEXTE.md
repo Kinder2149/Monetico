@@ -291,6 +291,7 @@ Présentation commune des écrans (bloc E, D47 à D55) :
 | D72 | **Bloc I** « Sélection multiple et rangement » : après le bloc F, avant le bloc G (APK final). Aucune dépendance ajoutée. Les récurrentes à la date (D66) restent à part. | 2026-11-26 |
 | D73 | **Nom (F0)** : « **Moneto** », choisi par Kinder en connaissant le verdict « risqué » (au moins trois applis de budget du Play Store portent ce nom, une société financière aussi ; registres de marques non consultés directement). À revoir avant toute publication (P1). Identifiant `fr.kinder.moneta` inchangé (D64, D65). | 2026-11-26 |
 | D74 | **Pack d'icônes 3D** (F5) : Kinder autorise le téléchargement d'environ 70 images « Fluent Emoji 3D » de Microsoft (licence MIT) depuis `github.com/microsoft/fluentui-emoji`, intégrées à l'appli ; aucune dépendance. | 2026-11-26 |
+| D75 | **Charte et logo (F6)** : Kinder choisit la **piste C « Cap »** (bleu, solde sur bandeau, police Manrope gardée, logo « Moneto » de la maquette `rapports/maquettes-charte.html`). Elle remplace « Menthe claire » (D17, section 5), en clair et en sombre. | 2026-11-26 |
 
 ## 7. Points ouverts (à trancher au moment indiqué)
 

@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Feuille, Champ, Message, useRetour, LigneOperation } from './Commun.jsx';
+import { Feuille, Champ, Message, useRetour, FicheDetail } from './Commun.jsx';
+import { ListeOperations } from './Operations.jsx';
 import { Pastille, ChoixIcone } from './Categories.jsx';
 import {
   formaterEuros, lireMontant, montantPourSaisie, etatBudget, historiqueBudget, argentDisponible, repartitionBudgets,
+  resteBudget,
 } from '../logique/argent.js';
-import { periodeBudget, libellePeriode, libelleJour, aujourdhui, decalerMois } from '../logique/dates.js';
+import { periodeBudget, libellePeriode, aujourdhui, decalerMois, sousTitreBudget } from '../logique/dates.js';
 import {
   listerBudgets, listerCategories, creerBudget, modifierBudget, supprimerBudget,
-  depensesDuBudget, exclureDuBudget, soldeTotalAu,
+  depensesDuBudget, soldeTotalAu,
 } from '../donnees/depot.js';
 
 // Budget avec sa période en cours, ses dépenses et son état (dépensé, part, dépassement).
@@ -249,59 +251,98 @@ function moisDuBudget(base, b) {
   return mois.slice(0, Math.max(dernier, 0) + 1);
 }
 
-// Détail d'un budget : les dépenses comptées (chacune excluable, D9) et l'historique mois par mois (D46).
-function Detail({ base, budget: b, modifier, fermer, rafraichir }) {
-  const historique = historiqueBudget(b.maximum, moisDuBudget(base, b));
+function Piste({ nom, valeur, maximum, depasse }) {
+  return (
+    <div className="piste" role="progressbar" aria-label={nom} aria-valuemin={0} aria-valuemax={maximum} aria-valuenow={valeur}>
+      <div className={'remplissage' + (depasse ? ' depasse' : '')} style={{ width: `${Math.min(valeur / maximum, 1) * 100}%` }} />
+    </div>
+  );
+}
 
-  function basculer(o) {
-    exclureDuBudget(base, b.id, o.id, !o.exclue);
+// Fiche d'un budget (D51) : reste en grand, barre, période, dépenses (toucher = fiche de l'opération),
+// mois précédents en petites barres. L'exclusion d'une dépense se fait depuis la fiche de l'opération.
+function FicheBudget({ base, budget: b, retour, modifier, ouvrir, agir, rafraichir }) {
+  const [confirmer, setConfirmer] = useState(false);
+  const { texte, depasse } = resteBudget(b.maximum, b.depense);
+  const precedents = historiqueBudget(b.maximum, moisDuBudget(base, b)).slice(1);
+
+  function supprimer() {
+    supprimerBudget(base, b.id);
+    retour();
     rafraichir();
   }
 
   return (
-    <Feuille titre={b.nom} fermer={fermer}>
-      <p className="texte-2 periode">{libellePeriode(b.periode)}</p>
-      <BarreBudget budget={b} />
-      <button className="bouton secondaire espace" onClick={modifier}>Modifier le budget</button>
-      <h3 className="titre-section">Dépenses de la période</h3>
-      {b.depenses.length === 0 ? (
-        <p className="texte-2">Aucune dépense dans ces catégories pour l'instant.</p>
-      ) : (
-        <ul className="liste depenses-budget">
-          {b.depenses.map((o) => (
-            <li key={o.id} className={o.exclue ? 'exclue' : ''}>
-              <LigneOperation operation={o} />
-              <button className="bouton-petit" onClick={() => basculer(o)}>
-                {o.exclue ? 'Réintégrer' : 'Exclure'}
-              </button>
-            </li>
-          ))}
-        </ul>
+    <>
+      <FicheDetail retour={retour}
+        dessin={<Pastille categorie={{ icone: b.icone, nom: b.nom }} />}
+        titre={b.nom}
+        montant={texte}
+        classeMontant={depasse ? 'negatif' : 'positif'}
+        sousTitre={`${formaterEuros(b.depense)} dépensés sur ${formaterEuros(b.maximum)}`}
+        actions={(
+          <>
+            <button className="bouton" onClick={() => modifier(b)}>Modifier</button>
+            <button className="bouton lien-danger" onClick={() => setConfirmer(true)}>Supprimer</button>
+          </>
+        )}>
+        <div className="fiche-barre">
+          <Piste nom={b.nom} valeur={b.depense} maximum={b.maximum} depasse={depasse} />
+          <p className="texte-2 periode">{libellePeriode(b.periode)} · {sousTitreBudget(b.periode).split(' · ').at(-1)}</p>
+        </div>
+        <h3 className="titre-section">Dépenses de la période</h3>
+        <ListeOperations operations={b.depenses} ouvrir={ouvrir} agir={agir}
+          vide="Aucune dépense dans ces catégories pour l'instant." />
+        {precedents.length > 0 && (
+          <>
+            <h3 className="titre-section">Mois précédents</h3>
+            <ul className="carte liste historique-barres">
+              {precedents.map((h) => (
+                <li key={h.periode.debut}>
+                  <div className="ligne-historique">
+                    <span>{libellePeriode(h.periode)}</span>
+                    <strong className={h.depasse ? 'negatif' : ''}>{formaterEuros(h.depense)}</strong>
+                  </div>
+                  <Piste nom={libellePeriode(h.periode)} valeur={h.depense} maximum={b.maximum} depasse={h.depasse} />
+                  {h.variation !== null && h.variation !== 0 && (
+                    <small className="texte-2">{h.variation > 0 ? '+' : '−'}{formaterEuros(Math.abs(h.variation))} par rapport au mois d'avant</small>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </FicheDetail>
+      {confirmer && (
+        <Feuille titre="Supprimer ce budget ?" fermer={() => setConfirmer(false)}>
+          <p className="texte-2">« {b.nom} » sera supprimé. Les opérations ne changent pas.</p>
+          <div className="actions">
+            <button className="bouton secondaire" onClick={() => setConfirmer(false)}>Annuler</button>
+            <button className="bouton danger" onClick={supprimer}>Supprimer</button>
+          </div>
+        </Feuille>
       )}
-      <h3 className="titre-section">Historique mois par mois</h3>
-      <ul className="liste historique-budget">
-        {historique.map((h) => (
-          <li key={h.periode.debut}>
-            <span className="ligne-nom">
-              {libellePeriode(h.periode)}
-              <small className="texte-2 detail">
-                {h.depenses.filter((o) => !o.exclue).length} dépense(s)
-                {h.variation !== null && h.variation !== 0 &&
-                  ` · ${h.variation > 0 ? '+' : '−'}${formaterEuros(Math.abs(h.variation))} vs mois précédent`}
-              </small>
-            </span>
-            <span className={h.depasse ? 'negatif' : ''}>
-              <strong>{formaterEuros(h.depense)}</strong>
-              <span className="texte-2"> / {formaterEuros(b.maximum)}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </Feuille>
+    </>
   );
 }
 
-export default function Budgets({ base, rafraichir }) {
+// Carte d'un budget dans la liste (D51) : le reste à dépenser en avant.
+function CarteBudget({ budget: b, toucher }) {
+  const { texte, depasse } = resteBudget(b.maximum, b.depense);
+  return (
+    <button className="carte budget" onClick={toucher}>
+      <div className="ligne-budget">
+        {b.icone && <Pastille categorie={{ icone: b.icone, nom: b.nom }} petite />}
+        <span className="ligne-nom">{b.nom}</span>
+      </div>
+      <strong className={'reste-budget ' + (depasse ? 'negatif' : 'positif')}>{texte}</strong>
+      <Piste nom={b.nom} valeur={b.depense} maximum={b.maximum} depasse={depasse} />
+      <span className="texte-2 periode">{sousTitreBudget(b.periode)}</span>
+    </button>
+  );
+}
+
+export default function Budgets({ base, ouvrir, agir, rafraichir }) {
   const [ouvert, setOuvert] = useState(null); // id du budget affiché
   const [edition, setEdition] = useState(null); // null, 'nouveau' ou un budget
   const budgets = budgetsEnCours(base);
@@ -312,19 +353,14 @@ export default function Budgets({ base, rafraichir }) {
       {budgets.length === 0 ? (
         <p className="vide">Aucun budget. Crée le premier ci-dessous.</p>
       ) : (
-        budgets.map((b) => (
-          <button key={b.id} className="carte budget" onClick={() => setOuvert(b.id)}>
-            <BarreBudget budget={b} />
-            <span className="texte-2 periode">{libellePeriode(b.periode)}</span>
-          </button>
-        ))
+        budgets.map((b) => <CarteBudget key={b.id} budget={b} toucher={() => setOuvert(b.id)} />)
       )}
 
       <button className="bouton" onClick={() => setEdition('nouveau')}>Créer un budget</button>
 
-      {affiche && !edition && (
-        <Detail base={base} budget={affiche} rafraichir={rafraichir}
-          modifier={() => setEdition(affiche)} fermer={() => setOuvert(null)} />
+      {affiche && (
+        <FicheBudget base={base} budget={affiche} retour={() => setOuvert(null)} modifier={setEdition}
+          ouvrir={ouvrir} agir={agir} rafraichir={rafraichir} />
       )}
       {edition && (
         <Formulaire base={base} budget={edition === 'nouveau' ? null : edition}

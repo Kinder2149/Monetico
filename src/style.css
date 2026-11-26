@@ -577,3 +577,11 @@ section .titre-section { margin-top: 20px; }
 .pastille-resume { flex: 1; min-width: 0; background: var(--carte); border-radius: 14px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
 .pastille-resume strong { font-size: 14px; white-space: nowrap; }
 .filtres .puce { min-height: 36px; padding: 4px 12px; }
+
+/* Budgets (D51) */
+.ligne.exclue { opacity: 0.45; text-decoration: line-through; }
+.reste-budget { display: block; font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+.fiche-barre { margin-top: 12px; }
+.historique-barres li { padding: 10px 0; }
+.ligne-historique { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; font-size: 14px; }
+.historique-barres small { display: block; margin-top: 4px; font-size: 12px; }

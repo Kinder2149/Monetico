@@ -46,6 +46,12 @@ export function etatBudget(maximum, operations) {
   return { depense, part: Math.min(depense / maximum, 1), depasse: depense > maximum };
 }
 
+// Ce qu'une carte de budget met en avant (D51) : le reste à dépenser, ou le dépassement.
+export function resteBudget(maximum, depense) {
+  const reste = maximum - depense;
+  return { reste, depasse: reste < 0, texte: reste < 0 ? `Dépassé de ${formaterEuros(-reste)}` : `${formaterEuros(reste)} restants` };
+}
+
 // Parts du camembert : les `nb` plus grosses catégories, le reste regroupé dans « Autres catégories ».
 export function partsCamembert(categories, nb = 6) {
   const total = categories.reduce((somme, c) => somme + c.montant, 0);
@@ -69,7 +75,8 @@ export function detailOperation(o) {
 
 // Total du jour affiché dans le titre du jour : entrées − sorties ; les transferts ne comptent pas (D48).
 export function totalDuJour(operations) {
-  const { entrees, sorties } = entreesSorties(operations);
+  // Une dépense exclue d'un budget (fiche d'un budget) reste affichée mais n'est pas comptée.
+  const { entrees, sorties } = entreesSorties(operations.filter((o) => !o.exclue));
   return entrees - sorties;
 }
 

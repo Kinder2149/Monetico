@@ -40,6 +40,18 @@ export function periodeBudget(jourDepart, jour = aujourdhui()) {
   return { debut: aujourdhui(debut), fin: aujourdhui(fin) };
 }
 
+// Jours restants d'une période, aujourd'hui compris (D51).
+export function joursRestants({ fin }, jour = aujourdhui()) {
+  return Math.max(0, Math.round((enDate(fin) - enDate(jour)) / 86400000) + 1);
+}
+
+// Sous-titre d'un budget : « Novembre 2026 · 5 jours restants » ; les dates si la période ne démarre pas le 1er.
+export function sousTitreBudget(periode, jour = aujourdhui()) {
+  const n = joursRestants(periode, jour);
+  const nom = periode.debut.endsWith('-01') ? nomDuMois(periode.debut) : libellePeriode(periode);
+  return `${nom} · ${n} jour${n > 1 ? 's' : ''} restant${n > 1 ? 's' : ''}`;
+}
+
 // Jour prévu d'une récurrente dans le mois de `jour` (le 31 devient le 30 en avril).
 export function jourPrevu(jourDuMoisPrevu, jour = aujourdhui()) {
   const d = enDate(jour);

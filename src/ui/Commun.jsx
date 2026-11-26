@@ -101,15 +101,16 @@ export function LigneOperation({ operation: o, ouvrir, menu }) {
       <span className={classeMontant}>{o.type === 'revenu' ? '+ ' : o.type === 'depense' ? '− ' : ''}{formaterEuros(o.montant)}</span>
     </>
   );
+  const classe = 'ligne' + (o.exclue ? ' exclue' : '');
   return ouvrir
-    ? <button className="ligne" {...appui}>{contenu}</button>
-    : <div className="ligne lecture">{contenu}</div>;
+    ? <button className={classe} {...appui}>{contenu}</button>
+    : <div className={classe + ' lecture'}>{contenu}</div>;
 }
 
 // Fiche de détail unique (D49) : page pleine, flèche ← unique, carte centrale (dessin, titre, montant en grand,
 // type et date), informations une par ligne, actions en bas (Modifier, Dupliquer, Supprimer en lien rouge).
 // `infos` : [{ libelle, valeur }] ; `valeur` peut être un élément (bouton) ; `actions` : éléments en bas.
-export function FicheDetail({ retour, dessin, titre, montant, classeMontant = '', sousTitre, infos, children, actions }) {
+export function FicheDetail({ retour, dessin, titre, montant, classeMontant = '', sousTitre, infos = [], children, actions }) {
   useRetour(true, retour);
   return (
     <div className="fiche" role="dialog" aria-label={titre}>
@@ -123,11 +124,13 @@ export function FicheDetail({ retour, dessin, titre, montant, classeMontant = ''
           <p className={'fiche-montant ' + classeMontant}>{montant}</p>
           {sousTitre && <p className="texte-2">{sousTitre}</p>}
         </div>
+        {infos.length > 0 && (
         <ul className="carte liste fiche-infos">
           {infos.map((i) => (
             <li key={i.libelle + (i.cle ?? '')}><span className="texte-2">{i.libelle}</span><span className="fiche-valeur">{i.valeur}</span></li>
           ))}
         </ul>
+        )}
         {children}
         <div className="fiche-actions">{actions}</div>
       </div>

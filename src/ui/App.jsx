@@ -92,7 +92,7 @@ export default function App({ ouvrir }) {
       ouvrirCategories={() => setPage('categories')} ouvrirRecurrentes={() => setPage('recurrentes')}
       ouvrirPrets={() => setPage('prets')} />
   );
-  else contenu = <Budgets base={base} rafraichir={rafraichir} />;
+  else contenu = <Budgets base={base} ouvrir={(o) => setFiche(o.id)} agir={setSaisie} rafraichir={rafraichir} />;
 
   return (
     <div className="appli">

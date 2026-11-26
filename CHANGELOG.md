@@ -1,5 +1,9 @@
 # CHANGELOG — Moneta
 
+## 2026-11-26 — Bloc F, étape F7 (première moitié) : mécanisme du mode sombre (D62)
+
+- Réglages › Apparence : Automatique (par défaut, suit le téléphone), Clair, Sombre ; choix gardé et posé avant le premier affichage ; barre d'état accordée. Toutes les couleurs de l'appli sont nommées par rôle et écrites en tête de `style.css` ; le clair ne change pas, le sombre est provisoire (en attendant la charte, D64). Écran non encore vérifié.
+
 ## 2026-11-26 — Bloc F, étape F4 : épargne et placements (D61)
 
 - Case « Compter dans mon quotidien » par compte (comptes existants cochés, soldes inchangés ; nouveau compte décoché si son nom contient livret, assurance vie ou pocket). Total en grand, entrées et sorties, budgets, camembert, courbe, « À venir » et « Argent disponible » ne comptent que le quotidien ; onglet Comptes : bloc « Épargne et placements » avec son total et ligne « Patrimoine ». « Mettre à jour la valeur » sur la fiche d'un compte hors quotidien : écart ni dépense ni revenu, visible et supprimable dans son historique, absent de l'export. Base : nouvelle colonne sans perte ; démo : un « Livret A ».

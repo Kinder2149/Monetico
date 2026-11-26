@@ -24,6 +24,7 @@ MISSION : Bloc E — Refonte des écrans (étapes E0 à E11) — En attente de m
   Étape : E0 à E10 — Close — critère : section 10, « Bloc E » (tests de code, 78 réussis le 2026-11-26)
   Étape : E11 Clôture — En implémentation — critère : fusion sur accord écrit de Kinder (2026-11-26) faite ; reste le test final de Kinder avec capture
 MISSION : Bloc F — Évolutions après usage (étapes F0 à F8) — Plan prêt — En attente (2) : démarre à la clôture du bloc E (D57)
+MISSION : Bloc I — Sélection multiple et rangement des catégories (étapes I1 à I5) — Figée
 MISSION : Bloc G — Livraison de l'APK final (étapes G0 à G5) — Plan prêt — En attente (3) : démarre à la clôture du bloc F (D65)
 MISSION : Bloc D — Version ordinateur (étape 15) — En attente (4), après l'APK final
   Étape : 15 Moneta sur PC — Planifiée — critère : voir section 10 (P9 à trancher avant)
@@ -33,6 +34,16 @@ IDÉES PARQUÉES :
   - Récurrentes à la date et « Ignorer ce mois » (branche bloc-h, D66) : réflexion à ouvrir après le bloc E
 ```
 *(Bloc mis à jour le 2026-11-26 par le chantier du bloc E.)*
+
+**Bloc I — Sélection multiple et rangement des catégories** (D68 à D72 ; après le bloc F, avant le bloc G)
+
+| Étape | Contenu | Ce que Kinder voit |
+|---|---|---|
+| I1 | Sélection d'opérations (D69) | « Sélectionner » dans le menu de l'appui long, des cases à cocher et une barre en bas. |
+| I2 | Actions groupées (D69) | Changer la catégorie, le compte ou la date, ou supprimer, en une fois. |
+| I3 | Opérations d'une catégorie (D70) | Appui long sur une catégorie : trois boutons ; « Voir ses opérations » avec « Tout sélectionner ». |
+| I4 | Déplacer une catégorie (D71) — **opus** (les budgets doivent garder les bons montants) | « Déplacer », le message d'annonce, puis le nouveau rangement. |
+| I5 | Clôture | Vérification par une autre IA, fusion avec l'accord de Kinder, test final avec capture. |
 
 ---
 
@@ -281,6 +292,10 @@ Présentation commune des écrans (bloc E, D47 à D55) :
 | D66 | **Branche en ligne « bloc-h »** (18/11, jamais fusionnée) : gardée de côté, ni fusionnée ni supprimée. Ses numéros « D47 » et « D48 » ne sont pas ceux de ce tableau. Ses **récurrentes à la date** (« À valider » à partir du jour prévu, maintenue tant que non traitée, « Ignorer ce mois ») seront reprises après le bloc E, par une courte réflexion ; ses écrans harmonisés sont remplacés par le bloc E. | 2026-11-26 |
 | D67 | **Corrections avant la fusion du bloc E** (précisent D37, D41, D46, D52, D55) : le camembert et son détail s'arrêtent à aujourd'hui ; dans le détail d'un graphique, les opérations sont groupées par jour et s'ouvrent ; une récurrente à valider garde sa date prévue dans « À venir », même passée, avec la présentation de la ligne D48 ; la date proposée à la validation n'est jamais future ; chaque écran s'ouvre en haut. | 2026-11-26 |
 | D68 | **Appui long sur les catégories** (ajuste D47, protocole de contradiction, option « ajustement » choisie par Kinder) : l'appui long vaut aussi sur les catégories et sous-catégories et fait apparaître des boutons ; D47 disait « L'appui long reste, sur les opérations seulement ». Le simple toucher ne change pas. Boutons précis à définir par la réflexion en cours. | 2026-11-26 |
+| D69 | **Sélection multiple d'opérations** : appui long sur une opération, puis « Sélectionner » ; un toucher coche ou décoche ; une barre en bas propose Catégorie, Compte, Date et Supprimer (confirmation avec le nombre). La catégorie ne se change que sur des dépenses seules ou des revenus seuls ; les transferts ne se cochent pas ; la note et le montant restent modifiés un par un. | 2026-11-26 |
+| D70 | **Appui long sur une catégorie** (D68) : « Voir ses opérations » (liste groupée par jour, tout l'historique, total, sous-catégories comprises, sélection avec « Tout sélectionner »), « Déplacer », « Modifier » (comme le simple toucher). | 2026-11-26 |
+| D71 | **Rangement des catégories** : « Déplacer » vers une autre grande catégorie, ou « Aucune » ; deux niveaux (D5), ordre alphabétique, jamais entre dépenses et revenus. Les sous-catégories d'une catégorie déplacée la suivent, côte à côte avec elle. Budgets et graphiques suivent le nouveau rangement, mois passés compris ; un budget qui suivait la catégorie regroupée compte toujours les mêmes dépenses. Un message annonce le regroupement et les budgets touchés avant confirmation. | 2026-11-26 |
+| D72 | **Bloc I** « Sélection multiple et rangement » : après le bloc F, avant le bloc G (APK final). Aucune dépendance ajoutée. Les récurrentes à la date (D66) restent à part. | 2026-11-26 |
 
 ## 7. Points ouverts (à trancher au moment indiqué)
 
@@ -715,6 +730,46 @@ P1 (nom) se tranche avant la publication.
 | H4 | Réglages : la version 1.0.0. |
 
 → **Point de contrôle Kinder** : test final avec captures (R11).
+
+### Bloc I — Sélection multiple et rangement des catégories (critères proposés le 2026-11-26, à valider)
+
+> N2 = appli ouverte dans le navigateur ; raison : « une navigation qu'aucun test simulé ne joue ».
+
+**I1 — Sélection d'opérations**
+1. (N2) Dans l'onglet Opérations (mois, « À venir », recherche), l'appui long propose « Sélectionner » ; l'opération est cochée et un toucher coche ou décoche les autres, sans ouvrir de fiche.
+2. (N2) La barre en bas affiche le nombre coché ; « Annuler » ou le retour du téléphone quitte la sélection sans rien changer.
+3. (N2) Les transferts et les récurrentes à valider ne se cochent pas. Sur l'Accueil et dans les fiches, le menu de l'appui long reste comme avant.
+
+**I2 — Actions groupées**
+1. (N1) Changer la catégorie, le compte ou la date modifie toutes les opérations cochées et elles seules ; montants, notes et exclusions de budget ne changent pas.
+2. (N1) Après un changement ou une suppression, soldes, budgets et totaux sont justes.
+3. (N1) Dépenses et revenus cochés ensemble : le changement de catégorie est impossible, avec un message.
+4. (N2) Supprimer demande confirmation en annonçant le nombre ; refuser ne supprime rien.
+
+**I3 — Opérations d'une catégorie**
+1. (N2) L'appui long sur une catégorie ou sous-catégorie propose « Voir ses opérations », « Déplacer », « Modifier » ; le simple toucher fait comme avant.
+2. (N1) La liste contient toutes les opérations de la catégorie, sous-catégories comprises, tout l'historique ; son total est la somme des lignes.
+3. (N2) « Tout sélectionner » coche toute la liste et les actions d'I2 fonctionnent ; les opérations qui changent de catégorie quittent la liste.
+
+**I4 — Déplacer une catégorie**
+1. (N1) Une sous-catégorie va sous une autre grande catégorie ou devient grande catégorie ; ses opérations et récurrentes la gardent.
+2. (N1) Une catégorie avec sous-catégories, déplacée : elle et ses sous-catégories sont côte à côte sous la destination ; un budget qui la suivait compte les mêmes dépenses qu'avant.
+3. (N1) Seules les destinations du même type (dépense ou revenu) sont proposées ; si la destination a déjà une sous-catégorie du même nom, le déplacement est refusé avec un message.
+4. (N2) Avant de confirmer, un message annonce le regroupement et nomme les budgets dont le contenu change ; « Annuler » ne change rien.
+5. (N1) Aucune opération n'est perdue ; tous les tests existants passent ; la structure de la base ne change pas.
+
+**I5 — Clôture** : selon `3_CHANTIER.md` §6.
+
+**Critères de fin de mission du bloc I** (une capture chacun, mode démonstration, écran 390 × 800)
+
+| # | Ce que la capture montre |
+|---|---|
+| I-F1 | Opérations : trois opérations cochées et la barre d'actions. |
+| I-F2 | La confirmation « Supprimer 3 opérations ? ». |
+| I-F3 | L'appui long sur une catégorie : les trois boutons. |
+| I-F4 | Les opérations d'une catégorie, avec le total et « Tout sélectionner ». |
+| I-F5 | Le message avant déplacement, qui nomme un budget touché. |
+| I-F6 | La liste des catégories après le déplacement. |
 
 ### Bloc D — Version ordinateur
 

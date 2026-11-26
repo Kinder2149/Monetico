@@ -1,5 +1,10 @@
 # CHANGELOG — Moneta
 
+## 2026-11-26 — Bloc I, étape I4 : déplacer une catégorie (D71)
+
+- « Déplacer » (appui long) : vers une autre grande catégorie du même type (ordre alphabétique) ou « Aucune ». Une catégorie déplacée emmène ses sous-catégories, côte à côte sous la destination ; un budget qui la suivait suit aussi ses anciennes sous-catégories (mêmes dépenses). Message avant confirmation (regroupement, budgets dont le contenu change) ; refus si un nom existe déjà sous la destination. Base inchangée.
+- Import : une opération déjà présente est reconnue au nom de sa catégorie, plus à son rangement (réimport sans doublon après déplacement) ; la catégorie n'est créée que pour une opération ajoutée. 8 tests ajoutés ; aperçu vérifié, pas sur téléphone.
+
 ## 2026-11-26 — Bloc I, étape I3 : opérations d'une catégorie (D68, D70)
 
 - Catégories : l'appui long sur une catégorie ou sous-catégorie propose « Voir ses opérations » et « Modifier » (« Déplacer » : préparé, affiché à l'étape I4) ; le simple toucher ne change pas.

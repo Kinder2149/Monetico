@@ -4,6 +4,7 @@ import { ListeOperations, BarreSelection, useSelection, eurosSignes } from './Op
 import { ICONES_CATEGORIES, IconeCategorie, IconePhoto, iconeParNom } from './Icones.jsx';
 import {
   listerCategories, creerCategorie, modifierCategorie, supprimerCategorie, categorieUtilisee, listerOperations,
+  destinationsDeplacement, apercuDeplacement, deplacerCategorie,
 } from '../donnees/depot.js';
 import { deLaCategorie, selectionnable, totalDuJour } from '../logique/argent.js';
 
@@ -145,13 +146,77 @@ function LigneCategorie({ className, toucher, appuiLong, children }) {
   return <button className={className} {...appui}>{children}</button>;
 }
 
-// `deplacer` : « Déplacer » n'est proposé que s'il est fourni (D71, étape I4).
+// « Déplacer » (D71) : choix de la destination (même type, ordre alphabétique), puis message d'annonce avant confirmation.
+function Deplacer({ base, categorie, fermer, deplace }) {
+  const [apercu, setApercu] = useState(null);
+  const [message, setMessage] = useState('');
+  const { aucune, categories } = destinationsDeplacement(base, categorie);
+
+  function choisir(versId) {
+    const resultat = apercuDeplacement(base, categorie.id, versId);
+    setMessage(resultat.erreur ?? '');
+    if (!resultat.erreur) setApercu(resultat);
+  }
+
+  function confirmer() {
+    try {
+      deplacerCategorie(base, categorie.id, apercu.vers?.id ?? null);
+      fermer();
+      deplace(apercu.vers);
+    } catch (erreur) {
+      setApercu(null);
+      setMessage(erreur.message);
+    }
+  }
+
+  if (apercu) {
+    const sous = apercu.deplacees.slice(1).map((c) => `« ${c.nom} »`);
+    return (
+      <Feuille titre={`Déplacer « ${categorie.nom} » ?`} fermer={fermer}>
+        <p className="texte-2">
+          {!apercu.vers ? `« ${categorie.nom} » deviendra une grande catégorie.`
+            : sous.length === 0 ? `« ${categorie.nom} » sera rangée sous « ${apercu.vers.nom} ».`
+              : `Deux niveaux seulement : « ${categorie.nom} » et ses sous-catégories ${sous.join(', ')} seront rangées côte à côte sous « ${apercu.vers.nom} ».`}
+        </p>
+        <p className="texte-2">
+          {apercu.budgets.length === 0 ? "Aucun budget ne change : chacun compte les mêmes dépenses qu'avant."
+            : `Budget${apercu.budgets.length > 1 ? 's' : ''} dont le contenu change : ${apercu.budgets.map((n) => `« ${n} »`).join(', ')}.`}
+        </p>
+        <div className="actions">
+          <button className="bouton secondaire" onClick={fermer}>Annuler</button>
+          <button className="bouton" onClick={confirmer}>Déplacer</button>
+        </div>
+      </Feuille>
+    );
+  }
+
+  return (
+    <Feuille titre={`Déplacer « ${categorie.nom} » vers…`} fermer={fermer}>
+      <Message texte={message} />
+      <ul className="carte liste">
+        {aucune && (
+          <li><button className="ligne" onClick={() => choisir(null)}>
+            <span className="ligne-nom">Aucune<small className="texte-2 detail">devient une grande catégorie</small></span>
+          </button></li>
+        )}
+        {categories.map((c) => (
+          <li key={c.id}><button className="ligne" onClick={() => choisir(c.id)}>
+            <Pastille categorie={c} />
+            <span className="ligne-nom">{c.nom}</span>
+          </button></li>
+        ))}
+      </ul>
+      <button className="bouton secondaire espace-haut" onClick={fermer}>Annuler</button>
+    </Feuille>
+  );
+}
+
 function MenuCategorie({ categorie, voir, deplacer, modifier, fermer }) {
   const choisir = (action) => () => { fermer(); action(categorie); };
   return (
     <Feuille titre={categorie.nom} fermer={fermer}>
       <button className="bouton" onClick={choisir(voir)}>Voir ses opérations</button>
-      {deplacer && <button className="bouton secondaire espace-haut" onClick={choisir(deplacer)}>Déplacer</button>}
+      <button className="bouton secondaire espace-haut" onClick={choisir(deplacer)}>Déplacer</button>
       <button className="bouton secondaire espace-haut" onClick={choisir(modifier)}>Modifier</button>
       <button className="bouton secondaire espace-haut" onClick={fermer}>Annuler</button>
     </Feuille>
@@ -190,9 +255,10 @@ function OperationsCategorie({ base, categorie, retour, ouvrir, agir, rafraichir
   );
 }
 
-export default function Categories({ base, ouvrir, agir, rafraichir: rafraichirAppli, deplacer }) {
+export default function Categories({ base, ouvrir, agir, rafraichir: rafraichirAppli }) {
   const [type, setType] = useState('depense');
   const [menu, setMenu] = useState(null); // catégorie dont le menu de l'appui long est ouvert
+  const [deplacee, setDeplacee] = useState(null); // catégorie en cours de déplacement (D71)
   const [vue, setVue] = useState(null); // identifiant de la catégorie dont on voit les opérations
   const [, setVersion] = useState(0);
   const [edition, setEdition] = useState(null);
@@ -251,8 +317,17 @@ export default function Categories({ base, ouvrir, agir, rafraichir: rafraichirA
       <button className="bouton" onClick={() => setEdition({ type })}>Ajouter une catégorie</button>
 
       {menu && (
-        <MenuCategorie categorie={menu} voir={(c) => setVue(c.id)} deplacer={deplacer} modifier={modifier}
+        <MenuCategorie categorie={menu} voir={(c) => setVue(c.id)} deplacer={setDeplacee} modifier={modifier}
           fermer={() => setMenu(null)} />
+      )}
+      {deplacee && (
+        <Deplacer base={base} categorie={deplacee} fermer={() => setDeplacee(null)}
+          deplace={(vers) => {
+            // La destination est dépliée pour montrer le nouveau rangement.
+            if (vers && !deplies.includes(vers.id)) setDeplies([...deplies, vers.id]);
+            rafraichir();
+            rafraichirAppli?.();
+          }} />
       )}
       {vueCategorie && (
         <OperationsCategorie base={base} categorie={vueCategorie} retour={() => setVue(null)}

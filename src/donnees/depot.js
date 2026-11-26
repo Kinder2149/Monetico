@@ -105,6 +105,77 @@ export function supprimerCategorie(base, id) {
   base.ecrire('DELETE FROM categorie WHERE id = ?', [id]);
 }
 
+// --- Rangement des catégories (D71) ---
+// Deux niveaux seulement (D5) : la catégorie déplacée et ses sous-catégories vont côte à côte sous la destination.
+// Un budget qui suivait la catégorie déplacée suit aussi ses anciennes sous-catégories : il compte les mêmes dépenses.
+
+// Destinations possibles, par ordre alphabétique : les autres grandes catégories du même type (sauf le parent actuel).
+// `aucune` : la catégorie peut devenir grande catégorie (c'est une sous-catégorie).
+export function destinationsDeplacement(base, categorie) {
+  return {
+    aucune: categorie.parentId !== null,
+    categories: listerCategories(base, categorie.type).filter((c) => c.id !== categorie.id && c.id !== categorie.parentId),
+  };
+}
+
+// Ce que le déplacement de `id` vers `versId` (null = « Aucune ») changerait, sans rien changer :
+// { erreur } si c'est impossible, sinon { categorie, vers, deplacees, budgets } (budgets dont le contenu change, nommés).
+export function apercuDeplacement(base, id, versId) {
+  const toutes = base.lire('SELECT id, nom, type, parent_id AS parentId FROM categorie');
+  const parId = new Map(toutes.map((c) => [c.id, c]));
+  const categorie = parId.get(id);
+  const vers = versId === null ? null : parId.get(versId);
+  if (!categorie) return { erreur: "Cette catégorie n'existe plus." };
+  if (vers && (vers.type !== categorie.type || vers.parentId !== null || vers.id === id)) {
+    return { erreur: 'Cette destination ne convient pas.' };
+  }
+  const sous = toutes.filter((c) => c.parentId === id).sort(parNom);
+  if (!vers && (categorie.parentId === null || sous.length)) return { erreur: 'Cette catégorie est déjà une grande catégorie.' };
+  if (vers && categorie.parentId === vers.id) return { erreur: `« ${categorie.nom} » est déjà rangée sous « ${vers.nom} ».` };
+
+  // Noms en double sous la destination (ou parmi les grandes catégories pour « Aucune ») : refus.
+  const deplacees = [categorie, ...sous];
+  const voisines = toutes.filter((c) => c.type === categorie.type && c.parentId === (vers?.id ?? null) && c.id !== id);
+  const vus = new Map(voisines.map((c) => [cleNom(c.nom), c.nom]));
+  for (const c of deplacees) {
+    if (vus.has(cleNom(c.nom))) {
+      return {
+        erreur: vers
+          ? `« ${vers.nom} » a déjà une sous-catégorie « ${vus.get(cleNom(c.nom))} » : renomme l'une des deux avant de déplacer.`
+          : `Il existe déjà une grande catégorie « ${vus.get(cleNom(c.nom))} » : renomme l'une des deux avant de déplacer.`,
+      };
+    }
+    vus.set(cleNom(c.nom), c.nom);
+  }
+
+  // Catégories comptées par chaque budget (une catégorie suivie inclut ses sous-catégories), avant et après.
+  const ids = new Set(deplacees.map((c) => c.id));
+  const parentApres = (c) => (ids.has(c.id) ? (vers?.id ?? null) : c.parentId);
+  const comptees = (liens, parent) => new Set(toutes.filter((c) => liens.includes(c.id) || liens.includes(parent(c))).map((c) => c.id));
+  const budgets = listerBudgets(base).filter((b) => {
+    const avant = comptees(b.categorieIds, (c) => c.parentId);
+    const liensApres = b.categorieIds.includes(id) ? [...b.categorieIds, ...sous.map((s) => s.id)] : b.categorieIds;
+    const apres = comptees(liensApres, parentApres);
+    return avant.size !== apres.size || [...avant].some((c) => !apres.has(c));
+  }).map((b) => b.nom);
+  return { categorie, vers, deplacees, budgets };
+}
+
+// Déplace la catégorie `id` sous `versId` (null = elle devient grande catégorie), en une seule fois.
+// Opérations, récurrentes et exclusions gardent leur catégorie. Lève une erreur (message) si c'est impossible.
+export function deplacerCategorie(base, id, versId) {
+  base.lot(() => {
+    const apercu = apercuDeplacement(base, id, versId);
+    if (apercu.erreur) throw new Error(apercu.erreur);
+    const sous = apercu.deplacees.slice(1).map((c) => c.id);
+    for (const { budgetId } of base.lire('SELECT budget_id AS budgetId FROM budget_categorie WHERE categorie_id = ?', [id])) {
+      for (const s of sous) base.ecrire('INSERT OR IGNORE INTO budget_categorie (budget_id, categorie_id) VALUES (?, ?)', [budgetId, s]);
+    }
+    base.ecrire('UPDATE categorie SET parent_id = ? WHERE parent_id = ?', [versId, id]);
+    base.ecrire('UPDATE categorie SET parent_id = ? WHERE id = ?', [versId, id]);
+  });
+}
+
 // --- Opérations ---
 
 const CHAMPS_OPERATION = `
@@ -478,11 +549,13 @@ export function importerOperations(base, operations) {
       return creer(nom, type, parent, parentId, icone);
     }
 
-    // Nombre d'opérations déjà en base pour chaque contenu identique.
-    const signature = (o) => [o.type, o.montant, o.categorieId, o.porteMonnaieId, o.date, o.note].join('|');
+    // Nombre d'opérations déjà en base pour chaque contenu identique. La catégorie y est reconnue à son nom,
+    // pas à son rangement : une catégorie déplacée (D71) ne fait pas réimporter ses opérations. La catégorie
+    // n'est cherchée ou créée que pour une opération vraiment ajoutée.
+    const signature = (o) => [o.type, o.montant, cleNom(o.categorie ?? ''), o.porteMonnaieId, o.date, o.note].join('|');
     const presentes = new Map();
-    for (const o of base.lire(`SELECT type, montant, categorie_id AS categorieId, porte_monnaie_id AS porteMonnaieId, date, note
-                               FROM operation WHERE type != 'transfert'`)) {
+    for (const o of base.lire(`SELECT o.type, o.montant, c.nom AS categorie, o.porte_monnaie_id AS porteMonnaieId, o.date, o.note
+                               FROM operation o LEFT JOIN categorie c ON c.id = o.categorie_id WHERE o.type != 'transfert'`)) {
       presentes.set(signature(o), (presentes.get(signature(o)) ?? 0) + 1);
     }
 
@@ -490,15 +563,14 @@ export function importerOperations(base, operations) {
       const valeurs = {
         type: o.type, montant: o.montant, date: o.date, note: o.note,
         porteMonnaieId: idPorteMonnaie(o.porteMonnaie),
-        categorieId: idCategorie(o),
       };
       resume.porteMonnaie.add(valeurs.porteMonnaieId);
-      const s = signature(valeurs);
+      const s = signature({ ...valeurs, categorie: o.categorie });
       if (presentes.get(s) > 0) {
         presentes.set(s, presentes.get(s) - 1);
         resume.dejaPresentes++;
       } else {
-        creerOperation(base, valeurs);
+        creerOperation(base, { ...valeurs, categorieId: idCategorie(o) });
         resume.operations++;
       }
     }

@@ -1,5 +1,10 @@
 # CHANGELOG — Moneta
 
+## 2026-11-26 — Bloc I, étape I3 : opérations d'une catégorie (D68, D70)
+
+- Catégories : l'appui long sur une catégorie ou sous-catégorie propose « Voir ses opérations » et « Modifier » (« Déplacer » : préparé, affiché à l'étape I4) ; le simple toucher ne change pas.
+- « Voir ses opérations » : page pleine, tous comptes et tout l'historique, sous-catégories comprises, total sans les masquées, « Tout sélectionner » et actions groupées. 3 tests ajoutés ; aperçu vérifié, pas sur téléphone.
+
 ## 2026-11-26 — Bloc I, étape I2 : actions groupées (D69)
 
 - Barre de sélection : Catégorie (dépenses seules ou revenus seuls, sinon message), Compte, Date, Supprimer (confirmation avec le nombre). Seules les cochées changent, en un seul enregistrement ; montants, notes et exclusions de budget inchangés. 7 tests ajoutés.

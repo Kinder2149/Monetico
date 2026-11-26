@@ -222,3 +222,7 @@ export function typeCommun(operations) {
   const types = new Set(operations.map((o) => o.type));
   return types.size === 1 ? operations[0].type : null;
 }
+
+// Opérations d'une catégorie, sous-catégories comprises (D70).
+export const deLaCategorie = (operations, id) =>
+  operations.filter((o) => o.categorieId === id || o.categorieParentId === id);

@@ -129,7 +129,7 @@ export function ChampMontant({ libelle, valeur, changer, signaler, ...props }) {
 const DUREE_APPUI_LONG = 500; // millisecondes
 
 // Toucher = `toucher` ; appui long (sans bouger le doigt) = `appuiLong` (D38).
-function useAppuiLong(toucher, appuiLong) {
+export function useAppuiLong(toucher, appuiLong) {
   const minuterie = useRef(null);
   const depart = useRef(null);
   const declenche = useRef(false);

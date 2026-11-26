@@ -62,7 +62,7 @@ function MenuOperation({ operation: o, agir, fermer, selectionner }) {
   );
 }
 
-const eurosSignes = (v) => `${v < 0 ? '− ' : ''}${formaterEuros(Math.abs(v))}`;
+export const eurosSignes = (v) => `${v < 0 ? '− ' : ''}${formaterEuros(Math.abs(v))}`;
 
 // --- Sélection multiple (D69), réutilisable par toute liste d'opérations ---
 

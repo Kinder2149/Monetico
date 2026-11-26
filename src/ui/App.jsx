@@ -90,7 +90,7 @@ export default function App({ ouvrir }) {
   let contenu;
   if (erreur) contenu = <p className="vide">{erreur}</p>;
   else if (!base) contenu = null;
-  else if (page === 'categories') contenu = <Categories base={base} />;
+  else if (page === 'categories') contenu = <Categories base={base} ouvrir={(o) => setFiche(o.id)} agir={agir} rafraichir={rafraichir} />;
   else if (page === 'reglages') contenu = <Reglages base={base} rafraichir={rafraichir} ouvrirIcones={() => setPage('icones')} />;
   else if (page === 'icones') contenu = <ChoixPack />;
   else if (page === 'graphiques') contenu = <Graphiques base={base} ouvrir={(o) => setFiche(o.id)} agir={agir} />;

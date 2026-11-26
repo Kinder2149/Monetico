@@ -1,5 +1,12 @@
 # CHANGELOG — Moneta
 
+## 2026-11-26 — Bloc G : APK final 1.0.0 fabriqué (phase 6)
+
+- Nom « Moneto » (D73), charte « Cap » (D75). Clé de signature créée par Kinder ; client Android « Moneto publication » créé dans le projet Google, à la demande de Kinder.
+- `Moneto-1.0.0.apk` : signé avec la clé de publication, version 1.0.0 (code 2), 130 tests réussis. Fabriqué depuis la branche claude/bloc-i.
+- Pas encore fait : vérifications par une autre IA (F8, I5, G4), installation sur un téléphone, connexion Drive avec cet APK, fusions.
+- À noter pour la clôture : l'export ne dit pas qu'une opération est masquée ; après un déplacement, une ligne importée vraiment nouvelle recrée la catégorie à sa place d'origine ; case « quotidien » décochée d'office d'après le nom (livret, assurance vie, pocket) ; F3 d'abord réalisée sur Sonnet puis relue sur Opus.
+
 ## 2026-11-26 — Bloc I, étape I4 : déplacer une catégorie (D71)
 
 - « Déplacer » (appui long) : vers une autre grande catégorie du même type (ordre alphabétique) ou « Aucune ». Une catégorie déplacée emmène ses sous-catégories, côte à côte sous la destination ; un budget qui la suivait suit aussi ses anciennes sous-catégories (mêmes dépenses). Message avant confirmation (regroupement, budgets dont le contenu change) ; refus si un nom existe déjà sous la destination. Base inchangée.

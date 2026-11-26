@@ -23,12 +23,15 @@ PHASE : 6 Implémentation
 MISSION : Bloc E — Refonte des écrans (étapes E0 à E11) — En attente de ma capture
   Étape : E0 à E10 — Close — critère : section 10, « Bloc E » (tests de code, 78 réussis le 2026-11-26)
   Étape : E11 Clôture — En implémentation — critère : fusion sur accord écrit de Kinder (2026-11-26) faite ; reste le test final de Kinder avec capture
-MISSION : Bloc F — Évolutions après usage (étapes F0 à F8) — En implémentation — lancé le 2026-11-26 à la demande de Kinder (« enchaîner jusqu'à l'APK final »), bloc E fusionné en attente de capture (R29)
-  Étape : F0 Nom — Close (« Moneto », D73) — critère : section 10, « Bloc F »
-  Étape : F1 à F3 — Close — critère : section 10, « Bloc F » (branche claude/bloc-f, 91 tests réussis)
-  Étape : F4 à F8 — Planifiée — critère : section 10, « Bloc F »
-MISSION : Bloc I — Sélection multiple et rangement des catégories (étapes I1 à I5) — Plan prêt — En attente (3) : démarre à la clôture du bloc F (D72)
-MISSION : Bloc G — Livraison de l'APK final (étapes G0 à G5) — Plan prêt — En attente (4) : démarre à la clôture du bloc I (D65, D72)
+MISSION : Bloc F — Évolutions après usage (étapes F0 à F8) — En implémentation — codé le 2026-11-26 à la demande de Kinder (« enchaîner jusqu'à l'APK final »), bloc E fusionné en attente de capture (R29)
+  Étape : F0 à F7 — Close — critère : section 10, « Bloc F » (tests de code ; icône et lancement Android non vus à l'écran)
+  Étape : F8 Clôture — Planifiée — critère : vérification par une autre IA (prévue par Kinder après le 2026-11-26), fusion sur accord écrit, test final avec capture
+MISSION : Bloc I — Sélection multiple et rangement des catégories (étapes I1 à I5) — En implémentation — codé le 2026-11-26 sur la branche claude/bloc-i (empilée sur claude/bloc-f)
+  Étape : I1 à I4 — Close — critère : section 10, « Bloc I » (130 tests réussis)
+  Étape : I5 Clôture — Planifiée — critère : vérification par une autre IA, fusion sur accord écrit, test final avec capture
+MISSION : Bloc G — Livraison de l'APK final (étapes G0 à G5) — En implémentation — APK `Moneto-1.0.0.apk` fabriqué le 2026-11-26 avant les clôtures F et I, à la demande de Kinder
+  Étape : G0 à G3 — Close — critère : section 10, « Bloc G » (clé créée par Kinder, version 1.0.0, client Google « Moneto publication », APK signé vérifié)
+  Étape : G4 et G5 — Planifiée — critère : téléphone virtuel, puis test final de Kinder sur son téléphone avec captures
 MISSION : Bloc D — Version ordinateur (étape 15) — En attente (5), après l'APK final
   Étape : 15 Moneta sur PC — Planifiée — critère : voir section 10 (P9 à trancher avant)
 CAPTURE : bloc E — Opérations « Ce mois-ci », appui long sur une opération puis « Modifier », et les écrans F1 à F11 (section 10) ; bloc C — attendue de Kinder pour la fermeture (test final, R11) ; il a validé les 6 manipulations de l'étape 14 par écrit le 2026-11-24
@@ -307,7 +310,7 @@ Présentation commune des écrans (bloc E, D47 à D55) :
 ## 8. Méthode de travail
 
 Six phases, aucune ne se saute : débroussaillage → réflexion → figeage → plan → cadrage d'étape → implémentation.
-Phases 1 à 5 terminées le 2026-11-03 (critères validés). **Phase en cours : 6 — Clôture du bloc E, en attente de la capture de Kinder.**
+Phases 1 à 5 terminées le 2026-11-03 (critères validés). **Phase en cours : 6 — Blocs F, I et G codés et APK 1.0.0 fabriqué ; reste vérifications, fusions et tests finaux.**
 
 **Avancement (2026-11-26)**
 
@@ -317,10 +320,12 @@ Phases 1 à 5 terminées le 2026-11-03 (critères validés). **Phase en cours : 
 | B — Import (étape 7) | **Terminé** : vérifié par une autre IA avec le vrai export (1 858 opérations, solde 649,54 €), fusionné dans la branche principale le 2026-11-03. À noter : l'import a créé des catégories proches de celles du modèle (Abonnement / Abonnements, Bar / Café/Bar). |
 | C — Le reste (étapes 8 à 14) | Codé, vérifié, fusionné dans la branche principale ; étape 14 validée par Kinder le 2026-11-24. En attente de sa capture pour la fermeture. |
 | E — Refonte des écrans (E0 à E11) | Codé. Vérification finale par une autre IA le 2026-11-26 : F1 à F11 réussis ; un défaut grave (appui long sur les listes par mois) et sept défauts moindres corrigés puis contrôlés (D67). Fusionné le 2026-11-26 avec l'accord de Kinder. Reste : son test final avec capture. |
-| F — Évolutions après usage, G — Livraison | Plan prêt, en attente (D57, D65). |
+| F — Évolutions après usage | Codé (F0 à F7) sur la branche claude/bloc-f, ni vérifié par une autre IA ni fusionné. |
+| I — Sélection et rangement | Codé (I1 à I4) sur la branche claude/bloc-i, ni vérifié ni fusionné. |
+| G — Livraison | APK `Moneto-1.0.0.apk` signé fabriqué depuis claude/bloc-i ; reste G4 et G5. |
 | D — Ordinateur (étape 15) | Pas commencé, après l'APK final. Avant de coder : P9. |
 
-Fabrication de l'appli : `npm run android`, puis `gradlew assembleDebug` dans `android/` avec le Java d'Android Studio. Téléphone virtuel : `Medium_Phone_API_36.1`.
+Fabrication de l'APK final : `npm run android`, puis `gradlew clean assembleRelease` (signature réglée hors du projet, `V:DEVkeys`) ; toute nouvelle livraison augmente `versionCode`. Version de test : `npm run android`, puis `gradlew assembleDebug` dans `android/` avec le Java d'Android Studio. Téléphone virtuel : `Medium_Phone_API_36.1`.
 
 - Le plan découpe le produit en étapes ordonnées, chacune produisant quelque chose de visible à l'écran.
 - Critères de validation : proposés par Claude Code, validés par Kinder avant toute ligne de code (D21, section 10).

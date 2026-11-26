@@ -1,7 +1,7 @@
 ﻿import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { Feuille } from './Commun.jsx';
-import { IconeCategorie } from './Icones.jsx';
+import { IconeCategorie, LogoMoneto } from './Icones.jsx';
 import { PACKS, lirePack, choisirPack, abonnerPack } from './dessins.js';
 import { contientDonnees, importerOperations, listerOperations } from '../donnees/depot.js';
 import * as sauvegarde from '../donnees/sauvegarde.js';
@@ -132,7 +132,7 @@ function Sauvegarde({ base }) {
   const chercherPourRestaurer = () => occuper(async () => {
     const trouvee = await sauvegarde.sauvegardeDuDrive();
     if (trouvee) setChoix({ trouvee, connexion: false });
-    else setMessage("Aucune sauvegarde Moneta dans ton Drive pour l'instant.");
+    else setMessage("Aucune sauvegarde Moneto dans ton Drive pour l'instant.");
   });
 
   const agir = (action) => {
@@ -232,7 +232,7 @@ export default function Reglages({ base, rafraichir, ouvrirIcones }) {
   const [export_, setExport] = useState(null);
 
   async function exporter() {
-    const nom = `Moneta - export Money Lover ${aujourdhui()}.csv`;
+    const nom = `Moneto - export Money Lover ${aujourdhui()}.csv`;
     try {
       const { texte, operations, transferts } = ecrireExportMoneyLover(listerOperations(base));
       await partagerFichier(nom, texte);
@@ -283,8 +283,9 @@ export default function Reglages({ base, rafraichir, ouvrirIcones }) {
       <Sauvegarde base={base} />
 
       <h2 className="titre-section">À propos</h2>
+      <LogoMoneto />
       <div className="carte ligne lien">
-        <span className="ligne-nom">Version de Moneta</span>
+        <span className="ligne-nom">Version de Moneto</span>
         <span className="texte-2">{version}</span>
       </div>
 

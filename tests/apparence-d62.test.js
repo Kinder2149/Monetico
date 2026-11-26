@@ -26,6 +26,7 @@ const PAIRES = [
   ...['texte', 'texte-2', 'principal', 'positif', 'negatif'].flatMap((t) => ['fond', 'carte', 'doux'].map((f) => [t, f])),
   ['texte', 'piste'], ['texte-2', 'piste'],
   ['sur-principal', 'principal'], ['sur-principal', 'principal-appui'], ['sur-negatif', 'negatif'],
+  ['sur-bandeau', 'bandeau'],
 ];
 
 for (const theme of ['clair', 'sombre']) {

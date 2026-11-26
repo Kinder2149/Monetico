@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icône Moneto pour Android 7. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <path
+        android:pathData="M120,0H392A120,120 0,0 1,512 120V392A120,120 0,0 1,392 512H120A120,120 0,0 1,0 392V120A120,120 0,0 1,120 0z"
+        android:fillColor="@color/logo_fond" />
+    <path
+        android:pathData="M112,384V260a72,72 0,0 1,144 0V384M256,260a72,72 0,0 1,144 0V384"
+        android:strokeColor="@color/logo_trait"
+        android:strokeWidth="56"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M358,112a42,42 0,1 0,84 0a42,42 0,1 0,-84 0z"
+        android:fillColor="@color/logo_point" />
+</vector>

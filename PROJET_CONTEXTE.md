@@ -178,28 +178,32 @@ Liste de départ (modèle) :
 - Connexion bancaire : jamais.
 - Suivi de mes propres dettes : non.
 
-## 5. Charte graphique — piste A « Menthe claire »
+## 5. Charte graphique — piste C « Cap » (D75, remplace « Menthe claire »)
 
-Maquette de référence (écran d'accueil) : https://claude.ai/artifact/EPjjEzJ3CvzYuFy8MGXZQ2 (artboard « A · Menthe claire »).
+Maquette de référence : `rapports/maquettes-charte.html`, piste C. Les valeurs sont écrites dans les deux blocs de `src/style.css`.
 
-| Rôle | Valeur |
-|---|---|
-| Fond de l'application | `#F4F7F6` |
-| Cartes / surfaces | `#FFFFFF` |
-| Texte principal | `#0F1A17` |
-| Texte secondaire | `#4B5B56` |
-| Couleur principale (boutons, onglet actif, barre de budget) | `#0F766E` |
-| Couleur principale, survol / appui | `#115E59` |
-| Fond doux (carte « À valider ») | `#E6F4F1` |
-| Fond des barres de progression, séparateurs | `#E3ECE9` / `#EDF2F0` |
-| Montant positif (entrées) | `#067647` |
-| Montant négatif (sorties) | `#B42318` |
+| Rôle | Clair | Sombre |
+|---|---|---|
+| Fond de l'application | `#F3F5FC` | `#0C0F1F` |
+| Cartes / surfaces | `#FFFFFF` | `#171B31` |
+| Texte principal | `#101530` | `#EEF0FC` |
+| Texte secondaire | `#4A5170` | `#A9AFD0` |
+| Couleur principale (boutons, onglet actif, barre de budget) | `#2B45D4` | `#9EADFF` |
+| Texte sur la couleur principale | `#FFFFFF` | `#0C1245` |
+| Couleur principale, appui | `#2236AC` | `#BBC5FF` |
+| Fond doux (carte « À valider ») | `#E7EBFD` | `#232A52` |
+| Fond des barres de progression / séparateurs | `#DFE3F3` / `#ECEEF8` | `#2A3052` / `#282E4D` |
+| Montant positif (entrées) | `#0A6E4A` | `#5FD3A4` |
+| Montant négatif (sorties) | `#B4232F` | `#FF9098` |
+| Bandeau du solde / texte sur le bandeau | `#2B45D4` / `#FFFFFF` | `#222E80` / `#F2F4FF` |
 
+- **Logo** : signe bleu (« m » en deux arches, pièce jaune `#FFC857`) et mot « moneto », en tracés ; mêmes dessins pour l'icône et le lancement Android.
+- **Accueil** : titre, compte affiché, recherche et solde (42 px, centré) sur un bandeau aux coins bas arrondis ; boutons et « + » en formes rondes.
 - Police : **Manrope** (400 à 800), embarquée dans l'application (pas de chargement en ligne).
-- Solde total : 36 px, gras 800. Textes courants : 15 px. Libellés secondaires : 12–13 px.
-- Cartes : coins arrondis 20 px, fond blanc sur fond menthe très clair.
+- Solde total : gras 800. Textes courants : 15 px. Libellés secondaires : 12–13 px.
+- Cartes : coins arrondis 20 px.
 - Icônes de catégorie : dessins en couleur « Fluent Emoji Flat » (Microsoft, MIT), sans fond de couleur ; une catégorie sans icône reçoit un dessin deviné d'après son nom (D42, remplace D35).
-- Bouton « + » central : carré arrondi 56 px, couleur principale, légère ombre, en relief dans la barre du bas.
+- Bouton « + » central : rond de 56 px, couleur principale, légère ombre, en relief dans la barre du bas.
 - Barre du bas : Accueil · Opérations · « + » · Budgets · Comptes.
 - Zones tactiles : 44 px minimum. Contrastes lisibles (4,5:1 minimum pour le texte).
 
@@ -432,7 +436,7 @@ P1 (nom) se tranche avant la publication.
 **Valables pour toutes les étapes**
 - Tout fonctionne en mode avion.
 - Après fermeture complète et réouverture de l'appli, tout ce qui a été saisi est toujours là.
-- Les écrans respectent la charte « Menthe claire » (section 5) ; montants au format français (1 234,56 €).
+- Les écrans respectent la charte « Cap » (section 5), en clair et en sombre ; montants au format français (1 234,56 €).
 
 ### Bloc A — Saisie de base
 

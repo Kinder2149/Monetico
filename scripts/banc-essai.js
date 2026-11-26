@@ -27,7 +27,7 @@ for await (const evenement of run({ files: fichiers })) {
 const echecs = resultats.filter((r) => !r.ok);
 const verdict = echecs.length === 0 ? 'VERT' : 'ROUGE';
 const lignes = [
-  '# Banc d\'essai — Moneta',
+  '# Banc d\'essai — Moneto',
   '',
   `- Date : ${new Date().toLocaleString('fr-FR')}`,
   `- Version du code : ${version}`,

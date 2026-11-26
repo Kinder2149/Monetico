@@ -219,6 +219,21 @@ export function budgetsDeLOperation(base, operation) {
   ).sort(parNom).map((b) => ({ ...b, exclue: b.exclue === 1 }));
 }
 
+// Récurrentes rangées en dépenses et revenus (D54), chacune avec `valideeLe` (date réelle de l'opération
+// créée pour le mois `mois`, ou null si elle est à valider), et le total par mois de chaque groupe.
+export function recurrentesDuMois(base, mois) {
+  const validees = new Map(base.lire(
+    `SELECT v.recurrente_id AS id, o.date FROM recurrente_validation v
+     JOIN operation o ON o.id = v.operation_id WHERE v.mois = ?`, [mois]
+  ).map((v) => [v.id, v.date]));
+  const toutes = listerRecurrentes(base).map((r) => ({ ...r, valideeLe: validees.get(r.id) ?? null }));
+  const groupe = (type) => {
+    const liste = toutes.filter((r) => r.type === type);
+    return { liste, total: liste.reduce((somme, r) => somme + r.montant, 0) };
+  };
+  return { depenses: groupe('depense'), revenus: groupe('revenu') };
+}
+
 // Résumés du bloc « Gérer » de l'onglet Comptes (D54) : catégories, récurrentes (dont à valider ce mois-ci)
 // et argent qu'on me doit encore.
 export function resumesGerer(base, mois) {

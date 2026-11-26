@@ -98,6 +98,11 @@ export function libelleJour(jour, reference = aujourdhui()) {
   return texte.charAt(0).toUpperCase() + texte.slice(1);
 }
 
+// « 5 novembre », « 1er novembre » (pour « Validée le … »).
+export function libelleDate(jour) {
+  return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' }).format(enDate(jour)).replace(/^1 /, '1er ');
+}
+
 export function nomDuMois(jour) {
   const texte = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' }).format(enDate(jour));
   return texte.charAt(0).toUpperCase() + texte.slice(1);

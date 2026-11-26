@@ -618,3 +618,7 @@ section .titre-section { margin-top: 20px; }
 .comptes-total { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-bottom: 14px; }
 .pastille.compte { align-items: center; justify-content: center; flex: none; }
 .fiche-lien { width: 100%; margin-top: 12px; }
+
+/* Récurrentes (D54) */
+.etat-a-valider { color: var(--principal); font-weight: 800; }
+.etat-validee { color: var(--positif); font-weight: 700; }

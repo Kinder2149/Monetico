@@ -726,3 +726,17 @@ section .titre-section { margin-top: 20px; }
 .pack-titre { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; margin-bottom: 10px; }
 .pack-actif { color: var(--principal); font-size: 13px; }
 .pack-apercu { display: flex; justify-content: space-between; }
+
+/* Sélection multiple (D69) : cases à cocher et barre d'actions, qui couvre la barre des onglets. */
+.coche-ligne { flex: none; width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--texte-2); display: grid; place-items: center; font-weight: 800; }
+.coche-ligne.cochee { background: var(--principal); border-color: var(--principal); color: var(--sur-principal); }
+.coche-ligne.absente { visibility: hidden; }
+.ligne.non-cochable { opacity: 0.4; cursor: default; }
+.place-selection { height: 80px; }
+.barre-selection { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; max-width: 480px; margin: 0 auto;
+  background: var(--carte); border-top: 1px solid var(--separateur); padding: 10px 12px calc(var(--bas) + 10px); }
+.selection-tete { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.selection-actions { display: grid; grid-template-columns: repeat(4, auto); gap: 8px; }
+.selection-actions .bouton-petit { padding: 0 6px; }
+.selection-actions .supprimer { color: var(--negatif); }
+.barre-selection button:disabled { opacity: 0.45; }

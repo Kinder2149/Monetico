@@ -103,7 +103,7 @@ export default function App({ ouvrir }) {
       rafraichir={rafraichir} />
   );
   else if (actif === 'operations') contenu = (
-    <Operations base={base} porteMonnaieId={porteMonnaieId} ouvrir={(o) => setFiche(o.id)} agir={agir} rechercheInitiale={recherche} compteInitial={compteFiltre} />
+    <Operations base={base} porteMonnaieId={porteMonnaieId} ouvrir={(o) => setFiche(o.id)} agir={agir} rafraichir={rafraichir} rechercheInitiale={recherche} compteInitial={compteFiltre} />
   );
   else if (actif === 'comptes') contenu = (
     <Comptes base={base} porteMonnaie={porteMonnaie} rafraichir={rafraichir}

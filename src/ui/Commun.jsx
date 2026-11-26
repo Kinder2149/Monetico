@@ -168,12 +168,14 @@ export function DessinOperation({ operation: o, grande = false }) {
   return <Pastille categorie={{ nom: o.categorie ?? '?', icone: o.icone }} />;
 }
 
-export function LigneOperation({ operation: o, ouvrir, menu }) {
+// `coche` (sélection multiple, D69) : vrai ou faux = case à cocher ; null = ne se coche pas ; absent = hors sélection.
+export function LigneOperation({ operation: o, ouvrir, menu, coche }) {
   const appui = useAppuiLong(() => ouvrir?.(o), menu && (() => menu(o)));
   // Ni rouge ni vert pour un transfert ou une mise à jour de la valeur : ce n'est ni une dépense ni un revenu.
   const classeMontant = o.type === 'revenu' ? 'positif' : o.type === 'depense' ? 'negatif' : '';
   const contenu = (
     <>
+      {coche !== undefined && <span className={'coche-ligne' + (coche ? ' cochee' : coche === null ? ' absente' : '')} aria-hidden="true">{coche ? '✓' : ''}</span>}
       <DessinOperation operation={o} />
       <span className="ligne-nom">
         {titreOperation(o)}
@@ -182,9 +184,9 @@ export function LigneOperation({ operation: o, ouvrir, menu }) {
       <span className={classeMontant}>{signeOperation(o)}{formaterEuros(o.montant)}</span>
     </>
   );
-  const classe = 'ligne' + (o.exclue || o.masquee ? ' exclue' : '');
+  const classe = 'ligne' + (o.exclue || o.masquee ? ' exclue' : '') + (coche === null ? ' non-cochable' : '');
   return ouvrir
-    ? <button className={classe} {...appui}>{contenu}</button>
+    ? <button className={classe} aria-pressed={coche ?? undefined} {...appui}>{contenu}</button>
     : <div className={classe + ' lecture'}>{contenu}</div>;
 }
 

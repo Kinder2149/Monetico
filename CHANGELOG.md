@@ -1,5 +1,13 @@
 # CHANGELOG — Moneta
 
+## 2026-11-26 — Bloc I, étape I2 : actions groupées (D69)
+
+- Barre de sélection : Catégorie (dépenses seules ou revenus seuls, sinon message), Compte, Date, Supprimer (confirmation avec le nombre). Seules les cochées changent, en un seul enregistrement ; montants, notes et exclusions de budget inchangés. 7 tests ajoutés.
+
+## 2026-11-26 — Bloc I, étape I1 : sélection d'opérations (D69)
+
+- Onglet Opérations : appui long, « Sélectionner », cases à cocher et barre en bas (nombre, « Annuler », retour du téléphone). Transferts, mises à jour de valeur et récurrentes à valider ne se cochent pas ; changer de mois, de recherche ou de filtre quitte la sélection. Accueil et fiches inchangés. Composants réutilisables ; aperçu vérifié, pas sur téléphone.
+
 ## 2026-11-26 — Bloc F, étape F7 (seconde moitié) : charte « Cap », logo et nom « Moneto » (D62, D73, D75)
 
 - Couleurs « Cap » en clair et en sombre (remplacent « Menthe claire » et le sombre provisoire) ; solde de l'accueil sur bandeau, boutons ronds, ordre de l'accueil inchangé. Logo « Moneto » en tracés (bandeau, Réglages › À propos), nouvelle icône d'appli et écran de lancement clair et sombre en vecteurs (les anciennes images sont retirées). Nom « Moneto » partout où il se lit, export compris. Inchangés : identifiant, fichier de sauvegarde Drive, données gardées sur le téléphone, import. 112 tests réussis, aperçu vérifié ; la partie Android (icône, lancement) n'est pas encore assemblée ni vue sur téléphone.

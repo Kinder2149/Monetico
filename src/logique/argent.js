@@ -211,3 +211,14 @@ export function repartitionBudgets(disponible, maximums) {
   const total = maximums.reduce((a, b) => a + b, 0);
   return { total, libre: disponible - total, depasse: total > 0 && total > disponible };
 }
+
+// Sélection multiple (D69) : dépenses et revenus se cochent ; ni transfert, ni mise à jour de valeur,
+// ni récurrente à valider.
+export const selectionnable = (o) => !o.prevue && (o.type === 'depense' || o.type === 'revenu');
+
+// Type commun aux opérations cochées ('depense' ou 'revenu'), null si elles sont mélangées : la catégorie
+// ne se change que sur des dépenses seules ou des revenus seuls.
+export function typeCommun(operations) {
+  const types = new Set(operations.map((o) => o.type));
+  return types.size === 1 ? operations[0].type : null;
+}

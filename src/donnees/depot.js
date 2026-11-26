@@ -152,6 +152,36 @@ export function supprimerOperation(base, id) {
   base.ecrire('DELETE FROM operation WHERE id = ?', [id]);
 }
 
+// --- Actions groupées (D69) ---
+// Dépenses et revenus seulement ; tout ou rien, avec un seul enregistrement (donc une seule sauvegarde).
+
+const GROUPABLE = "id = ? AND type IN ('depense', 'revenu')";
+
+// Change la catégorie, le compte et/ou la date des opérations `ids` ; ce qui n'est pas fourni ne bouge pas.
+// La catégorie doit être du même type (dépense ou revenu) que toutes les opérations, sinon rien ne change.
+export function modifierOperations(base, ids, { categorieId, porteMonnaieId, date }) {
+  const champs = Object.entries({ categorie_id: categorieId, porte_monnaie_id: porteMonnaieId, date })
+    .filter(([, valeur]) => valeur !== undefined);
+  if (champs.length === 0 || ids.length === 0) return;
+  base.lot(() => {
+    const type = categorieId === undefined ? null : base.lire('SELECT type FROM categorie WHERE id = ?', [categorieId])[0]?.type;
+    for (const id of ids) {
+      if (categorieId !== undefined && base.lire(`SELECT 1 FROM operation WHERE ${GROUPABLE} AND type <> ?`, [id, type ?? '']).length) {
+        throw new Error("La catégorie ne correspond pas au type de l'opération.");
+      }
+      base.ecrire(`UPDATE operation SET ${champs.map(([champ]) => `${champ} = ?`).join(', ')} WHERE ${GROUPABLE}`,
+        [...champs.map(([, valeur]) => valeur), id]);
+    }
+  });
+}
+
+export function supprimerOperations(base, ids) {
+  if (ids.length === 0) return;
+  base.lot(() => {
+    for (const id of ids) base.ecrire(`DELETE FROM operation WHERE ${GROUPABLE}`, [id]);
+  });
+}
+
 // --- Budgets (D9) ---
 
 export function listerBudgets(base) {

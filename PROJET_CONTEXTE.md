@@ -28,7 +28,7 @@ MISSION : Bloc D — Version ordinateur (étape 15) — En attente (4), après l
 CAPTURE : attendue de Kinder pour fermer le bloc C (test final, R11) ; il a validé les 6 manipulations de l'étape 14 par écrit le 2026-11-24
 SESSIONS : aucune
 IDÉES PARQUÉES :
-  - aucune notée
+  - Récurrentes à la date et « Ignorer ce mois » (branche bloc-h, D66) : réflexion à ouvrir après le bloc E
 ```
 *(Bloc mis à jour le 2026-11-18 par la conversation de réflexion « Refonte des écrans ».)*
 
@@ -275,6 +275,7 @@ Présentation commune des écrans (bloc E, D47 à D55) :
 | D63 | **Packs d'icônes de catégories** : trois packs (Couleur plat = l'actuel, 3D, Trait simple), un seul actif, choix dans Réglages avec aperçu ; une icône choisie à la main ou venue de la galerie n'est jamais écrasée ; aucune dépendance ajoutée. Complète D42. | 2026-11-24 |
 | D64 | **Nom et charte** : nom préféré « Moneto », à vérifier (marque, Play Store) avant tout dessin, variantes proposées si besoin (P1). Ensuite 3 pistes de charte et de logo en maquette ; la piste choisie remplace « Menthe claire » (D17). Identifiant Android `fr.kinder.moneta` inchangé pour l'instant. | 2026-11-24 |
 | D65 | **Livrable final** : un APK signé avec la clé de publication, installable directement sur le téléphone de Kinder. Le Play Store (format AAB, fiche, vérification du nom P1) est hors périmètre, mission à part plus tard. Le bloc D (PC) passe après l'APK final. L'identifiant `fr.kinder.moneta` ne change pas. | 2026-11-24 |
+| D66 | **Branche en ligne « bloc-h »** (18/11, jamais fusionnée) : gardée de côté, ni fusionnée ni supprimée. Ses numéros « D47 » et « D48 » ne sont pas ceux de ce tableau. Ses **récurrentes à la date** (« À valider » à partir du jour prévu, maintenue tant que non traitée, « Ignorer ce mois ») seront reprises après le bloc E, par une courte réflexion ; ses écrans harmonisés sont remplacés par le bloc E. | 2026-11-26 |
 
 ## 7. Points ouverts (à trancher au moment indiqué)
 

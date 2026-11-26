@@ -235,7 +235,7 @@ export default function Operations({ base, porteMonnaieId, ouvrir, agir, recherc
       <>
         <ResumePeriode elements={operations} titre={fin >= jour ? "Solde aujourd'hui" : 'Solde en fin de mois'} solde={filtre.categorie ? null : soldeFin}
           legende="Solde du compte, tout l'historique compris" libelleVariation="Variation" />
-        <ListeOperations operations={operations} ouvrir={ouvrir}
+        <ListeOperations operations={operations} ouvrir={ouvrir} agir={agir}
           vide={toutes.length ? 'Aucune opération ce mois-là.' : 'Aucune opération pour le moment. Touche « + » pour en ajouter une.'} />
       </>
     );

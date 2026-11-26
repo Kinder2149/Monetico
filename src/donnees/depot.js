@@ -8,11 +8,13 @@ const parNom = (a, b) => a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' 
 
 // Soldes au soir du jour `jusquau` (D41 : l'appli passe aujourd'hui, le futur n'y compte pas) ;
 // sans date, toutes les opérations comptent (solde prévu). Les opérations masquées ne comptent jamais (D60).
+// `quotidien` (D61) : vrai si le compte compte dans mon quotidien, faux pour l'épargne et les placements.
+// Une mise à jour de la valeur (« hausse » ou « baisse ») change le solde du compte, sans être ni revenu ni dépense.
 export function listerPorteMonnaie(base, jusquau = '9999-12-31') {
   return base.lire(
-    `SELECT p.id, p.nom, p.solde_depart AS soldeDepart,
+    `SELECT p.id, p.nom, p.solde_depart AS soldeDepart, p.quotidien,
             p.solde_depart + COALESCE((
-              SELECT SUM(CASE o.type WHEN 'revenu' THEN o.montant ELSE -o.montant END)
+              SELECT SUM(CASE o.type WHEN 'revenu' THEN o.montant WHEN 'hausse' THEN o.montant ELSE -o.montant END)
               FROM operation o WHERE o.porte_monnaie_id = p.id AND o.date <= :j AND o.masquee = 0
             ), 0) + COALESCE((
               SELECT SUM(o.montant) FROM operation o WHERE o.vers_porte_monnaie_id = p.id AND o.date <= :j AND o.masquee = 0
@@ -23,15 +25,36 @@ export function listerPorteMonnaie(base, jusquau = '9999-12-31') {
               WHERE r.porte_monnaie_id = p.id AND pr.compte_solde = 1 AND r.date <= :j
             ), 0) AS solde
      FROM porte_monnaie p`, { ':j': jusquau }
-  ).sort(parNom);
+  ).map((p) => ({ ...p, quotidien: p.quotidien === 1 })).sort(parNom);
 }
 
-export function creerPorteMonnaie(base, { nom, soldeDepart }) {
-  return base.ecrire('INSERT INTO porte_monnaie (nom, solde_depart) VALUES (?, ?)', [nom, soldeDepart]);
+// Sans `quotidien`, un compte compte dans mon quotidien (import, comptes d'avant D61).
+export function creerPorteMonnaie(base, { nom, soldeDepart, quotidien = true }) {
+  return base.ecrire('INSERT INTO porte_monnaie (nom, solde_depart, quotidien) VALUES (?, ?, ?)', [nom, soldeDepart, quotidien ? 1 : 0]);
 }
 
-export function modifierPorteMonnaie(base, id, { nom, soldeDepart }) {
-  base.ecrire('UPDATE porte_monnaie SET nom = ?, solde_depart = ? WHERE id = ?', [nom, soldeDepart, id]);
+export function modifierPorteMonnaie(base, id, { nom, soldeDepart, quotidien = true }) {
+  base.ecrire('UPDATE porte_monnaie SET nom = ?, solde_depart = ?, quotidien = ? WHERE id = ?', [nom, soldeDepart, quotidien ? 1 : 0, id]);
+}
+
+// Case proposée pour un nouveau compte (D61) : décochée pour un livret, une assurance vie ou une pocket,
+// reconnus à leur nom (l'appli n'a pas de type de compte ni de notion de banque).
+export function quotidienParDefaut(nom) {
+  const simple = (nom ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  return !/livret|assurance[\s-]*vie|pocket/.test(simple);
+}
+
+// « Mettre à jour la valeur » (D61) : l'écart entre la nouvelle valeur et le solde du jour `date` devient
+// une opération « hausse » ou « baisse », visible dans l'historique du compte et supprimable.
+// Elle n'est ni dépense ni revenu, et ne compte dans aucun budget. Aucun écart : rien n'est créé (null).
+export function mettreAJourValeur(base, porteMonnaieId, valeur, date) {
+  const compte = listerPorteMonnaie(base, date).find((p) => p.id === porteMonnaieId);
+  const ecart = valeur - compte.solde;
+  if (ecart === 0) return null;
+  return base.ecrire(
+    `INSERT INTO operation (type, montant, porte_monnaie_id, date, note) VALUES (?, ?, ?, ?, '')`,
+    [ecart > 0 ? 'hausse' : 'baisse', Math.abs(ecart), porteMonnaieId, date]
+  );
 }
 
 // Un porte-monnaie qui contient des opérations ne peut pas être supprimé (D22).
@@ -164,12 +187,13 @@ export function supprimerBudget(base, id) {
 }
 
 // Dépenses de la période dans les catégories du budget (et leurs sous-catégories), avec `exclue`.
+// Seules les dépenses des comptes « dans mon quotidien » comptent (D61).
 export function depensesDuBudget(base, budgetId, { debut, fin }) {
   return base.lire(
     `SELECT ${CHAMPS_OPERATION},
             EXISTS (SELECT 1 FROM budget_exclusion e WHERE e.budget_id = ? AND e.operation_id = o.id) AS exclue
      ${JOINTURES_OPERATION}
-     WHERE o.type = 'depense' AND o.date >= ? AND o.date <= ?
+     WHERE o.type = 'depense' AND o.date >= ? AND o.date <= ? AND p.quotidien = 1
        AND (o.categorie_id IN (SELECT categorie_id FROM budget_categorie WHERE budget_id = ?)
             OR c.parent_id IN (SELECT categorie_id FROM budget_categorie WHERE budget_id = ?))
      ORDER BY o.date DESC, o.id DESC`, [budgetId, debut, fin, budgetId, budgetId]
@@ -186,7 +210,7 @@ export function exclureDuBudget(base, budgetId, operationId, exclue) {
 // Récurrentes de dépense des catégories du budget (sous-catégories comprises), pas encore validées pour le mois
 // de leur date prévue, et dont cette date tombe dans la période — même si elle est déjà passée (D52).
 export function recurrentesDuBudget(base, budget, periode) {
-  const suivie = (r) => r.type === 'depense'
+  const suivie = (r) => r.type === 'depense' && r.quotidien
     && (budget.categorieIds.includes(r.categorieId) || budget.categorieIds.includes(r.categorieParentId));
   const aValider = new Map(); // mois → identifiants pas encore validés
   const estAValider = (id, mois) => {
@@ -259,13 +283,13 @@ export function listerRecurrentes(base) {
     `SELECT r.id, r.type, r.montant, r.jour, r.note,
             r.categorie_id AS categorieId, c.nom AS categorie, c.icone AS icone, c.parent_id AS categorieParentId,
             parent.nom AS categorieParent,
-            r.porte_monnaie_id AS porteMonnaieId, p.nom AS porteMonnaie
+            r.porte_monnaie_id AS porteMonnaieId, p.nom AS porteMonnaie, p.quotidien = 1 AS quotidien
      FROM recurrente r
      JOIN categorie c ON c.id = r.categorie_id
      LEFT JOIN categorie parent ON parent.id = c.parent_id
      JOIN porte_monnaie p ON p.id = r.porte_monnaie_id
      ORDER BY r.jour, c.nom`
-  );
+  ).map((r) => ({ ...r, quotidien: r.quotidien === 1 }));
 }
 
 const valeursRecurrente = ({ type, montant, categorieId, porteMonnaieId, jour, note = '' }) =>
@@ -358,6 +382,7 @@ export function supprimerRemboursement(base, id) {
 // --- Graphiques (D11) ---
 
 // Dépenses de la période par catégorie (une sous-catégorie compte dans sa catégorie), les plus grosses d'abord.
+// Comptes « dans mon quotidien » seulement (D61).
 export function depensesParCategorie(base, { debut, fin }) {
   return base.lire(
     `SELECT COALESCE(parent.id, c.id) AS id, COALESCE(parent.nom, c.nom) AS nom,
@@ -365,22 +390,17 @@ export function depensesParCategorie(base, { debut, fin }) {
      FROM operation o
      JOIN categorie c ON c.id = o.categorie_id
      LEFT JOIN categorie parent ON parent.id = c.parent_id
-     WHERE o.type = 'depense' AND o.date >= ? AND o.date <= ? AND o.masquee = 0
+     JOIN porte_monnaie p ON p.id = o.porte_monnaie_id
+     WHERE o.type = 'depense' AND o.date >= ? AND o.date <= ? AND o.masquee = 0 AND p.quotidien = 1
      GROUP BY COALESCE(parent.id, c.id)
      ORDER BY montant DESC`, [debut, fin]
   );
 }
 
-// Solde total de tous les porte-monnaie le soir du jour `date` (prêts comptés dans le solde compris, D28, D34).
+// Solde du quotidien le soir du jour `date` (D61) : comptes « dans mon quotidien » seulement, prêts comptés
+// dans le solde compris (D28, D34). Un transfert vers l'épargne le fait baisser sans être une dépense.
 export function soldeTotalAu(base, date) {
-  return base.lire(
-    `SELECT (SELECT COALESCE(SUM(solde_depart), 0) FROM porte_monnaie)
-          + (SELECT COALESCE(SUM(CASE type WHEN 'revenu' THEN montant WHEN 'depense' THEN -montant ELSE 0 END), 0)
-             FROM operation WHERE date <= ? AND masquee = 0)
-          - (SELECT COALESCE(SUM(montant), 0) FROM pret WHERE date <= ? AND compte_solde = 1)
-          + (SELECT COALESCE(SUM(r.montant), 0) FROM remboursement r JOIN pret pr ON pr.id = r.pret_id
-             WHERE r.date <= ? AND pr.compte_solde = 1) AS solde`, [date, date, date]
-  )[0].solde;
+  return listerPorteMonnaie(base, date).filter((p) => p.quotidien).reduce((somme, p) => somme + p.solde, 0);
 }
 
 // --- Import (D26) ---
@@ -457,12 +477,16 @@ export function importerOperations(base, operations) {
 }
 
 // Opérations les plus récentes d'abord ; filtres facultatifs : porte-monnaie, période.
-export function listerOperations(base, { porteMonnaieId = null, debut = null, fin = null } = {}) {
+// `quotidien` (D61), sans compte choisi : seulement les opérations d'un compte « dans mon quotidien »
+// (un transfert entre le quotidien et l'épargne en fait partie).
+export function listerOperations(base, { porteMonnaieId = null, debut = null, fin = null, quotidien = false } = {}) {
   const conditions = [];
   const params = [];
   if (porteMonnaieId !== null) {
     conditions.push('(o.porte_monnaie_id = ? OR o.vers_porte_monnaie_id = ?)');
     params.push(porteMonnaieId, porteMonnaieId);
+  } else if (quotidien) {
+    conditions.push('(p.quotidien = 1 OR vers.quotidien = 1)');
   }
   if (debut) { conditions.push('o.date >= ?'); params.push(debut); }
   if (fin) { conditions.push('o.date <= ?'); params.push(fin); }
@@ -517,7 +541,7 @@ export function suggestionsNotes(base, type, texte, max = 5) {
 // --- Mode démonstration (bloc E0) ---
 
 // Remplit une base neuve, en mémoire, avec des données d'essai datées autour d'aujourd'hui :
-// 2 comptes, 3 mois d'opérations, 2 budgets dont un dépassé, 2 récurrentes à valider,
+// 2 comptes du quotidien et un livret hors quotidien (D61), 3 mois d'opérations, 2 budgets dont un dépassé, 2 récurrentes à valider,
 // une dépense datée plus tard et 2 prêts dont un remboursé. Ne touche jamais aux vraies données.
 export function remplirDemonstration(base, aujourdhuiJour) {
   const T = aujourdhuiJour;
@@ -575,6 +599,11 @@ export function remplirDemonstration(base, aujourdhuiJour) {
     const jourLoisirs = moisDe(apresDemain) === moisDe(T) ? 1 : 15;
     creerBudget(base, { nom: 'Loisirs', maximum: 15000, jourDepart: jourLoisirs, categorieIds: [cat('Loisirs')], icone: 'party' });
     exclureDuBudget(base, courses, cadeau, true);
+
+    // Épargne et placements (D61) : un livret hors quotidien, alimenté par un transfert, et sa valeur mise à jour.
+    const livret = creerPorteMonnaie(base, { nom: 'Livret A', soldeDepart: 500000, quotidien: false });
+    creerOperation(base, { type: 'transfert', montant: 10000, porteMonnaieId: courant, versPorteMonnaieId: livret, date: ceMois(11), note: 'Mise de côté' });
+    mettreAJourValeur(base, livret, 512500, ceMois(0));
 
     // Prêts : un en cours (pour mémoire), un remboursé.
     const julien = creerPret(base, { personne: 'Julien', montant: 20000, date: moisPasse(1, 14), porteMonnaieId: courant, note: 'Billets de train' });

@@ -30,11 +30,12 @@ test('D34 : un prêt pour mémoire ne change aucun solde, ses remboursements non
 test('D34 : les prêts créés avant la mise à jour passent pour mémoire', () => {
   const db = new SQL.Database();
   const ancienne = creerBase(db);
+  const pm = depot.creerPorteMonnaie(ancienne, { nom: 'Courant', soldeDepart: 10000 });
   db.run('PRAGMA user_version = 8');
   db.run('ALTER TABLE budget DROP COLUMN icone');
   db.run('ALTER TABLE pret DROP COLUMN compte_solde');
   db.run('ALTER TABLE operation DROP COLUMN masquee');
-  const pm = depot.creerPorteMonnaie(ancienne, { nom: 'Courant', soldeDepart: 10000 });
+  db.run('ALTER TABLE porte_monnaie DROP COLUMN quotidien');
   db.run("INSERT INTO pret (personne, montant, date, porte_monnaie_id) VALUES ('Tom', 1000, '2026-10-01', ?)", [pm]);
   const base = creerBase(db);
   assert.equal(depot.listerPorteMonnaie(base)[0].solde, 10000);

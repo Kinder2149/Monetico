@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Pastille } from './Categories.jsx';
-import { IconeTransfert, IconeCalculatrice } from './Icones.jsx';
+import { IconeTransfert, IconeCalculatrice, IconePorteMonnaie } from './Icones.jsx';
 import {
-  formaterEuros, titreOperation, detailOperation, calculerMontant, estUnCalcul, resultatPourSaisie,
+  formaterEuros, titreOperation, detailOperation, calculerMontant, estUnCalcul, resultatPourSaisie, estMiseAJour,
 } from '../logique/argent.js';
 
 // Éléments d'interface partagés entre les écrans.
@@ -158,20 +158,28 @@ function useAppuiLong(toucher, appuiLong) {
 
 // Ligne d'opération unique (D48), la même partout : Opérations, Accueil, fiche d'un budget, détail des graphiques.
 // Sans `ouvrir`, la ligne est en lecture seule ; `menu` = appui long. Exclue d'un budget ou masquée (D60) : grisée et barrée.
+// Signe affiché devant un montant : revenu et hausse de valeur en +, dépense et baisse de valeur en −.
+export const signeOperation = (o) => (o.type === 'revenu' || o.type === 'hausse' ? '+ ' : o.type === 'depense' || o.type === 'baisse' ? '− ' : '');
+
+// Dessin d'une ligne : catégorie, transfert, ou compte pour une mise à jour de la valeur (D61).
+export function DessinOperation({ operation: o, grande = false }) {
+  if (o.type === 'transfert') return <span className={'pastille transfert' + (grande ? ' grande' : '')} aria-hidden="true"><IconeTransfert /></span>;
+  if (estMiseAJour(o)) return <span className={'pastille transfert' + (grande ? ' grande' : '')} aria-hidden="true"><IconePorteMonnaie /></span>;
+  return <Pastille categorie={{ nom: o.categorie ?? '?', icone: o.icone }} />;
+}
+
 export function LigneOperation({ operation: o, ouvrir, menu }) {
   const appui = useAppuiLong(() => ouvrir?.(o), menu && (() => menu(o)));
-  const transfert = o.type === 'transfert';
+  // Ni rouge ni vert pour un transfert ou une mise à jour de la valeur : ce n'est ni une dépense ni un revenu.
   const classeMontant = o.type === 'revenu' ? 'positif' : o.type === 'depense' ? 'negatif' : '';
   const contenu = (
     <>
-      {transfert
-        ? <span className="pastille transfert" aria-hidden="true"><IconeTransfert /></span>
-        : <Pastille categorie={{ nom: o.categorie ?? '?', icone: o.icone }} />}
+      <DessinOperation operation={o} />
       <span className="ligne-nom">
         {titreOperation(o)}
         {detailOperation(o) && <small className="texte-2 detail">{detailOperation(o)}</small>}
       </span>
-      <span className={classeMontant}>{o.type === 'revenu' ? '+ ' : o.type === 'depense' ? '− ' : ''}{formaterEuros(o.montant)}</span>
+      <span className={classeMontant}>{signeOperation(o)}{formaterEuros(o.montant)}</span>
     </>
   );
   const classe = 'ligne' + (o.exclue || o.masquee ? ' exclue' : '');

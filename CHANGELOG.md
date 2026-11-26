@@ -1,5 +1,9 @@
 # CHANGELOG — Moneta
 
+## 2026-11-26 — Bloc F, étape F4 : épargne et placements (D61)
+
+- Case « Compter dans mon quotidien » par compte (comptes existants cochés, soldes inchangés ; nouveau compte décoché si son nom contient livret, assurance vie ou pocket). Total en grand, entrées et sorties, budgets, camembert, courbe, « À venir » et « Argent disponible » ne comptent que le quotidien ; onglet Comptes : bloc « Épargne et placements » avec son total et ligne « Patrimoine ». « Mettre à jour la valeur » sur la fiche d'un compte hors quotidien : écart ni dépense ni revenu, visible et supprimable dans son historique, absent de l'export. Base : nouvelle colonne sans perte ; démo : un « Livret A ».
+
 ## 2026-11-26 — Bloc F, étape F3 : masquer une opération du solde (D60)
 
 - « Masquer » / « Réafficher » à l’appui long et dans la fiche : l’opération reste dans l’historique, grisée et barrée, et n’est plus comptée (soldes, entrées et sorties, budgets, graphiques ; transferts compris). Elle reste dans la sauvegarde et dans l’export ; une copie n’est jamais masquée.

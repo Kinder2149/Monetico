@@ -11,12 +11,13 @@ import { listerOperations } from '../donnees/depot.js';
 // budgets avec leur reste, opérations du jour, graphiques (D39).
 export default function Accueil({ base, porteMonnaie, choix, choisir, chercher, ouvrir, agir, voirBudgets, voirOperations, voirGraphiques, rafraichir }) {
   const porteMonnaieId = choix === 'tous' ? null : choix;
-  const affiches = choix === 'tous' ? porteMonnaie : porteMonnaie.filter((p) => p.id === choix);
+  // « Tous les comptes » = le quotidien : l'épargne et les placements n'entrent pas dans le solde en grand (D61).
+  const affiches = choix === 'tous' ? porteMonnaie.filter((p) => p.quotidien) : porteMonnaie.filter((p) => p.id === choix);
   const jour = aujourdhui();
   // Comme l'onglet « Ce mois-ci » des opérations (D37) : du 1er à aujourd'hui, l'avenir est à part.
   const { debut } = bornesDuMois(jour);
-  const { entrees, sorties } = entreesSorties(listerOperations(base, { porteMonnaieId, debut, fin: jour }));
-  const duJour = listerOperations(base, { porteMonnaieId, debut: jour, fin: jour });
+  const { entrees, sorties } = entreesSorties(listerOperations(base, { porteMonnaieId, debut, fin: jour, quotidien: true }));
+  const duJour = listerOperations(base, { porteMonnaieId, debut: jour, fin: jour, quotidien: true });
   const budgets = budgetsEnCours(base);
 
   return (

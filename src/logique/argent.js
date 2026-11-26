@@ -66,6 +66,18 @@ export function total(porteMonnaie) {
   return porteMonnaie.reduce((somme, p) => somme + p.solde, 0);
 }
 
+// Épargne et placements (D61) : le total en grand ne compte que les comptes « dans mon quotidien »,
+// le patrimoine additionne le quotidien et l'épargne.
+export function totauxComptes(porteMonnaie) {
+  const quotidien = total(porteMonnaie.filter((p) => p.quotidien));
+  const epargne = total(porteMonnaie.filter((p) => !p.quotidien));
+  return { quotidien, epargne, patrimoine: quotidien + epargne };
+}
+
+// Mise à jour de la valeur d'un compte (D61) : ni dépense ni revenu.
+export const estMiseAJour = (o) => o.type === 'hausse' || o.type === 'baisse';
+export const TITRE_MISE_A_JOUR = 'Mise à jour de la valeur';
+
 // Une opération masquée (D60) ou exclue d'un budget (D9) reste affichée mais n'est pas comptée.
 export const estComptee = (o) => !o.masquee && !o.exclue;
 
@@ -140,11 +152,13 @@ export function partsCamembert(categories, nb = 6) {
 // (ou, sans note, la catégorie parente). Transfert : titre = note, sinon « Transfert » ; dessous = « A → B ».
 export function titreOperation(o) {
   if (o.type === 'transfert') return o.note || 'Transfert';
+  if (estMiseAJour(o)) return o.note || TITRE_MISE_A_JOUR;
   return o.note || o.categorie || '?';
 }
 
 export function detailOperation(o) {
   if (o.type === 'transfert') return `${o.porteMonnaie} → ${o.versPorteMonnaie}`;
+  if (estMiseAJour(o)) return o.porteMonnaie;
   return (o.note ? o.categorie : o.categorieParent) ?? '';
 }
 

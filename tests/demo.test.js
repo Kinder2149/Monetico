@@ -14,7 +14,8 @@ for (const jour of ['2026-11-03', '2026-11-24', '2026-12-31']) {
     const base = creerBase(new SQL.Database());
     depot.remplirDemonstration(base, jour);
 
-    assert.equal(depot.listerPorteMonnaie(base, jour).length, 2);
+    assert.equal(depot.listerPorteMonnaie(base, jour).length, 3); // dont le Livret A hors quotidien (D61)
+    assert.deepEqual(depot.listerPorteMonnaie(base, jour).filter((p) => !p.quotidien).map((p) => p.nom), ['Livret A']);
 
     const mois = new Set(base.lire('SELECT DISTINCT substr(date, 1, 7) AS m FROM operation').map((r) => r.m));
     assert.ok(mois.size >= 3, 'trois mois d\'opérations');

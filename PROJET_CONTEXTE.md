@@ -23,7 +23,10 @@ PHASE : 6 Implémentation
 MISSION : Bloc E — Refonte des écrans (étapes E0 à E11) — En attente de ma capture
   Étape : E0 à E10 — Close — critère : section 10, « Bloc E » (tests de code, 78 réussis le 2026-11-26)
   Étape : E11 Clôture — En implémentation — critère : fusion sur accord écrit de Kinder (2026-11-26) faite ; reste le test final de Kinder avec capture
-MISSION : Bloc F — Évolutions après usage (étapes F0 à F8) — Plan prêt — En attente (2) : démarre à la clôture du bloc E (D57)
+MISSION : Bloc F — Évolutions après usage (étapes F0 à F8) — En implémentation — lancé le 2026-11-26 à la demande de Kinder (« enchaîner jusqu'à l'APK final »), bloc E fusionné en attente de capture (R29)
+  Étape : F0 Nom — Close (« Moneto », D73) — critère : section 10, « Bloc F »
+  Étape : F1 à F3 — Close — critère : section 10, « Bloc F » (branche claude/bloc-f, 91 tests réussis)
+  Étape : F4 à F8 — Planifiée — critère : section 10, « Bloc F »
 MISSION : Bloc I — Sélection multiple et rangement des catégories (étapes I1 à I5) — Plan prêt — En attente (3) : démarre à la clôture du bloc F (D72)
 MISSION : Bloc G — Livraison de l'APK final (étapes G0 à G5) — Plan prêt — En attente (4) : démarre à la clôture du bloc I (D65, D72)
 MISSION : Bloc D — Version ordinateur (étape 15) — En attente (5), après l'APK final
@@ -286,6 +289,8 @@ Présentation commune des écrans (bloc E, D47 à D55) :
 | D70 | **Appui long sur une catégorie** (D68) : « Voir ses opérations » (liste groupée par jour, tout l'historique, total, sous-catégories comprises, sélection avec « Tout sélectionner »), « Déplacer », « Modifier » (comme le simple toucher). | 2026-11-26 |
 | D71 | **Rangement des catégories** : « Déplacer » vers une autre grande catégorie, ou « Aucune » ; deux niveaux (D5), ordre alphabétique, jamais entre dépenses et revenus. Les sous-catégories d'une catégorie déplacée la suivent, côte à côte avec elle. Budgets et graphiques suivent le nouveau rangement, mois passés compris ; un budget qui suivait la catégorie regroupée compte toujours les mêmes dépenses. Un message annonce le regroupement et les budgets touchés avant confirmation. | 2026-11-26 |
 | D72 | **Bloc I** « Sélection multiple et rangement » : après le bloc F, avant le bloc G (APK final). Aucune dépendance ajoutée. Les récurrentes à la date (D66) restent à part. | 2026-11-26 |
+| D73 | **Nom (F0)** : « **Moneto** », choisi par Kinder en connaissant le verdict « risqué » (au moins trois applis de budget du Play Store portent ce nom, une société financière aussi ; registres de marques non consultés directement). À revoir avant toute publication (P1). Identifiant `fr.kinder.moneta` inchangé (D64, D65). | 2026-11-26 |
+| D74 | **Pack d'icônes 3D** (F5) : Kinder autorise le téléchargement d'environ 70 images « Fluent Emoji 3D » de Microsoft (licence MIT) depuis `github.com/microsoft/fluentui-emoji`, intégrées à l'appli ; aucune dépendance. | 2026-11-26 |
 
 ## 7. Points ouverts (à trancher au moment indiqué)
 

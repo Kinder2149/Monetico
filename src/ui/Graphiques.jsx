@@ -100,7 +100,7 @@ export function Camembert({ base, ouvrir, agir }) {
       )}
       {detail && (
         <DetailOperations titre={`${detail.nom} · ${nomDuMois(mois)}`} fermer={() => setDetail(null)} ouvrir={ouvrir} agir={agir}
-          operations={listerOperations(base, bornes).filter((o) => {
+          operations={listerOperations(base, { ...bornes, quotidien: true }).filter((o) => {
             if (o.type !== 'depense') return false;
             const groupe = o.categorieParentId ?? o.categorieId;
             return detail.id === 'autres' ? !parts.some((p) => p.id === groupe) : groupe === detail.id;
@@ -131,13 +131,13 @@ export function CourbeSolde({ base, ouvrir, agir }) {
   const dernier = points.at(-1);
   const pointChoisi = points[choisi];
   const bornes = bornesDuMois(pointChoisi.mois);
-  const operationsMois = listerOperations(base, { debut: bornes.debut, fin: bornes.fin < jour ? bornes.fin : jour });
+  const operationsMois = listerOperations(base, { debut: bornes.debut, fin: bornes.fin < jour ? bornes.fin : jour, quotidien: true });
   const variationMois = (() => { const { entrees, sorties } = entreesSorties(operationsMois); return entrees - sorties; })();
 
   return (
     <div className="carte">
       <p className="titre-carte">Évolution du solde</p>
-      <p className="texte-2 sous-titre-graphique">Solde total en fin de mois, sur 12 mois</p>
+      <p className="texte-2 sous-titre-graphique">Solde du quotidien en fin de mois, sur 12 mois</p>
       <p className="valeur-courbe">{formaterEuros(dernier.solde)}</p>
       <svg className="courbe" viewBox={`0 0 ${largeur} ${hauteur + 22}`} role="img"
         aria-label={`Solde total : ${points.map((p) => `${moisCourt(p.mois)} ${formaterEuros(p.solde)}`).join(', ')}`}>

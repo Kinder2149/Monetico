@@ -141,6 +141,10 @@ export const MIGRATIONS = [
   'SELECT 1',
   // Masquer du solde (D60) : l'opération reste dans l'historique mais n'est plus comptée nulle part.
   `ALTER TABLE operation ADD COLUMN masquee INTEGER NOT NULL DEFAULT 0`,
+  // Épargne et placements (D61) : un compte non coché « dans mon quotidien » n'entre ni dans le total en grand,
+  // ni dans les entrées et sorties, ni dans les budgets. Les comptes existants restent cochés (soldes inchangés).
+  // Ses mises à jour de valeur sont des opérations « hausse » ou « baisse » (ni dépense ni revenu).
+  `ALTER TABLE porte_monnaie ADD COLUMN quotidien INTEGER NOT NULL DEFAULT 1`,
 ];
 
 export function migrer(db) {

@@ -150,6 +150,7 @@ export function ecrireExportMoneyLover(operations) {
   let transferts = 0;
   for (const o of operations) {
     if (o.type === 'transfert') { transferts++; continue; }
+    if (o.type !== 'depense' && o.type !== 'revenu') continue; // mise à jour de la valeur (D61) : absente du modèle
     const montant = (o.type === 'depense' ? -o.montant : o.montant) / 100;
     lignes.push([
       String(lignes.length), o.note ?? '', String(montant), o.categorie ?? '', o.porteMonnaie, 'EUR',

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pastille } from './Categories.jsx';
-import { Feuille, LigneOperation, FicheDetail } from './Commun.jsx';
-import { IconeTransfert } from './Icones.jsx';
+import { Feuille, LigneOperation, FicheDetail, DessinOperation, signeOperation } from './Commun.jsx';
 import { FenetreCategories } from './Saisie.jsx';
-import { formaterEuros, parJour, rechercher, entreesSorties, totalDuJour, titreOperation, detailOperation, resumePeriode } from '../logique/argent.js';
+import {
+  formaterEuros, parJour, rechercher, entreesSorties, totalDuJour, titreOperation, detailOperation, resumePeriode, estMiseAJour,
+} from '../logique/argent.js';
 import {
   aujourdhui, bornesDuMois, decalerMois, jourPrevu, libelleJour, libelleOngletMois, moisDe, moisEntre,
 } from '../logique/dates.js';
@@ -31,8 +32,18 @@ function LignePrevue({ prevue: r, valider }) {
 }
 
 // Appui long sur une opération : modifier, dupliquer (D46), masquer ou réafficher (D60), supprimer (D38).
+// Une mise à jour de la valeur (D61) se supprime seulement.
 function MenuOperation({ operation: o, agir, fermer }) {
-  const titre = o.type === 'transfert' ? 'Transfert' : o.categorie;
+  const titre = o.type === 'transfert' || estMiseAJour(o) ? titreOperation(o) : o.categorie;
+  if (estMiseAJour(o)) {
+    return (
+      <Feuille titre={`${titre} · ${signeOperation(o)}${formaterEuros(o.montant)}`} fermer={fermer}>
+        <p className="texte-2">{[libelleJour(o.date), o.porteMonnaie].filter(Boolean).join(' · ')}</p>
+        <button className="bouton danger" onClick={() => { fermer(); agir({ ...o, aSupprimer: true }); }}>Supprimer</button>
+        <button className="bouton secondaire espace-haut" onClick={fermer}>Annuler</button>
+      </Feuille>
+    );
+  }
   return (
     <Feuille titre={`${titre} · ${formaterEuros(o.montant)}`} fermer={fermer}>
       <p className="texte-2">{[libelleJour(o.date), o.note].filter(Boolean).join(' · ')}</p>
@@ -100,9 +111,9 @@ function ResumePeriode({ elements, titre, solde, legende, libelleVariation }) {
   );
 }
 
-// Solde des porte-monnaie affichés au soir du jour donné.
+// Solde des porte-monnaie affichés au soir du jour donné ; « tous les comptes » = le quotidien (D61).
 const soldeAu = (base, porteMonnaieId, date) =>
-  listerPorteMonnaie(base, date).filter((p) => porteMonnaieId === null || p.id === porteMonnaieId)
+  listerPorteMonnaie(base, date).filter((p) => (porteMonnaieId === null ? p.quotidien : p.id === porteMonnaieId))
     .reduce((somme, p) => somme + p.solde, 0);
 
 // Glisser le doigt à l'horizontale change de période (D44), en carrousel (D46) : le contenu suit le doigt,
@@ -166,7 +177,7 @@ function useGlisser(peutPlusTard, peutPlusTot, versPlusTard, versPlusTot) {
 function recurrentesPrevues(base, compteId, jour) {
   return [jour, decalerMois(`${moisDe(jour)}-01`, 1)].flatMap((dansLeMois) =>
     recurrentesAValider(base, moisDe(dansLeMois))
-      .filter((r) => compteId === null || r.porteMonnaieId === compteId)
+      .filter((r) => (compteId === null ? r.quotidien : r.porteMonnaieId === compteId))
       .map((r) => ({ ...r, date: jourPrevu(r.jour, dansLeMois) })));
 }
 
@@ -186,7 +197,7 @@ export default function Operations({ base, porteMonnaieId, ouvrir, agir, recherc
   const compteId = filtre.compte ?? porteMonnaieId;
   const categories = [...listerCategories(base, 'depense'), ...listerCategories(base, 'revenu')];
   const categorieFiltree = categories.flatMap((c) => [c, ...c.sous]).find((c) => c.id === filtre.categorie);
-  const toutes = listerOperations(base, { porteMonnaieId: compteId })
+  const toutes = listerOperations(base, { porteMonnaieId: compteId, quotidien: true })
     .filter((o) => !filtre.categorie || o.categorieId === filtre.categorie || o.categorieParentId === filtre.categorie);
   const plusAncienne = toutes.at(-1)?.date ?? jour;
   const mois = moisEntre(plusAncienne < jour ? plusAncienne : jour, jour);
@@ -330,10 +341,12 @@ export default function Operations({ base, porteMonnaieId, ouvrir, agir, recherc
 // Pour une dépense, la ligne « Budget » permet de l'exclure d'un budget ou de l'y remettre (D51).
 export function FicheOperation({ base, operation: o, retour, agir, rafraichir }) {
   const transfert = o.type === 'transfert';
+  const miseAJour = estMiseAJour(o);
   const budgets = budgetsDeLOperation(base, o);
-  const type = transfert ? 'Transfert' : o.type === 'revenu' ? 'Revenu' : 'Dépense';
+  const type = transfert ? 'Transfert' : miseAJour ? 'Ni dépense ni revenu' : o.type === 'revenu' ? 'Revenu' : 'Dépense';
   const infos = transfert
     ? [{ libelle: 'De', valeur: o.porteMonnaie }, { libelle: 'Vers', valeur: o.versPorteMonnaie }]
+    : miseAJour ? [{ libelle: 'Compte', valeur: o.porteMonnaie }]
     : [
       { libelle: 'Catégorie', valeur: [o.categorieParent, o.categorie].filter(Boolean).join(' › ') },
       { libelle: 'Compte', valeur: o.porteMonnaie },
@@ -355,15 +368,15 @@ export function FicheOperation({ base, operation: o, retour, agir, rafraichir })
   }
   return (
     <FicheDetail retour={retour}
-      dessin={transfert
-        ? <span className="pastille transfert grande" aria-hidden="true"><IconeTransfert /></span>
-        : <Pastille categorie={{ nom: o.categorie ?? '?', icone: o.icone }} />}
+      dessin={<DessinOperation operation={o} grande />}
       titre={titreOperation(o)}
-      montant={`${o.type === 'revenu' ? '+ ' : o.type === 'depense' ? '− ' : ''}${formaterEuros(o.montant)}`}
+      montant={`${signeOperation(o)}${formaterEuros(o.montant)}`}
       classeMontant={o.type === 'revenu' ? 'positif' : o.type === 'depense' ? 'negatif' : ''}
       sousTitre={`${type} · ${libelleJour(o.date)}${o.masquee ? ' · Masquée, non comptée' : ''}`}
       infos={infos}
-      actions={(
+      actions={miseAJour ? (
+        <button className="bouton lien-danger" onClick={() => agir({ ...o, aSupprimer: true })}>Supprimer</button>
+      ) : (
         <>
           <button className="bouton" onClick={() => agir(o)}>Modifier</button>
           <button className="bouton secondaire espace-haut" onClick={() => agir({ ...o, dupliquer: true })}>Dupliquer</button>

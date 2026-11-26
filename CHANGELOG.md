@@ -1,5 +1,18 @@
 # CHANGELOG — Moneta
 
+## 2026-11-26 — Bloc I : Plan prêt
+
+- Plan I1 à I5 et critères validés par Kinder (« je valide »). Ordre : bloc F, bloc I, bloc G (APK final), puis bloc D (PC). Aucun code.
+
+## 2026-11-26 — Réflexion bloc I : décisions figées (D69 à D72), plan et critères proposés
+
+- Kinder : « je fige ». Plan I1 à I5 et critères écrits (sections 9 et 10), en attente de sa validation. Aucun code.
+
+## 2026-11-26 — Réflexion « sélection multiple et rangement des catégories » (phase 1), décision D68
+
+- Trois demandes de Kinder : sélection multiple d'opérations à modifier d'un coup ; déplacer catégories et sous-catégories ; appui long sur une catégorie pour voir et modifier ses dépenses.
+- D68 ajuste D47 : l'appui long vaut aussi sur les catégories. Aucun code.
+
 ## 2026-11-26 — Bloc E fusionné dans la branche principale
 
 - Accord écrit de Kinder (« Oui, fusionne »). Statut : en attente de sa capture.

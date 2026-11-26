@@ -326,6 +326,19 @@ section .titre-section { margin-top: 20px; }
 
 /* Saisie */
 .montant-saisie { font-size: 24px !important; font-weight: 800; }
+
+/* Calculatrice (D58) */
+.ligne-montant { display: flex; gap: 8px; }
+.ligne-montant input { flex: 1; min-width: 0; }
+.bouton-calcul { flex: none; width: 48px; min-height: 48px; display: grid; place-items: center; border: 1px solid var(--piste); border-radius: 12px; background: var(--fond); color: var(--principal); cursor: pointer; }
+.bouton-calcul[aria-expanded="true"] { background: var(--doux); border-color: var(--principal); }
+.calculatrice { display: flex; flex-direction: column; gap: 8px; color: var(--texte); }
+.calculatrice .message { margin: 0; }
+.calcul-ecran { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; min-height: 40px; align-items: center; padding: 0 4px; font-size: 20px; overflow-wrap: anywhere; }
+.calcul-touches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.calcul-touches button { min-height: 44px; border: 0; border-radius: 12px; background: var(--piste); font-size: 20px; font-weight: 700; cursor: pointer; }
+.calcul-touches .large { grid-column: span 2; }
+.calcul-touches .valider { background: var(--principal); color: #fff; }
 .champ select {
   min-height: 48px;
   border: 1px solid var(--piste);

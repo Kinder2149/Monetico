@@ -14,6 +14,49 @@ export function lireMontant(texte) {
   return Math.round(Number(propre) * 100);
 }
 
+// Calculatrice (D58) : un calcul avec + − × ÷ (× et ÷ d'abord) ou un montant seul.
+const SIGNES = { '+': '+', '-': '-', '−': '-', '–': '-', '*': '*', '×': '*', x: '*', X: '*', '/': '/', '÷': '/' };
+const ILLISIBLE = 'Indique un montant, par exemple 12,50.';
+const INCOMPLET = 'Calcul incomplet : termine-le, par exemple 3+2.';
+
+const nettoyer = (texte) => String(texte).replace(/[\s€]/g, '').replace(/=$/, '');
+
+// Vrai si le texte contient un calcul (un signe ailleurs qu'en tête d'un montant négatif).
+export const estUnCalcul = (texte) => /[+\-−–*×xX/÷]/.test(nettoyer(texte).slice(1)) || /^[+*×xX/÷]|=\s*$/.test(String(texte).trim());
+
+// → { centimes } (strictement positif, arrondi au centime) ou { erreur } (message à afficher).
+export function calculerMontant(texte) {
+  let reste = nettoyer(texte);
+  const termes = []; // somme finale ; × et ÷ s'appliquent au dernier terme dès leur lecture.
+  let signe = '+';
+  if (reste.startsWith('-') || reste.startsWith('−')) { signe = '-'; reste = reste.slice(1); }
+  for (;;) {
+    const nombre = reste.match(/^\d+([.,]\d{1,2})?/);
+    if (!nombre) return { erreur: reste === '' && nettoyer(texte) !== '' ? INCOMPLET : ILLISIBLE };
+    const valeur = Number(nombre[0].replace(',', '.'));
+    if (signe === '+') termes.push(valeur);
+    else if (signe === '-') termes.push(-valeur);
+    else if (signe === '*') termes[termes.length - 1] *= valeur;
+    else if (valeur === 0) return { erreur: 'Impossible de diviser par zéro.' };
+    else termes[termes.length - 1] /= valeur;
+    reste = reste.slice(nombre[0].length);
+    if (reste === '') break;
+    signe = SIGNES[reste[0]];
+    if (!signe) return { erreur: ILLISIBLE };
+    reste = reste.slice(1);
+  }
+  // Le passage par toFixed efface les poussières du calcul (1,005 × 100 = 100,4999…).
+  const centimes = Math.round(Number((termes.reduce((somme, t) => somme + t, 0) * 100).toFixed(6)));
+  if (!Number.isSafeInteger(centimes)) return { erreur: ILLISIBLE };
+  if (centimes <= 0) return { erreur: 'Le montant doit être supérieur à zéro.' };
+  return { centimes };
+}
+
+// Résultat d'un calcul tel qu'il revient dans le champ : « 5 », « 7,50 ».
+export function resultatPourSaisie(centimes) {
+  return centimes % 100 === 0 ? String(centimes / 100) : montantPourSaisie(centimes);
+}
+
 // Centimes → texte modifiable dans un champ (« 1234,5 » → « 1234,50 »).
 export function montantPourSaisie(centimes) {
   return (centimes / 100).toFixed(2).replace('.', ',');

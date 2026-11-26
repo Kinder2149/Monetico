@@ -1,5 +1,9 @@
 # CHANGELOG — Moneta
 
+## 2026-11-26 — Bloc F, étape F1 : calculatrice (D58)
+
+- Bouton calculatrice à droite du montant (opérations et récurrentes) ; un calcul tapé dans le champ est remplacé par son résultat, arrondi au centime ; résultat nul, négatif ou incomplet refusé avec un message. Clavier du téléphone changé pour offrir les signes (non vérifié sur téléphone).
+
 ## 2026-11-26 — Bloc I : Plan prêt
 
 - Plan I1 à I5 et critères validés par Kinder (« je valide »). Ordre : bloc F, bloc I, bloc G (APK final), puis bloc D (PC). Aucun code.

@@ -1,6 +1,6 @@
 // Pictogrammes au trait : barre du bas dessinée pour Moneta, catégories issues de Lucide.
 
-import { ArrowLeftRight, ImagePlus, Settings, Wallet } from 'lucide-react';
+import { ArrowLeftRight, Calculator, ImagePlus, Settings, Wallet } from 'lucide-react';
 import { DESSINS } from './dessins.js';
 
 function Trait({ children, taille = 24 }) {
@@ -36,6 +36,7 @@ export const IconeReglages = () => <Settings size={22} strokeWidth={2} aria-hidd
 export const IconePhoto = () => <ImagePlus size={20} strokeWidth={2} aria-hidden="true" />;
 
 export const IconeTransfert = () => <ArrowLeftRight size={20} strokeWidth={2} aria-hidden="true" />;
+export const IconeCalculatrice = () => <Calculator size={22} strokeWidth={2} aria-hidden="true" />;
 
 export const IconePlus = () => (
   <Trait taille={28}><path d="M12 5v14" /><path d="M5 12h14" /></Trait>

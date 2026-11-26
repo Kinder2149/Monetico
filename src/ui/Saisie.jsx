@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Feuille, Champ, Message, useRetour } from './Commun.jsx';
+import { Feuille, Champ, ChampMontant, Message, useRetour } from './Commun.jsx';
 import { Pastille } from './Categories.jsx';
-import { lireMontant, montantPourSaisie } from '../logique/argent.js';
+import { lireMontant, montantPourSaisie, calculerMontant, estUnCalcul } from '../logique/argent.js';
 import { aujourdhui } from '../logique/dates.js';
 import {
   listerCategories, creerOperation, modifierOperation, supprimerOperation, categorieHabituelle, suggestionsNotes,
@@ -145,9 +145,10 @@ export default function Saisie({ base, porteMonnaie, operation: recue, porteMonn
 
   function enregistrer(e) {
     e.preventDefault();
-    const centimes = lireMontant(montant);
+    // Un calcul resté dans le champ est effectué à l'enregistrement (D58).
+    const { centimes, erreur } = calculerMontant(montant);
     const transfert = type === 'transfert';
-    if (centimes === null || centimes <= 0) return setMessage('Indique un montant, par exemple 12,50.');
+    if (erreur) return setMessage(estUnCalcul(montant) ? erreur : 'Indique un montant, par exemple 12,50.');
     if (!transfert && !categorieId) return setMessage('Choisis une catégorie.');
     if (transfert && (!versId || versId === porteMonnaieId)) return setMessage('Choisis deux comptes différents.');
     if (!date) return setMessage('Choisis une date.');
@@ -191,8 +192,8 @@ export default function Saisie({ base, porteMonnaie, operation: recue, porteMonn
             className={type === 'transfert' ? 'actif' : ''} onClick={() => changerType('transfert')}>Transfert</button>
         </div>
 
-        <Champ libelle="Montant (€)" value={montant} onChange={(e) => setMontant(e.target.value)}
-          inputMode="decimal" placeholder="0,00" className="montant-saisie" autoFocus={!operation && !duplication} />
+        <ChampMontant libelle="Montant (€)" valeur={montant} changer={setMontant} signaler={setMessage}
+          autoFocus={!operation && !duplication} />
 
         {type === 'transfert' ? (
           <>

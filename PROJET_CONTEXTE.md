@@ -3,7 +3,7 @@
 > Document de référence du projet. Toute décision figée est en section 6.
 > Ce qui n'est pas écrit ici n'est pas décidé : on demande à Kinder.
 
-Dernière mise à jour : 2026-11-26 — bloc E (refonte des écrans) codé et vérifié, en attente de l'accord de fusion (phase 6, clôture).
+Dernière mise à jour : 2026-11-26 — bloc E fusionné dans main, en attente de la capture de Kinder.
 
 ---
 
@@ -20,14 +20,14 @@ PHASE : 6 Implémentation
   Étape : Corrections après test (D34 à D41) — Codées, vérifiées dans l'aperçu — critère : section 10, « Corrections après test »
   Étape : Retouches D44, D45, D46 — Codées et fusionnées dans main (2026-11-17)
   Étape : Correction du plantage de « À venir » (D56) — Codée et vérifiée (branche claude/correction-a-venir-d56, 43 tests réussis, 2026-11-18) — critère : avec au moins une récurrente à valider, l'onglet Opérations › « À venir » s'affiche (liste et solde prévu), sans écran blanc
-MISSION : Bloc E — Refonte des écrans (étapes E0 à E11) — En vérification
+MISSION : Bloc E — Refonte des écrans (étapes E0 à E11) — En attente de ma capture
   Étape : E0 à E10 — Close — critère : section 10, « Bloc E » (tests de code, 78 réussis le 2026-11-26)
-  Étape : E11 Clôture — En implémentation — critère : captures F1 à F11 réussies en mode démonstration (2026-11-26), défauts relevés corrigés (D67) ; reste l'accord de fusion puis le test final de Kinder avec capture
+  Étape : E11 Clôture — En implémentation — critère : fusion sur accord écrit de Kinder (2026-11-26) faite ; reste le test final de Kinder avec capture
 MISSION : Bloc F — Évolutions après usage (étapes F0 à F8) — Plan prêt — En attente (2) : démarre à la clôture du bloc E (D57)
 MISSION : Bloc G — Livraison de l'APK final (étapes G0 à G5) — Plan prêt — En attente (3) : démarre à la clôture du bloc F (D65)
 MISSION : Bloc D — Version ordinateur (étape 15) — En attente (4), après l'APK final
   Étape : 15 Moneta sur PC — Planifiée — critère : voir section 10 (P9 à trancher avant)
-CAPTURE : attendue de Kinder pour fermer le bloc C (test final, R11) ; il a validé les 6 manipulations de l'étape 14 par écrit le 2026-11-24
+CAPTURE : bloc E — Opérations « Ce mois-ci », appui long sur une opération puis « Modifier », et les écrans F1 à F11 (section 10) ; bloc C — attendue de Kinder pour la fermeture (test final, R11) ; il a validé les 6 manipulations de l'étape 14 par écrit le 2026-11-24
 SESSIONS : aucune
 IDÉES PARQUÉES :
   - Récurrentes à la date et « Ignorer ce mois » (branche bloc-h, D66) : réflexion à ouvrir après le bloc E
@@ -291,7 +291,7 @@ Présentation commune des écrans (bloc E, D47 à D55) :
 ## 8. Méthode de travail
 
 Six phases, aucune ne se saute : débroussaillage → réflexion → figeage → plan → cadrage d'étape → implémentation.
-Phases 1 à 5 terminées le 2026-11-03 (critères validés). **Phase en cours : 6 — Implémentation, clôture du bloc E.**
+Phases 1 à 5 terminées le 2026-11-03 (critères validés). **Phase en cours : 6 — Clôture du bloc E, en attente de la capture de Kinder.**
 
 **Avancement (2026-11-26)**
 
@@ -300,7 +300,7 @@ Phases 1 à 5 terminées le 2026-11-03 (critères validés). **Phase en cours : 
 | A — Saisie de base (étapes 1 à 6) | **Terminé** : vérifié par une autre IA sur le téléphone virtuel (D25), 4 défauts corrigés et revérifiés, fusionné dans la branche principale le 2026-11-03. À revoir sur le vrai téléphone à la fin : format de la date (téléphone virtuel en anglais), icône de l'appli. |
 | B — Import (étape 7) | **Terminé** : vérifié par une autre IA avec le vrai export (1 858 opérations, solde 649,54 €), fusionné dans la branche principale le 2026-11-03. À noter : l'import a créé des catégories proches de celles du modèle (Abonnement / Abonnements, Bar / Café/Bar). |
 | C — Le reste (étapes 8 à 14) | Codé, vérifié, fusionné dans la branche principale ; étape 14 validée par Kinder le 2026-11-24. En attente de sa capture pour la fermeture. |
-| E — Refonte des écrans (E0 à E11) | Codé sur la branche `bloc-e`. Vérification finale par une autre IA le 2026-11-26 : F1 à F11 réussis ; un défaut grave (appui long sur les listes par mois) et sept défauts moindres corrigés puis contrôlés (D67). Reste : accord de fusion, test final de Kinder avec capture. |
+| E — Refonte des écrans (E0 à E11) | Codé. Vérification finale par une autre IA le 2026-11-26 : F1 à F11 réussis ; un défaut grave (appui long sur les listes par mois) et sept défauts moindres corrigés puis contrôlés (D67). Fusionné le 2026-11-26 avec l'accord de Kinder. Reste : son test final avec capture. |
 | F — Évolutions après usage, G — Livraison | Plan prêt, en attente (D57, D65). |
 | D — Ordinateur (étape 15) | Pas commencé, après l'APK final. Avant de coder : P9. |
 

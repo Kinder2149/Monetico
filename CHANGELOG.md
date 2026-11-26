@@ -1,5 +1,9 @@
 # CHANGELOG — Moneta
 
+## 2026-11-26 — Bloc E fusionné dans la branche principale
+
+- Accord écrit de Kinder (« Oui, fusionne »). Statut : en attente de sa capture.
+
 ## 2026-11-26 — Bloc E « Refonte des écrans » : résumé de clôture (avant fusion)
 
 - Les écrans sont refaits : ligne d'opération unique, fiche de détail commune, budgets avec reste et prévu, accueil réordonné, comptes, récurrentes et prêts avec leur fiche. Banc d'essai et mode démonstration ajoutés.

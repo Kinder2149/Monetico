@@ -1,5 +1,56 @@
 # CHANGELOG — Moneta
 
+## 2026-11-26 — Bloc E fusionné dans la branche principale
+
+- Accord écrit de Kinder (« Oui, fusionne »). Statut : en attente de sa capture.
+
+## 2026-11-26 — Bloc E « Refonte des écrans » : résumé de clôture (avant fusion)
+
+- Les écrans sont refaits : ligne d'opération unique, fiche de détail commune, budgets avec reste et prévu, accueil réordonné, comptes, récurrentes et prêts avec leur fiche. Banc d'essai et mode démonstration ajoutés.
+- Vérifié par une autre IA : F1 à F11 réussis ; défauts corrigés puis contrôlés. 78 tests réussis. Aucune dépendance, aucun module ni changement de base de données.
+- Pas de carte du code (graphify absent du projet).
+- Reste : accord de fusion, test final de Kinder avec capture.
+
+## 2026-11-26 — Bloc E : défauts de la vérification corrigés avant la fusion (D67)
+
+- Récurrentes à valider : même présentation que les autres lignes, total sur chaque jour, date prévue gardée dans « À venir ».
+- Validation : la date proposée n'est jamais future.
+- Camembert arrêté à aujourd'hui ; son détail est groupé par jour et chaque opération s'ouvre.
+- Mois précédents d'un budget démarrant le 29, 30 ou 31 : plus de période en double ni manquante.
+- Chaque écran s'ouvre en haut ; flèche et titre alignés ; « 1er » et pluriels corrigés.
+- 78 tests réussis.
+
+## 2026-11-26 — Bloc E : vérification finale et correction de l'appui long (phase 6)
+
+- Vérification par une autre IA en mode démonstration : critères F1 à F11 réussis ; un défaut grave hors critères (E2, critère 5) : sur les listes par mois, le menu de l'appui long ne faisait plus rien.
+- Corrigé (la liste du mois reçoit à nouveau ses actions) ; test ajouté (rouge avant, vert après), 74 tests réussis.
+
+## 2026-11-26 — Décision D66 : branche « bloc-h » gardée de côté
+
+- Branche en ligne du 18/11 découverte à la clôture du bloc E, jamais fusionnée. Décision de Kinder : la garder de côté ; récurrentes à la date à reprendre après le bloc E.
+- Elle ajoute un élément à la base de données : à vérifier avant le bloc F si une version issue de cette branche a été installée sur le téléphone.
+
+## 2026-11-26 — Bloc E « Refonte des écrans » : étapes E0 à E10 (phase 6)
+
+- E0 : banc d'essai (`npm run banc`) et mode démonstration (adresse `?demo`, base en mémoire, les vraies données ne sont jamais touchées).
+- E1 : ligne d'opération unique et total du jour (D48).
+- E2 : fiche d'une opération en page pleine, exclusion d'un budget depuis la fiche (D47, D49).
+- E3 : haut de l'onglet Opérations, recherche et filtres en icônes (D50).
+- E4 : budgets, reste à dépenser en avant, fiche d'un budget (D51).
+- E5 : budgets et prévu, barre en deux teintes, validation depuis la fiche (D52).
+- E6 : accueil réordonné, « À valider » regroupé (D53).
+- E7 : comptes, bloc « Gérer », fiche d'un compte, « compte » partout (D54).
+- E8 : récurrentes en dépenses et revenus avec totaux, fiche avec Valider (D54).
+- E9 : prêts « En cours » / « Remboursés », fiche d'un prêt (D54).
+- E10 : même en-tête, même flèche et mêmes boutons sur les autres écrans (D55).
+- 73 tests réussis. Aucune dépendance ajoutée, aucune modification de la base de données.
+
+## 2026-11-24 — Bloc C : étape 14 validée par Kinder
+
+- APK de test refabriqué (Java 21 d'Android Studio) ; Kinder a testé les 6 manipulations de la sauvegarde Google Drive (connexion, envoi, mode avion, restauration, confirmation de remplacement) et les a validées par écrit.
+- Bloc C : étape 14 close ; bloc fusionné dans main, en attente de la capture de Kinder pour la fermeture (R11). Le bloc E peut démarrer (R29).
+- Aucun code modifié.
+
 ## 2026-11-24 — Feuille de route vers l'APK final : bloc G « Livraison » (Plan prêt)
 
 - Audit : 43 tests réussis ; seul un APK de test existe (version 1.0, sans signature de publication) ; aucune étape du plan ne produisait l'APK final.

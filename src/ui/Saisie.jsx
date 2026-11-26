@@ -132,7 +132,7 @@ export default function Saisie({ base, porteMonnaie, operation: recue, porteMonn
   if (porteMonnaie.length === 0) {
     return (
       <Feuille titre="Nouvelle opération" fermer={fermer}>
-        <p className="texte-2">Crée d'abord un porte-monnaie dans l'onglet Comptes.</p>
+        <p className="texte-2">Crée d'abord un compte dans l'onglet Comptes.</p>
         <button className="bouton" onClick={fermer}>Compris</button>
       </Feuille>
     );
@@ -149,7 +149,7 @@ export default function Saisie({ base, porteMonnaie, operation: recue, porteMonn
     const transfert = type === 'transfert';
     if (centimes === null || centimes <= 0) return setMessage('Indique un montant, par exemple 12,50.');
     if (!transfert && !categorieId) return setMessage('Choisis une catégorie.');
-    if (transfert && (!versId || versId === porteMonnaieId)) return setMessage('Choisis deux porte-monnaie différents.');
+    if (transfert && (!versId || versId === porteMonnaieId)) return setMessage('Choisis deux comptes différents.');
     if (!date) return setMessage('Choisis une date.');
     const valeurs = { type, montant: centimes, categorieId, porteMonnaieId, versPorteMonnaieId: versId, date, note: note.trim() };
     if (operation) modifierOperation(base, operation.id, valeurs);
@@ -202,7 +202,7 @@ export default function Saisie({ base, porteMonnaie, operation: recue, porteMonn
         ) : (
           <>
             <ChoixCategorie key={type} base={base} type={type} choisie={categorieId} choisir={setCategorieId} />
-            <ChoixPorteMonnaie libelle="Porte-monnaie" porteMonnaie={porteMonnaie} valeur={porteMonnaieId} choisir={setPorteMonnaieId} />
+            <ChoixPorteMonnaie libelle="Compte" porteMonnaie={porteMonnaie} valeur={porteMonnaieId} choisir={setPorteMonnaieId} />
           </>
         )}
 

@@ -1,4 +1,7 @@
 import { useEffect, useRef } from 'react';
+import { Pastille } from './Categories.jsx';
+import { IconeTransfert } from './Icones.jsx';
+import { formaterEuros, titreOperation, detailOperation } from '../logique/argent.js';
 
 // Éléments d'interface partagés entre les écrans.
 
@@ -48,4 +51,89 @@ export function Champ({ libelle, ...props }) {
 
 export function Message({ texte }) {
   return texte ? <p className="message">{texte}</p> : null;
+}
+
+const DUREE_APPUI_LONG = 500; // millisecondes
+
+// Toucher = `toucher` ; appui long (sans bouger le doigt) = `appuiLong` (D38).
+function useAppuiLong(toucher, appuiLong) {
+  const minuterie = useRef(null);
+  const depart = useRef(null);
+  const declenche = useRef(false);
+  const arreter = () => { clearTimeout(minuterie.current); minuterie.current = null; };
+  useEffect(() => arreter, []);
+  if (!appuiLong) return { onClick: toucher };
+  return {
+    onPointerDown: (e) => {
+      declenche.current = false;
+      depart.current = [e.clientX, e.clientY];
+      arreter();
+      minuterie.current = setTimeout(() => { declenche.current = true; appuiLong(); }, DUREE_APPUI_LONG);
+    },
+    onPointerMove: (e) => {
+      if (!depart.current) return;
+      const [x, y] = depart.current;
+      if (Math.abs(e.clientX - x) > 10 || Math.abs(e.clientY - y) > 10) arreter();
+    },
+    onPointerUp: arreter,
+    onPointerCancel: arreter,
+    onPointerLeave: arreter,
+    onContextMenu: (e) => e.preventDefault(),
+    onClick: () => { if (!declenche.current) toucher(); },
+  };
+}
+
+// Ligne d'opération unique (D48), la même partout : Opérations, Accueil, fiche d'un budget, détail des graphiques.
+// Sans `ouvrir`, la ligne est en lecture seule ; `menu` = appui long.
+export function LigneOperation({ operation: o, ouvrir, menu }) {
+  const appui = useAppuiLong(() => ouvrir?.(o), menu && (() => menu(o)));
+  const transfert = o.type === 'transfert';
+  const classeMontant = o.type === 'revenu' ? 'positif' : o.type === 'depense' ? 'negatif' : '';
+  const contenu = (
+    <>
+      {transfert
+        ? <span className="pastille transfert" aria-hidden="true"><IconeTransfert /></span>
+        : <Pastille categorie={{ nom: o.categorie ?? '?', icone: o.icone }} />}
+      <span className="ligne-nom">
+        {titreOperation(o)}
+        {detailOperation(o) && <small className="texte-2 detail">{detailOperation(o)}</small>}
+      </span>
+      <span className={classeMontant}>{o.type === 'revenu' ? '+ ' : o.type === 'depense' ? '− ' : ''}{formaterEuros(o.montant)}</span>
+    </>
+  );
+  const classe = 'ligne' + (o.exclue ? ' exclue' : '');
+  return ouvrir
+    ? <button className={classe} {...appui}>{contenu}</button>
+    : <div className={classe + ' lecture'}>{contenu}</div>;
+}
+
+// Fiche de détail unique (D49) : page pleine, flèche ← unique, carte centrale (dessin, titre, montant en grand,
+// type et date), informations une par ligne, actions en bas (Modifier, Dupliquer, Supprimer en lien rouge).
+// `infos` : [{ libelle, valeur }] ; `valeur` peut être un élément (bouton) ; `actions` : éléments en bas.
+export function FicheDetail({ retour, dessin, titre, montant, classeMontant = '', sousTitre, infos = [], children, actions }) {
+  useRetour(true, retour);
+  return (
+    <div className="fiche" role="dialog" aria-label={titre}>
+      <div className="fiche-haut">
+        <button className="retour" onClick={retour} aria-label="Retour">←</button>
+      </div>
+      <div className="fiche-corps">
+        <div className="carte fiche-carte">
+          {dessin}
+          <h1 className="fiche-titre">{titre}</h1>
+          <p className={'fiche-montant ' + classeMontant}>{montant}</p>
+          {sousTitre && <p className="texte-2">{sousTitre}</p>}
+        </div>
+        {infos.length > 0 && (
+        <ul className="carte liste fiche-infos">
+          {infos.map((i) => (
+            <li key={i.libelle + (i.cle ?? '')}><span className="texte-2">{i.libelle}</span><span className="fiche-valeur">{i.valeur}</span></li>
+          ))}
+        </ul>
+        )}
+        {children}
+        <div className="fiche-actions">{actions}</div>
+      </div>
+    </div>
+  );
 }

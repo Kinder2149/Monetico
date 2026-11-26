@@ -1,6 +1,6 @@
 // Pictogrammes au trait : barre du bas dessinée pour Moneta, catégories issues de Lucide.
 
-import { ArrowLeftRight, ImagePlus, Settings } from 'lucide-react';
+import { ArrowLeftRight, ImagePlus, Settings, Wallet } from 'lucide-react';
 import { DESSINS } from './dessins.js';
 
 function Trait({ children, taille = 24 }) {
@@ -27,6 +27,9 @@ export const IconeBudgets = () => (
 export const IconeComptes = () => (
   <Trait><rect x="3" y="6" width="18" height="13" rx="3" /><path d="M3 10h18" /><path d="M16 15h2" /></Trait>
 );
+
+// Dessin des comptes, le même pour tous (D54).
+export const IconePorteMonnaie = () => <Wallet size={22} strokeWidth={2} aria-hidden="true" />;
 
 export const IconeReglages = () => <Settings size={22} strokeWidth={2} aria-hidden="true" />;
 

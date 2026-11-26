@@ -320,6 +320,9 @@ label.lien { cursor: pointer; }
 .detail { display: block; font-size: 12px; font-weight: 500; margin-top: 2px; }
 .recherche input { background: var(--carte); border-color: transparent; }
 section .titre-section { margin-top: 20px; }
+.titre-jour { display: flex; justify-content: space-between; align-items: baseline; }
+.ligne.lecture { cursor: default; }
+.depenses-budget .ligne { flex: 1; min-width: 0; }
 
 /* Saisie */
 .montant-saisie { font-size: 24px !important; font-weight: 800; }
@@ -403,6 +406,7 @@ section .titre-section { margin-top: 20px; }
 .choix-categories legend { margin-bottom: 6px; }
 .depenses-budget { list-style: none; margin: 0; padding: 0; }
 .depenses-budget li { display: flex; align-items: center; gap: 10px; min-height: 56px; }
+.depenses-budget li.exclue .ligne { opacity: 0.45; text-decoration: line-through; }
 .depenses-budget li.exclue .ligne-nom, .depenses-budget li.exclue .montant-budget { opacity: 0.45; text-decoration: line-through; }
 .bouton-petit { min-height: 44px; padding: 0 12px; border: 1px solid var(--piste); border-radius: 12px; background: var(--fond); font-weight: 700; font-size: 13px; color: var(--principal); }
 
@@ -545,3 +549,89 @@ section .titre-section { margin-top: 20px; }
 .ligne-legende { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; padding: 0; }
 .releve-courbe { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 8px; }
 .releve-courbe strong { font-size: 24px; }
+
+/* Fiche de détail (D49) : page pleine, sous les panneaux du bas (z-index 10) */
+.fiche { position: fixed; inset: 0; z-index: 5; background: var(--fond); display: flex; flex-direction: column;
+  max-width: 480px; margin: 0 auto; padding-top: var(--haut); }
+.fiche-haut { padding: 20px 16px 6px; }
+.fiche-corps { flex: 1; overflow-y: auto; padding: 0 16px calc(var(--bas) + 24px); }
+.fiche-carte { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 20px 16px; gap: 4px; }
+.fiche-carte .pastille { width: 64px; height: 64px; }
+.pastille.grande { width: 64px; height: 64px; border-radius: 50%; align-items: center; justify-content: center; }
+.fiche-titre { font-size: 20px; font-weight: 800; margin: 8px 0 0; }
+.fiche-montant { font-size: 32px; font-weight: 800; margin: 0; }
+.fiche-infos { margin-top: 12px; }
+.fiche-infos li { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; }
+.fiche-valeur { font-weight: 600; text-align: right; }
+.fiche-actions { margin-top: 20px; }
+
+/* Haut de l'onglet Opérations (D50) : titre + icônes, solde en grand, pastilles */
+.entete-operations { justify-content: space-between; }
+.entete-operations .titre-ecran { margin: 0 0 8px; }
+.icones-entete { display: flex; gap: 8px; margin-bottom: 8px; }
+.bouton-rond.active { background: var(--doux); color: var(--principal); }
+.resume-periode { background: none; box-shadow: none; padding: 0; margin: 0 0 4px; display: block; }
+.resume-periode .solde-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; padding: 0 0 8px; border: 0; margin: 0; }
+.resume-periode .solde-grand { font-size: 36px; }
+.pastilles-resume { display: flex; gap: 8px; }
+.pastille-resume { flex: 1; min-width: 0; background: var(--carte); border-radius: 14px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+.pastille-resume strong { font-size: 14px; white-space: nowrap; }
+.filtres .puce { min-height: 36px; padding: 4px 12px; }
+
+/* Budgets (D51) */
+.ligne.exclue { opacity: 0.45; text-decoration: line-through; }
+.reste-budget { display: block; font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+.fiche-barre { margin-top: 12px; }
+.historique-barres li { padding: 10px 0; }
+.ligne-historique { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; font-size: 14px; }
+.historique-barres small { display: block; margin-top: 4px; font-size: 12px; }
+
+/* Budgets et prévu (D52) : barre en deux teintes, partie « Prévu » sur fond vert doux */
+.piste.double { display: flex; }
+.piste.double .remplissage { flex: none; border-radius: 0; }
+.remplissage.prevu { background: var(--principal); opacity: 0.4; }
+.prevu-budget { background: var(--doux); border-radius: var(--rayon); padding: 14px 12px 1px; margin-top: 16px; }
+.ligne-prevu { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.ligne-prevu h3 { margin: 0; font-size: 15px; font-weight: 800; }
+.ligne-prevu strong { white-space: nowrap; }
+.apres-prevu { margin: 6px 0 0; font-size: 13px; font-weight: 700; }
+.prevu-budget section .titre-section { margin-top: 12px; }
+.prevu-budget .carte { margin-bottom: 12px; }
+.ligne.prevue.a-confirmer { opacity: 1; }
+.ligne.prevue .bouton-petit { flex: none; }
+
+/* Accueil (D53) */
+.mois .pastille-resume { background: var(--fond); }
+.carte.a-valider { margin-top: 12px; }
+.lignes-a-valider { list-style: none; margin: 0; padding: 0; }
+.lignes-a-valider li { display: flex; align-items: center; gap: 12px; padding: 8px 0; font-weight: 600; }
+.lignes-a-valider li + li { border-top: 1px solid var(--piste); }
+.lignes-a-valider .bouton-petit { flex: none; background: var(--principal); border-color: var(--principal); color: #fff; }
+.montant-a-valider { display: block; font-size: 14px; font-weight: 700; margin-top: 2px; }
+.titre-lien { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.budget-accueil + .budget-accueil { margin-top: 12px; }
+.section-accueil { align-items: center; margin-top: 20px; }
+.section-accueil .titre-section { margin: 0; }
+.lien-tout { border: 0; background: none; min-height: 44px; padding: 0 4px; font: inherit; font-size: 13px; font-weight: 700; color: var(--principal); cursor: pointer; }
+
+/* Comptes (D54) */
+.comptes-total { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-bottom: 14px; }
+.pastille.compte { align-items: center; justify-content: center; flex: none; }
+.fiche-lien { width: 100%; margin-top: 12px; }
+
+/* Récurrentes (D54) */
+.etat-a-valider { color: var(--principal); font-weight: 800; }
+.etat-validee { color: var(--positif); font-weight: 700; }
+
+/* Prêts (D54) */
+.carte.depenses-budget { padding: 4px 16px; }
+.fiche-carte .pastille.compte { font-size: 28px; font-weight: 800; }
+
+/* Alignement (D55) : Supprimer toujours en lien rouge */
+.bouton-petit.lien-danger { border: 0; background: none; color: var(--negatif); }
+
+/* Alignements : flèche et titre à la même hauteur, dessin d'un budget centré sur son nom */
+.entete > .retour, .entete > .retour + .titre-ecran { margin-top: 0; margin-bottom: 14px; }
+.ligne-budget { align-items: center; }
+.detail-graphique .titre-section:first-child { margin-top: 0; }
+.detail-graphique .carte { background: var(--fond); }

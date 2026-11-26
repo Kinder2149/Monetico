@@ -1,5 +1,7 @@
 // Lectures et écritures métier. Les montants sont en centimes.
 import { cleNom, PARENTS_IMPORT } from '../logique/importMoneyLover.js';
+import { decaler, decalerMois, datesPrevuesDansPeriode, moisDe } from '../logique/dates.js';
+import { etatBudget, etatPrevu, partagerDepenses } from '../logique/argent.js';
 
 // Tri alphabétique français (accents compris : « Électricité » avant « Internet »).
 const parNom = (a, b) => a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' });
@@ -174,12 +176,82 @@ export function exclureDuBudget(base, budgetId, operationId, exclue) {
     : 'DELETE FROM budget_exclusion WHERE budget_id = ? AND operation_id = ?', [budgetId, operationId]);
 }
 
+// Récurrentes de dépense des catégories du budget (sous-catégories comprises), pas encore validées pour le mois
+// de leur date prévue, et dont cette date tombe dans la période — même si elle est déjà passée (D52).
+export function recurrentesDuBudget(base, budget, periode) {
+  const suivie = (r) => r.type === 'depense'
+    && (budget.categorieIds.includes(r.categorieId) || budget.categorieIds.includes(r.categorieParentId));
+  const aValider = new Map(); // mois → identifiants pas encore validés
+  const estAValider = (id, mois) => {
+    if (!aValider.has(mois)) aValider.set(mois, new Set(recurrentesAValider(base, mois).map((r) => r.id)));
+    return aValider.get(mois).has(id);
+  };
+  return listerRecurrentes(base).filter(suivie)
+    .flatMap((r) => datesPrevuesDansPeriode(r.jour, periode)
+      .filter(({ mois }) => estAValider(r.id, mois))
+      .map(({ mois, date }) => ({ ...r, mois, date })))
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+// Situation d'un budget sur une période, vue le jour `jour` (D52) : `depenses` jusqu'à ce jour et leur total,
+// puis le prévu : dépenses datées plus tard (`aVenir`) et récurrentes à valider (`recurrentes`).
+export function situationBudget(base, budget, periode, jour) {
+  const { passees, aVenir } = partagerDepenses(depensesDuBudget(base, budget.id, periode), jour);
+  const recurrentes = recurrentesDuBudget(base, budget, periode);
+  const etat = etatBudget(budget.maximum, passees);
+  return {
+    periode, depenses: passees, aVenir, recurrentes, ...etat,
+    ...etatPrevu(budget.maximum, etat.depense, [...aVenir, ...recurrentes]),
+  };
+}
+
+// Budgets qui suivent cette dépense (par sa catégorie ou sa catégorie parente), avec `exclue` (D51 : depuis la fiche de l'opération).
+export function budgetsDeLOperation(base, operation) {
+  if (operation.type !== 'depense') return [];
+  return base.lire(
+    `SELECT b.id, b.nom,
+            EXISTS (SELECT 1 FROM budget_exclusion e WHERE e.budget_id = b.id AND e.operation_id = :o) AS exclue
+     FROM budget b
+     WHERE EXISTS (SELECT 1 FROM budget_categorie bc
+                   WHERE bc.budget_id = b.id
+                     AND (bc.categorie_id = :c OR bc.categorie_id = (SELECT parent_id FROM categorie WHERE id = :c)))`,
+    { ':o': operation.id, ':c': operation.categorieId }
+  ).sort(parNom).map((b) => ({ ...b, exclue: b.exclue === 1 }));
+}
+
+// Récurrentes rangées en dépenses et revenus (D54), chacune avec `valideeLe` (date réelle de l'opération
+// créée pour le mois `mois`, ou null si elle est à valider), et le total par mois de chaque groupe.
+export function recurrentesDuMois(base, mois) {
+  const validees = new Map(base.lire(
+    `SELECT v.recurrente_id AS id, o.date FROM recurrente_validation v
+     JOIN operation o ON o.id = v.operation_id WHERE v.mois = ?`, [mois]
+  ).map((v) => [v.id, v.date]));
+  const toutes = listerRecurrentes(base).map((r) => ({ ...r, valideeLe: validees.get(r.id) ?? null }));
+  const groupe = (type) => {
+    const liste = toutes.filter((r) => r.type === type);
+    return { liste, total: liste.reduce((somme, r) => somme + r.montant, 0) };
+  };
+  return { depenses: groupe('depense'), revenus: groupe('revenu') };
+}
+
+// Résumés du bloc « Gérer » de l'onglet Comptes (D54) : catégories, récurrentes (dont à valider ce mois-ci)
+// et argent qu'on me doit encore.
+export function resumesGerer(base, mois) {
+  return {
+    categories: base.lire('SELECT COUNT(*) AS n FROM categorie')[0].n,
+    recurrentes: listerRecurrentes(base).length,
+    aValider: recurrentesAValider(base, mois).length,
+    onMeDoit: listerPrets(base).reduce((somme, p) => somme + p.resteDu, 0),
+  };
+}
+
 // --- Récurrentes (D10) ---
 
 export function listerRecurrentes(base) {
   return base.lire(
     `SELECT r.id, r.type, r.montant, r.jour, r.note,
-            r.categorie_id AS categorieId, c.nom AS categorie, c.icone AS icone, parent.nom AS categorieParent,
+            r.categorie_id AS categorieId, c.nom AS categorie, c.icone AS icone, c.parent_id AS categorieParentId,
+            parent.nom AS categorieParent,
             r.porte_monnaie_id AS porteMonnaieId, p.nom AS porteMonnaie
      FROM recurrente r
      JOIN categorie c ON c.id = r.categorie_id
@@ -432,4 +504,75 @@ export function suggestionsNotes(base, type, texte, max = 5) {
     else deja.n += l.n;
   }
   return [...parNote.values()].sort((a, b) => Number(b.debut) - Number(a.debut) || b.n - a.n).slice(0, max);
+}
+
+// --- Mode démonstration (bloc E0) ---
+
+// Remplit une base neuve, en mémoire, avec des données d'essai datées autour d'aujourd'hui :
+// 2 comptes, 3 mois d'opérations, 2 budgets dont un dépassé, 2 récurrentes à valider,
+// une dépense datée plus tard et 2 prêts dont un remboursé. Ne touche jamais aux vraies données.
+export function remplirDemonstration(base, aujourdhuiJour) {
+  const T = aujourdhuiJour;
+  const debutMois = T.slice(0, 8) + '01';
+  const ceMois = (k) => { const d = decaler(T, -k); return d < debutMois ? debutMois : d; };
+  const moisPasse = (m, jour) => decalerMois(debutMois, -m).slice(0, 8) + String(jour).padStart(2, '0');
+  const cat = (nom) => base.lire('SELECT id FROM categorie WHERE nom = ?', [nom])[0].id;
+
+  {
+    const courant = creerPorteMonnaie(base, { nom: 'Compte courant', soldeDepart: 150000 });
+    const epargne = creerPorteMonnaie(base, { nom: 'Épargne', soldeDepart: 200000 });
+    const op = (type, montant, categorie, date, note, compte = courant) =>
+      creerOperation(base, { type, montant, categorieId: categorie ? cat(categorie) : null, porteMonnaieId: compte, date, note });
+
+    // Deux mois passés : salaire, loyer, courses, sorties.
+    for (const m of [2, 1]) {
+      op('revenu', 180000, 'Salaire', moisPasse(m, 1), 'Salaire');
+      op('depense', 65000, 'Loyer', moisPasse(m, 5), 'Loyer');
+      op('depense', 11800, 'Courses', moisPasse(m, 8), 'Carrefour');
+      op('depense', 9400, 'Courses', moisPasse(m, 15), 'Lidl');
+      op('depense', 12900, 'Courses', moisPasse(m, 22), 'Leclerc');
+      op('depense', 5200, 'Restaurant', moisPasse(m, 12), 'Pizzeria');
+      op('depense', 6100, 'Carburant', moisPasse(m, 18), 'Total');
+      op('depense', 2990, 'Sport', moisPasse(m, 10), 'Salle de sport');
+      op('depense', 2400, 'Sorties', moisPasse(m, 20), 'Cinéma');
+    }
+    creerOperation(base, { type: 'transfert', montant: 20000, porteMonnaieId: courant, versPorteMonnaieId: epargne, date: moisPasse(1, 25), note: 'Épargne du mois' });
+
+    // Ce mois-ci : budget Courses dépassé, budget Loisirs avec du prévu.
+    const salaire = creerRecurrente(base, { type: 'revenu', montant: 180000, categorieId: cat('Salaire'), porteMonnaieId: courant, jour: 1, note: 'Salaire' });
+    validerRecurrente(base, listerRecurrentes(base).find((r) => r.id === salaire), T.slice(0, 7), debutMois);
+    op('depense', 8420, 'Courses', ceMois(0), 'Carrefour');
+    op('depense', 14500, 'Courses', ceMois(3), 'Leclerc');
+    op('depense', 12800, 'Courses', ceMois(5), 'Lidl');
+    op('depense', 6600, 'Courses', ceMois(7), 'Biocoop');
+    const cadeau = op('depense', 5000, 'Courses', ceMois(9), 'Repas anniversaire');
+    op('depense', 4200, 'Restaurant', ceMois(2), 'Pizzeria');
+    op('depense', 6500, 'Carburant', ceMois(4), 'Total');
+    op('depense', 1400, 'Sorties', ceMois(1), 'Cinéma');
+    op('depense', 3000, 'Jeux', ceMois(6), 'Jeu vidéo');
+    creerOperation(base, { type: 'transfert', montant: 15000, porteMonnaieId: courant, versPorteMonnaieId: epargne, date: ceMois(8), note: '' });
+    // Une dépense datée plus tard (après-demain).
+    const apresDemain = decaler(T, 2);
+    op('depense', 3500, 'Sorties', apresDemain, 'Concert');
+
+    // Deux récurrentes à valider ce mois-ci.
+    creerRecurrente(base, { type: 'depense', montant: 65000, categorieId: cat('Loyer'), porteMonnaieId: courant, jour: 5, note: 'Loyer' });
+    const jourSalle = Math.min(28, Number(T.slice(8)) + 1);
+    creerRecurrente(base, { type: 'depense', montant: 2990, categorieId: cat('Sport'), porteMonnaieId: courant, jour: jourSalle, note: 'Salle de sport' });
+
+    // Budgets.
+    const courses = creerBudget(base, { nom: 'Courses', maximum: 40000, jourDepart: 1, categorieIds: [cat('Courses')], icone: 'shopping-cart' });
+    // Les deux derniers jours du mois, « après-demain » sort du mois : le budget Loisirs repart alors le 15,
+    // pour que sa partie « Prévu » reste visible quelle que soit la date de la démonstration.
+    const jourLoisirs = moisDe(apresDemain) === moisDe(T) ? 1 : 15;
+    creerBudget(base, { nom: 'Loisirs', maximum: 15000, jourDepart: jourLoisirs, categorieIds: [cat('Loisirs')], icone: 'party' });
+    exclureDuBudget(base, courses, cadeau, true);
+
+    // Prêts : un en cours (pour mémoire), un remboursé.
+    const julien = creerPret(base, { personne: 'Julien', montant: 20000, date: moisPasse(1, 14), porteMonnaieId: courant, note: 'Billets de train' });
+    ajouterRemboursement(base, julien, { montant: 5000, date: ceMois(10), porteMonnaieId: courant });
+    const marie = creerPret(base, { personne: 'Marie', montant: 8000, date: moisPasse(2, 20), porteMonnaieId: courant, note: '' });
+    ajouterRemboursement(base, marie, { montant: 3000, date: moisPasse(1, 3), porteMonnaieId: courant });
+    ajouterRemboursement(base, marie, { montant: 5000, date: ceMois(12), porteMonnaieId: courant });
+  }
 }

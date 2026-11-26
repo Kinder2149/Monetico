@@ -40,10 +40,52 @@ export function periodeBudget(jourDepart, jour = aujourdhui()) {
   return { debut: aujourdhui(debut), fin: aujourdhui(fin) };
 }
 
+// Les `nombre` dernières périodes d'un budget, la période en cours d'abord. Chacune est prise la veille du
+// début de la suivante : ni doublon ni trou quand le budget démarre le 29, 30 ou 31.
+export function periodesDuBudget(jourDepart, jour, nombre) {
+  const periodes = [periodeBudget(jourDepart, jour)];
+  while (periodes.length < nombre) periodes.push(periodeBudget(jourDepart, decaler(periodes.at(-1).debut, -1)));
+  return periodes;
+}
+
+// Bornes du mois de `mois`, arrêtées au jour `jour` (D41) ; un mois futur ne contient rien.
+export function bornesJusqua(mois, jour = aujourdhui()) {
+  const { debut, fin } = bornesDuMois(mois);
+  return { debut, fin: fin < jour ? fin : jour };
+}
+
+// Date proposée à la validation d'une récurrente : le jour prévu, jamais une date future.
+export function dateDeValidation(prevue, jour = aujourdhui()) {
+  return prevue < jour ? prevue : jour;
+}
+
+// « 1 novembre » → « 1er novembre », dans toutes les dates écrites.
+const premier = (texte) => texte.replace(/(^| )1 (?=\p{L})/gu, '$11er ');
+
+// Jours restants d'une période, aujourd'hui compris (D51).
+export function joursRestants({ fin }, jour = aujourdhui()) {
+  return Math.max(0, Math.round((enDate(fin) - enDate(jour)) / 86400000) + 1);
+}
+
+// Sous-titre d'un budget : « Novembre 2026 · 5 jours restants » ; les dates si la période ne démarre pas le 1er.
+export function sousTitreBudget(periode, jour = aujourdhui()) {
+  const n = joursRestants(periode, jour);
+  const nom = periode.debut.endsWith('-01') ? nomDuMois(periode.debut) : libellePeriode(periode);
+  return `${nom} · ${n} jour${n > 1 ? 's' : ''} restant${n > 1 ? 's' : ''}`;
+}
+
 // Jour prévu d'une récurrente dans le mois de `jour` (le 31 devient le 30 en avril).
 export function jourPrevu(jourDuMoisPrevu, jour = aujourdhui()) {
   const d = enDate(jour);
   return aujourdhui(jourDuMois(d.getFullYear(), d.getMonth(), jourDuMoisPrevu));
+}
+
+// Dates prévues d'une récurrente qui tombent dans une période (D52). Une période qui ne démarre pas le 1er
+// couvre deux mois du calendrier : chaque date garde son mois « AAAA-MM », celui sous lequel on la valide.
+export function datesPrevuesDansPeriode(jourDuMoisPrevu, { debut, fin }) {
+  return moisEntre(debut, fin)
+    .map((mois) => ({ mois, date: jourPrevu(jourDuMoisPrevu, `${mois}-01`) }))
+    .filter(({ date }) => date >= debut && date <= fin);
 }
 
 // Même jour décalé de `nbMois` mois (le jour est ramené au dernier du mois si besoin).
@@ -63,7 +105,7 @@ const FORMAT_COURT = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: '
 
 // « du 1 nov. au 30 nov. »
 export function libellePeriode({ debut, fin }) {
-  return `du ${FORMAT_COURT.format(enDate(debut))} au ${FORMAT_COURT.format(enDate(fin))}`;
+  return premier(`du ${FORMAT_COURT.format(enDate(debut))} au ${FORMAT_COURT.format(enDate(fin))}`);
 }
 
 const FORMAT_JOUR = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -74,8 +116,13 @@ export function libelleJour(jour, reference = aujourdhui()) {
   if (jour === reference) return "Aujourd'hui";
   if (jour === decaler(reference, -1)) return 'Hier';
   const format = jour.slice(0, 4) === reference.slice(0, 4) ? FORMAT_JOUR : FORMAT_JOUR_ANNEE;
-  const texte = format.format(enDate(jour));
+  const texte = premier(format.format(enDate(jour)));
   return texte.charAt(0).toUpperCase() + texte.slice(1);
+}
+
+// « 5 novembre », « 1er novembre » (pour « Validée le … »).
+export function libelleDate(jour) {
+  return premier(new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' }).format(enDate(jour)));
 }
 
 export function nomDuMois(jour) {
@@ -96,14 +143,14 @@ export function libelleSauvegarde(moment, maintenant = Date.now()) {
   const heure = FORMAT_HEURE.format(new Date(moment));
   if (jour === reference) return `aujourd'hui à ${heure}`;
   if (jour === decaler(reference, -1)) return `hier à ${heure}`;
-  return `le ${FORMAT_COURT.format(enDate(jour))} à ${heure}`;
+  return premier(`le ${FORMAT_COURT.format(enDate(jour))} à ${heure}`);
 }
 
 // « 3 novembre 2026 à 14:03 » (date d'une sauvegarde du Drive à restaurer).
 export function libelleDateHeure(moment) {
   const date = new Date(moment);
   const jour = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
-  return `${jour} à ${FORMAT_HEURE.format(date)}`;
+  return `${premier(jour)} à ${FORMAT_HEURE.format(date)}`;
 }
 
 // « AAAA-MM » du mois contenant `jour`.

@@ -34,10 +34,49 @@ export function entreesSorties(operations) {
   return { entrees, sorties };
 }
 
+// Entrées, sorties et variation (entrées − sorties) d'une liste : les trois pastilles du haut de l'onglet Opérations (D50).
+export function resumePeriode(operations) {
+  const { entrees, sorties } = entreesSorties(operations);
+  return { entrees, sorties, variation: entrees - sorties };
+}
+
 // État d'un budget : dépensé (dépenses exclues non comptées), part du maximum, dépassement.
 export function etatBudget(maximum, operations) {
   const depense = operations.reduce((somme, o) => somme + (o.exclue ? 0 : o.montant), 0);
   return { depense, part: Math.min(depense / maximum, 1), depasse: depense > maximum };
+}
+
+// Ce qu'une carte de budget met en avant (D51) : le reste à dépenser, ou le dépassement.
+export function resteBudget(maximum, depense) {
+  const reste = maximum - depense;
+  return { reste, depasse: reste < 0, texte: reste < 0 ? `Dépassé de ${formaterEuros(-reste)}` : `${formaterEuros(reste)} restants` };
+}
+
+// Sépare les dépenses d'une période (D52) : jusqu'à `jour` compris elles sont dépensées (comme le solde, D41),
+// après elles sont seulement prévues.
+export function partagerDepenses(operations, jour) {
+  return {
+    passees: operations.filter((o) => o.date <= jour),
+    aVenir: operations.filter((o) => o.date > jour),
+  };
+}
+
+// Le prévu d'un budget (D52) : son total (dépenses exclues non comptées), ce qui restera ensuite,
+// et les deux parts de la barre (dépensé, puis prévu dans la place qui reste).
+export function etatPrevu(maximum, depense, elements) {
+  const prevu = elements.reduce((somme, o) => somme + (o.exclue ? 0 : o.montant), 0);
+  const reste = maximum - depense - prevu;
+  const partDepense = Math.min(depense / maximum, 1);
+  return {
+    prevu,
+    resteApres: reste,
+    depasseApres: reste < 0,
+    texteApres: reste < 0
+      ? `Après le prévu : dépassé de ${formaterEuros(-reste)}`
+      : `Après le prévu : ${formaterEuros(reste)} restants`,
+    partDepense,
+    partPrevu: Math.min(prevu / maximum, 1 - partDepense),
+  };
 }
 
 // Parts du camembert : les `nb` plus grosses catégories, le reste regroupé dans « Autres catégories ».
@@ -47,6 +86,25 @@ export function partsCamembert(categories, nb = 6) {
   const reste = categories.slice(gardees.length).reduce((somme, c) => somme + c.montant, 0);
   const parts = reste > 0 ? [...gardees, { id: 'autres', nom: 'Autres catégories', icone: null, montant: reste }] : gardees;
   return { total, parts: parts.map((p) => ({ ...p, part: total ? p.montant / total : 0 })) };
+}
+
+// Ligne d'opération unique (D48). Titre = note, sinon la catégorie ; dessous = la catégorie
+// (ou, sans note, la catégorie parente). Transfert : titre = note, sinon « Transfert » ; dessous = « A → B ».
+export function titreOperation(o) {
+  if (o.type === 'transfert') return o.note || 'Transfert';
+  return o.note || o.categorie || '?';
+}
+
+export function detailOperation(o) {
+  if (o.type === 'transfert') return `${o.porteMonnaie} → ${o.versPorteMonnaie}`;
+  return (o.note ? o.categorie : o.categorieParent) ?? '';
+}
+
+// Total du jour affiché dans le titre du jour : entrées − sorties ; les transferts ne comptent pas (D48).
+export function totalDuJour(operations) {
+  // Une dépense exclue d'un budget (fiche d'un budget) reste affichée mais n'est pas comptée.
+  const { entrees, sorties } = entreesSorties(operations.filter((o) => !o.exclue));
+  return entrees - sorties;
 }
 
 // Regroupe des opérations déjà triées par date en [{ jour, operations }].

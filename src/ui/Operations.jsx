@@ -1,107 +1,54 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pastille } from './Categories.jsx';
-import { Feuille } from './Commun.jsx';
-import { FenetreCategories } from './Saisie.jsx';
+import { Feuille, LigneOperation, FicheDetail } from './Commun.jsx';
 import { IconeTransfert } from './Icones.jsx';
-import { formaterEuros, parJour, rechercher, entreesSorties } from '../logique/argent.js';
+import { FenetreCategories } from './Saisie.jsx';
+import { formaterEuros, parJour, rechercher, entreesSorties, totalDuJour, titreOperation, detailOperation, resumePeriode } from '../logique/argent.js';
 import {
-  aujourdhui, bornesDuMois, decaler, decalerMois, jourPrevu, libelleJour, libelleOngletMois, moisDe, moisEntre,
+  aujourdhui, bornesDuMois, decalerMois, jourPrevu, libelleJour, libelleOngletMois, moisDe, moisEntre,
 } from '../logique/dates.js';
-import { listerOperations, listerPorteMonnaie, listerCategories, recurrentesAValider } from '../donnees/depot.js';
+import {
+  listerOperations, listerPorteMonnaie, listerCategories, recurrentesAValider, budgetsDeLOperation, exclureDuBudget,
+} from '../donnees/depot.js';
 
-const DUREE_APPUI_LONG = 500; // millisecondes
-
-// Toucher = `toucher` ; appui long (sans bouger le doigt) = `appuiLong` (D38).
-function useAppuiLong(toucher, appuiLong) {
-  const minuterie = useRef(null);
-  const depart = useRef(null);
-  const declenche = useRef(false);
-  const arreter = () => { clearTimeout(minuterie.current); minuterie.current = null; };
-  useEffect(() => arreter, []);
-  if (!appuiLong) return { onClick: toucher };
-  return {
-    onPointerDown: (e) => {
-      declenche.current = false;
-      depart.current = [e.clientX, e.clientY];
-      arreter();
-      minuterie.current = setTimeout(() => { declenche.current = true; appuiLong(); }, DUREE_APPUI_LONG);
-    },
-    onPointerMove: (e) => {
-      if (!depart.current) return;
-      const [x, y] = depart.current;
-      if (Math.abs(e.clientX - x) > 10 || Math.abs(e.clientY - y) > 10) arreter();
-    },
-    onPointerUp: arreter,
-    onPointerCancel: arreter,
-    onPointerLeave: arreter,
-    onContextMenu: (e) => e.preventDefault(),
-    onClick: () => { if (!declenche.current) toucher(); },
-  };
-}
-
-function LigneOperation({ operation: o, ouvrir, menu }) {
-  const appui = useAppuiLong(() => ouvrir(o), menu && (() => menu(o)));
-  if (o.type === 'transfert') {
-    return (
-      <button className="ligne" {...appui}>
-        <span className="pastille transfert" aria-hidden="true"><IconeTransfert /></span>
-        <span className="ligne-nom">
-          Transfert
-          <small className="texte-2 detail">
-            {[`${o.porteMonnaie} → ${o.versPorteMonnaie}`, o.note].filter(Boolean).join(' · ')}
-          </small>
-        </span>
-        <span>{formaterEuros(o.montant)}</span>
-      </button>
-    );
-  }
-  const signe = o.type === 'revenu' ? '+' : '−';
-  return (
-    <button className="ligne" {...appui}>
-      <Pastille categorie={{ nom: o.categorie ?? '?', icone: o.icone }} />
-      <span className="ligne-nom">
-        {o.categorie}
-        <small className="texte-2 detail">
-          {[o.categorieParent, o.note, o.porteMonnaie].filter(Boolean).join(' · ')}
-        </small>
-      </span>
-      <span className={o.type === 'revenu' ? 'positif' : 'negatif'}>{signe} {formaterEuros(o.montant)}</span>
-    </button>
-  );
-}
-
-// Récurrente pas encore validée, affichée dans « À venir » à titre indicatif.
-function LignePrevue({ prevue: r }) {
+// Récurrente pas encore validée : à titre indicatif dans « À venir » ; avec `valider`, un bouton
+// (fiche d'un budget, D52).
+function LignePrevue({ prevue: r, valider }) {
   const signe = r.type === 'revenu' ? '+' : '−';
+  const montant = <span className={r.type === 'revenu' ? 'positif' : 'negatif'}>{signe} {formaterEuros(r.montant)}</span>;
   return (
-    <div className="ligne prevue">
+    <div className={'ligne prevue' + (valider ? ' a-confirmer' : '')}>
       <Pastille categorie={{ nom: r.categorie, icone: r.icone }} />
       <span className="ligne-nom">
-        {r.categorie}
-        <small className="texte-2 detail">{['Récurrente à valider', r.note, r.porteMonnaie].filter(Boolean).join(' · ')}</small>
+        {titreOperation(r)}
+        <small className="texte-2 detail">{['À valider', detailOperation(r)].filter(Boolean).join(' · ')}</small>
+        {valider && <span className="montant-a-valider">{montant}</span>}
       </span>
-      <span className={r.type === 'revenu' ? 'positif' : 'negatif'}>{signe} {formaterEuros(r.montant)}</span>
+      {!valider && montant}
+      {valider && <button type="button" className="bouton-petit" onClick={() => valider(r)}>Valider</button>}
     </div>
   );
 }
 
 // Appui long sur une opération : modifier, dupliquer (D46) ou supprimer (D38).
-function MenuOperation({ operation: o, ouvrir, fermer }) {
+function MenuOperation({ operation: o, agir, fermer }) {
   const titre = o.type === 'transfert' ? 'Transfert' : o.categorie;
   return (
     <Feuille titre={`${titre} · ${formaterEuros(o.montant)}`} fermer={fermer}>
       <p className="texte-2">{[libelleJour(o.date), o.note].filter(Boolean).join(' · ')}</p>
-      <button className="bouton" onClick={() => { fermer(); ouvrir(o); }}>Modifier</button>
-      <button className="bouton secondaire espace-haut" onClick={() => { fermer(); ouvrir({ ...o, dupliquer: true }); }}>Dupliquer</button>
-      <button className="bouton danger espace-haut" onClick={() => { fermer(); ouvrir({ ...o, aSupprimer: true }); }}>Supprimer</button>
+      <button className="bouton" onClick={() => { fermer(); agir(o); }}>Modifier</button>
+      <button className="bouton secondaire espace-haut" onClick={() => { fermer(); agir({ ...o, dupliquer: true }); }}>Dupliquer</button>
+      <button className="bouton danger espace-haut" onClick={() => { fermer(); agir({ ...o, aSupprimer: true }); }}>Supprimer</button>
       <button className="bouton secondaire espace-haut" onClick={fermer}>Annuler</button>
     </Feuille>
   );
 }
 
+const eurosSignes = (v) => `${v < 0 ? '− ' : ''}${formaterEuros(Math.abs(v))}`;
+
 // Liste d'opérations regroupées par jour, réutilisée par l'accueil.
 // `prevues` : récurrentes à valider, mêlées aux opérations (onglet « À venir ») ; `croissant` : plus proches d'abord.
-export function ListeOperations({ operations, ouvrir, vide, prevues = [], croissant = false }) {
+export function ListeOperations({ operations, ouvrir, agir, vide, prevues = [], croissant = false, valider }) {
   const [menu, setMenu] = useState(null);
   const elements = [
     ...operations,
@@ -112,30 +59,30 @@ export function ListeOperations({ operations, ouvrir, vide, prevues = [], croiss
     <>
       {parJour(elements).map(({ jour, operations: duJour }) => (
         <section key={jour}>
-          <h2 className="titre-section">{libelleJour(jour)}</h2>
+          <h2 className="titre-section titre-jour">
+            <span>{libelleJour(jour)}</span>
+            <span>{eurosSignes(totalDuJour(duJour))}</span>
+          </h2>
           <ul className="carte liste">
             {duJour.map((o) => (
               <li key={o.prevue ? `prevue-${o.id}-${o.date}` : o.id}>
-                {o.prevue ? <LignePrevue prevue={o} /> : <LigneOperation operation={o} ouvrir={ouvrir} menu={setMenu} />}
+                {o.prevue ? <LignePrevue prevue={o} valider={valider} /> :<LigneOperation operation={o} ouvrir={ouvrir} menu={setMenu} />}
               </li>
             ))}
           </ul>
         </section>
       ))}
-      {menu && <MenuOperation operation={menu} ouvrir={ouvrir} fermer={() => setMenu(null)} />}
+      {menu && <MenuOperation operation={menu} agir={agir} fermer={() => setMenu(null)} />}
     </>
   );
 }
 
-const eurosSignes = (v) => `${v < 0 ? '− ' : ''}${formaterEuros(Math.abs(v))}`;
-
 // Résumé de la période (D44) : le solde du compte en grand au centre, puis entrées, sorties et variation.
 // `solde` : solde du compte à la fin de la période ; `legende` : d'où il vient.
 function ResumePeriode({ elements, titre, solde, legende, libelleVariation }) {
-  const { entrees, sorties } = entreesSorties(elements);
-  const variation = entrees - sorties;
+  const { entrees, sorties, variation } = resumePeriode(elements);
   return (
-    <div className="carte resume-periode">
+    <div className="resume-periode">
       {solde !== null && (
         <div className="solde-hero">
           <span className="texte-2">{titre}</span>
@@ -143,11 +90,10 @@ function ResumePeriode({ elements, titre, solde, legende, libelleVariation }) {
           {legende && <small className="texte-2">{legende}</small>}
         </div>
       )}
-      <div><span className="texte-2">Entrées</span><strong className="positif">+ {formaterEuros(entrees)}</strong></div>
-      <div><span className="texte-2">Sorties</span><strong className="negatif">− {formaterEuros(sorties)}</strong></div>
-      <div className="total-periode">
-        <span>{libelleVariation}</span>
-        <strong className={variation < 0 ? 'negatif' : ''}>{eurosSignes(variation)}</strong>
+      <div className="pastilles-resume">
+        <span className="pastille-resume"><small className="texte-2">Entrées</small><strong className="positif">+ {formaterEuros(entrees)}</strong></span>
+        <span className="pastille-resume"><small className="texte-2">Sorties</small><strong className="negatif">− {formaterEuros(sorties)}</strong></span>
+        <span className="pastille-resume"><small className="texte-2">{libelleVariation}</small><strong className={variation < 0 ? 'negatif' : ''}>{eurosSignes(variation)}</strong></span>
       </div>
     </div>
   );
@@ -215,28 +161,25 @@ function useGlisser(peutPlusTard, peutPlusTot, versPlusTard, versPlusTot) {
   };
 }
 
-// Récurrentes pas encore validées, ce mois-ci et le mois prochain, datées au plus tôt demain.
+// Récurrentes pas encore validées, ce mois-ci et le mois prochain, à leur date prévue (même passée).
 function recurrentesPrevues(base, compteId, jour) {
-  const demain = decaler(jour, 1);
   return [jour, decalerMois(`${moisDe(jour)}-01`, 1)].flatMap((dansLeMois) =>
     recurrentesAValider(base, moisDe(dansLeMois))
       .filter((r) => compteId === null || r.porteMonnaieId === compteId)
-      .map((r) => {
-        const prevu = jourPrevu(r.jour, dansLeMois);
-        return { ...r, date: prevu < demain ? demain : prevu };
-      }));
+      .map((r) => ({ ...r, date: jourPrevu(r.jour, dansLeMois) })));
 }
 
 const A_VENIR = 'avenir';
 
 // Onglet Opérations (D37) : un onglet par mois, du plus ancien à « Ce mois-ci », puis « À venir ».
-export default function Operations({ base, porteMonnaieId, ouvrir, rechercheInitiale = false }) {
+export default function Operations({ base, porteMonnaieId, ouvrir, agir, rechercheInitiale = false, compteInitial = null }) {
   const jour = aujourdhui();
   const [recherche, setRecherche] = useState('');
+  const [rechercheOuverte, setRechercheOuverte] = useState(rechercheInitiale);
   const [periode, setPeriode] = useState(moisDe(jour));
   const ongletActif = useRef(null);
 
-  const [filtre, setFiltre] = useState({ compte: null, categorie: null }); // D46
+  const [filtre, setFiltre] = useState({ compte: compteInitial, categorie: null }); // D46
   const [fenetre, setFenetre] = useState(null); // 'compte' ou 'categorie'
   const comptes = listerPorteMonnaie(base);
   const compteId = filtre.compte ?? porteMonnaieId;
@@ -262,7 +205,7 @@ export default function Operations({ base, porteMonnaieId, ouvrir, rechercheInit
   let contenu;
   if (recherche.trim()) {
     contenu = (
-      <ListeOperations operations={rechercher(toutes, recherche)} ouvrir={ouvrir} vide="Aucune opération ne correspond." />
+      <ListeOperations operations={rechercher(toutes, recherche)} ouvrir={ouvrir} agir={agir} vide="Aucune opération ne correspond." />
     );
   } else if (periode === A_VENIR) {
     const operations = toutes.filter((o) => o.date > jour);
@@ -277,8 +220,8 @@ export default function Operations({ base, porteMonnaieId, ouvrir, rechercheInit
     contenu = (
       <>
         <ResumePeriode elements={[...operations, ...prevues]} titre="Solde prévu" solde={filtre.categorie ? null : soldePrevu}
-          legende={legende} libelleVariation="Total à venir" />
-        <ListeOperations operations={operations} prevues={prevues} croissant ouvrir={ouvrir}
+          legende={legende} libelleVariation="À venir" />
+        <ListeOperations operations={operations} prevues={prevues} croissant ouvrir={ouvrir} agir={agir}
           vide="Rien de prévu : ni opération datée après aujourd'hui, ni récurrente à valider." />
       </>
     );
@@ -289,31 +232,69 @@ export default function Operations({ base, porteMonnaieId, ouvrir, rechercheInit
     contenu = (
       <>
         <ResumePeriode elements={operations} titre={fin >= jour ? "Solde aujourd'hui" : 'Solde en fin de mois'} solde={filtre.categorie ? null : soldeFin}
-          legende="Solde du compte, tout l'historique compris" libelleVariation="Variation du mois (entrées − sorties)" />
-        <ListeOperations operations={operations} ouvrir={ouvrir}
+          legende="Solde du compte, tout l'historique compris" libelleVariation="Variation" />
+        <ListeOperations operations={operations} ouvrir={ouvrir} agir={agir}
           vide={toutes.length ? 'Aucune opération ce mois-là.' : 'Aucune opération pour le moment. Touche « + » pour en ajouter une.'} />
       </>
     );
   }
 
+  const IconeLoupe = () => (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+  );
+  const IconeFiltres = () => (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <path d="M4 6h16M7 12h10M10 18h4" /></svg>
+  );
+
   return (
     <>
-      <label className="champ recherche">
-        <span className="sr">Rechercher</span>
-        <input type="search" value={recherche} onChange={(e) => setRecherche(e.target.value)}
-          placeholder="Rechercher une note ou une catégorie" autoFocus={rechercheInitiale} />
-      </label>
-      <div className="filtres">
-        <button className={'puce' + (filtre.compte ? ' active' : '')} onClick={() => setFenetre('compte')}>
-          {filtre.compte ? comptes.find((p) => p.id === filtre.compte)?.nom : 'Tous les comptes'} ▾
-        </button>
-        <button className={'puce' + (filtre.categorie ? ' active' : '')} onClick={() => setFenetre('categorie')}>
-          {categorieFiltree ? categorieFiltree.nom : 'Toutes les catégories'} ▾
-        </button>
-        {(filtre.compte || filtre.categorie) && (
-          <button className="puce" onClick={() => setFiltre({ compte: null, categorie: null })}>× Effacer</button>
-        )}
+      <div className="entete entete-operations">
+        <h1 className="titre-ecran">Opérations</h1>
+        <div className="icones-entete">
+          <button className={'bouton-rond' + (rechercheOuverte ? ' active' : '')} aria-label="Rechercher une opération"
+            onClick={() => { if (rechercheOuverte) setRecherche(''); setRechercheOuverte(!rechercheOuverte); }}>
+            <IconeLoupe />
+          </button>
+          <button className={'bouton-rond' + (filtre.compte || filtre.categorie ? ' active' : '')} aria-label="Filtres"
+            onClick={() => setFenetre('filtres')}>
+            <IconeFiltres />
+          </button>
+        </div>
       </div>
+      {rechercheOuverte && (
+        <label className="champ recherche">
+          <span className="sr">Rechercher</span>
+          <input type="search" value={recherche} onChange={(e) => setRecherche(e.target.value)}
+            placeholder="Rechercher une note ou une catégorie" autoFocus />
+        </label>
+      )}
+      {(filtre.compte || filtre.categorie) && (
+        <div className="filtres">
+          {filtre.compte && (
+            <button className="puce active" onClick={() => setFiltre({ ...filtre, compte: null })}>
+              {comptes.find((p) => p.id === filtre.compte)?.nom} ×
+            </button>
+          )}
+          {filtre.categorie && (
+            <button className="puce active" onClick={() => setFiltre({ ...filtre, categorie: null })}>
+              {categorieFiltree?.nom} ×
+            </button>
+          )}
+        </div>
+      )}
+      {fenetre === 'filtres' && (
+        <Feuille titre="Filtres" fermer={() => setFenetre(null)}>
+          <button className="bouton secondaire espace-haut" onClick={() => setFenetre('compte')}>
+            Compte : {filtre.compte ? comptes.find((p) => p.id === filtre.compte)?.nom : 'tous'} ›
+          </button>
+          <button className="bouton secondaire espace-haut" onClick={() => setFenetre('categorie')}>
+            Catégorie : {categorieFiltree ? categorieFiltree.nom : 'toutes'} ›
+          </button>
+          <button className="bouton espace-haut" onClick={() => setFenetre(null)}>Terminé</button>
+        </Feuille>
+      )}
       {fenetre === 'compte' && (
         <Feuille titre="Filtrer par compte" fermer={() => setFenetre(null)}>
           <button className="bouton secondaire espace-haut" onClick={() => { setFiltre({ ...filtre, compte: null }); setFenetre(null); }}>Tous les comptes</button>
@@ -341,5 +322,52 @@ export default function Operations({ base, porteMonnaieId, ouvrir, rechercheInit
         <div className="zone-glisser" {...(recherche.trim() ? {} : glisser)}>{contenu}</div>
       </div>
     </>
+  );
+}
+
+// Fiche d'une opération (D47, D49) : toucher une ligne l'ouvre ; les actions sont en bas.
+// Pour une dépense, la ligne « Budget » permet de l'exclure d'un budget ou de l'y remettre (D51).
+export function FicheOperation({ base, operation: o, retour, agir, rafraichir }) {
+  const transfert = o.type === 'transfert';
+  const budgets = budgetsDeLOperation(base, o);
+  const type = transfert ? 'Transfert' : o.type === 'revenu' ? 'Revenu' : 'Dépense';
+  const infos = transfert
+    ? [{ libelle: 'De', valeur: o.porteMonnaie }, { libelle: 'Vers', valeur: o.versPorteMonnaie }]
+    : [
+      { libelle: 'Catégorie', valeur: [o.categorieParent, o.categorie].filter(Boolean).join(' › ') },
+      { libelle: 'Compte', valeur: o.porteMonnaie },
+    ];
+  if (o.note && titreOperation(o) !== o.note) infos.push({ libelle: 'Note', valeur: o.note });
+  for (const b of budgets) {
+    infos.push({
+      libelle: 'Budget',
+      cle: b.id,
+      valeur: (
+        <>
+          {b.nom}{b.exclue ? ' (exclue)' : ''}{' '}
+          <button className="bouton-petit" onClick={() => { exclureDuBudget(base, b.id, o.id, !b.exclue); rafraichir(); }}>
+            {b.exclue ? 'Réintégrer' : 'Exclure'}
+          </button>
+        </>
+      ),
+    });
+  }
+  return (
+    <FicheDetail retour={retour}
+      dessin={transfert
+        ? <span className="pastille transfert grande" aria-hidden="true"><IconeTransfert /></span>
+        : <Pastille categorie={{ nom: o.categorie ?? '?', icone: o.icone }} />}
+      titre={titreOperation(o)}
+      montant={`${o.type === 'revenu' ? '+ ' : o.type === 'depense' ? '− ' : ''}${formaterEuros(o.montant)}`}
+      classeMontant={o.type === 'revenu' ? 'positif' : o.type === 'depense' ? 'negatif' : ''}
+      sousTitre={`${type} · ${libelleJour(o.date)}`}
+      infos={infos}
+      actions={(
+        <>
+          <button className="bouton" onClick={() => agir(o)}>Modifier</button>
+          <button className="bouton secondaire espace-haut" onClick={() => agir({ ...o, dupliquer: true })}>Dupliquer</button>
+          <button className="bouton lien-danger" onClick={() => agir({ ...o, aSupprimer: true })}>Supprimer</button>
+        </>
+      )} />
   );
 }

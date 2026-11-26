@@ -6,15 +6,15 @@ import { readFileSync } from 'node:fs';
 import initSqlJs from 'sql.js';
 import { creerBase } from '../src/donnees/base.js';
 import * as depot from '../src/donnees/depot.js';
-import { decaler, decalerMois, jourPrevu, moisDe } from '../src/logique/dates.js';
+import { decalerMois, jourPrevu, moisDe } from '../src/logique/dates.js';
 
 const SQL = await initSqlJs();
 const source = readFileSync(new URL('../src/ui/Operations.jsx', import.meta.url), 'utf8');
 const texte = source.match(/function recurrentesPrevues[\s\S]*?\r?\n}\r?\n/)[0];
 const recurrentesPrevues = new Function(
-  'decaler', 'decalerMois', 'moisDe', 'jourPrevu', 'recurrentesAValider',
+  'decalerMois', 'moisDe', 'jourPrevu', 'recurrentesAValider',
   `${texte}; return recurrentesPrevues;`,
-)(decaler, decalerMois, moisDe, jourPrevu, depot.recurrentesAValider);
+)(decalerMois, moisDe, jourPrevu, depot.recurrentesAValider);
 
 test('D56 : À venir renvoie les récurrentes à valider, et seulement celles du compte filtré', () => {
   const base = creerBase(new SQL.Database());
@@ -26,7 +26,8 @@ test('D56 : À venir renvoie les récurrentes à valider, et seulement celles du
 
   const toutes = recurrentesPrevues(base, null, '2026-11-18');
   assert.ok(toutes.length >= 2);
-  assert.ok(toutes.every((r) => r.date >= '2026-11-19'));
+  // Chaque récurrente garde sa date prévue, même passée (comme sur l'accueil).
+  assert.deepEqual([...new Set(toutes.map((r) => r.date))].sort(), ['2026-11-05', '2026-11-10', '2026-12-05', '2026-12-10']);
   const duCompte = recurrentesPrevues(base, a, '2026-11-18');
   assert.ok(duCompte.length >= 1);
   assert.ok(duCompte.every((r) => r.porteMonnaieId === a));

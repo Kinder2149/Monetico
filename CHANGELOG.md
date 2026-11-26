@@ -1,5 +1,9 @@
 # CHANGELOG — Moneta
 
+## 2026-11-26 — Bloc F, étape F2 : catégories repliables (D59)
+
+- Choix de catégorie (saisie, récurrentes, budgets, et filtre de l’historique qui partage la même fenêtre) : sous-catégories repliées à l’ouverture sauf la sélection, flèche pour déplier, la recherche montre les résultats.
+
 ## 2026-11-26 — Bloc F, étape F1 : calculatrice (D58)
 
 - Bouton calculatrice à droite du montant (opérations et récurrentes) ; un calcul tapé dans le champ est remplacé par son résultat, arrondi au centime ; résultat nul, négatif ou incomplet refusé avec un message. Clavier du téléphone changé pour offrir les signes (non vérifié sur téléphone).

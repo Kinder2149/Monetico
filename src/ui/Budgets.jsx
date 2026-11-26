@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Feuille, Champ, Message, useRetour, FicheDetail } from './Commun.jsx';
 import { ListeOperations } from './Operations.jsx';
 import { Validation } from './Recurrentes.jsx';
+import { ListeCategories } from './Saisie.jsx';
 import { Pastille, ChoixIcone } from './Categories.jsx';
 import {
   formaterEuros, lireMontant, montantPourSaisie, historiqueBudget, argentDisponible, repartitionBudgets,
@@ -23,54 +24,29 @@ export function budgetsEnCours(base) {
 // une catégorie cochée couvre ses sous-catégories.
 function FenetreCategories({ base, choisies, choisir, fermer }) {
   useRetour(true, fermer);
-  const [recherche, setRecherche] = useState('');
-  const mot = recherche.trim().toLowerCase();
   const categories = listerCategories(base, 'depense');
   const basculer = (id) => choisir(choisies.includes(id) ? choisies.filter((c) => c !== id) : [...choisies, id]);
   const basculerCategorie = (c) => choisir(choisies.includes(c.id)
     ? choisies.filter((id) => id !== c.id)
     : [...choisies.filter((id) => !c.sous.some((s) => s.id === id)), c.id]);
-  const filtrees = categories
-    .map((c) => (!mot || c.nom.toLowerCase().includes(mot)
-      ? c
-      : { ...c, sous: c.sous.filter((x) => x.nom.toLowerCase().includes(mot)), masquee: true }))
-    .filter((c) => !c.masquee || c.sous.length > 0);
   return (
     <div className="fenetre-plein" role="dialog" aria-label="Catégories suivies">
       <div className="entete-plein">
         <button type="button" className="retour" aria-label="Fermer" onClick={fermer}>←</button>
         <h2>Catégories suivies</h2>
       </div>
-      <label className="champ recherche">
-        <span className="sr">Rechercher une catégorie</span>
-        <input type="search" value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder="Rechercher" />
-      </label>
-      <ul className="liste-categories">
-        {filtrees.map((c) => (
-          <li key={c.id}>
-            {!c.masquee && (
-              <button type="button" className={'option' + (choisies.includes(c.id) ? ' choisie' : '')}
-                aria-pressed={choisies.includes(c.id)} onClick={() => basculerCategorie(c)}>
-                <Pastille categorie={c} />
-                <span className="ligne-nom">{c.nom}</span>
-                <span className="coche" aria-hidden="true">{choisies.includes(c.id) ? '✓' : ''}</span>
-              </button>
-            )}
-            {c.sous.map((s) => {
-              const coche = choisies.includes(c.id) || choisies.includes(s.id);
-              return (
-                <button key={s.id} type="button" className={'option sous' + (coche ? ' choisie' : '')}
-                  aria-pressed={coche} disabled={choisies.includes(c.id)} onClick={() => basculer(s.id)}>
-                  <Pastille categorie={s} petite />
-                  <span className="ligne-nom">{c.masquee ? `${c.nom} › ${s.nom}` : s.nom}</span>
-                  <span className="coche" aria-hidden="true">{coche ? '✓' : ''}</span>
-                </button>
-              );
-            })}
-          </li>
-        ))}
-        {filtrees.length === 0 && <li className="vide">Aucune catégorie ne correspond.</li>}
-      </ul>
+      <ListeCategories categories={categories} choisies={choisies} bouton={(c, parent, nom) => {
+        const couverte = Boolean(parent) && choisies.includes(parent.id);
+        const coche = couverte || choisies.includes(c.id);
+        return (
+          <button key={c.id} type="button" className={'option' + (parent ? ' sous' : '') + (coche ? ' choisie' : '')}
+            aria-pressed={coche} disabled={couverte} onClick={() => (parent ? basculer(c.id) : basculerCategorie(c))}>
+            <Pastille categorie={c} petite={Boolean(parent)} />
+            <span className="ligne-nom">{nom}</span>
+            <span className="coche" aria-hidden="true">{coche ? '✓' : ''}</span>
+          </button>
+        );
+      }} />
       <div className="pied-plein">
         <button type="button" className="bouton" onClick={fermer}>
           Valider{choisies.length > 0 ? ` (${choisies.length})` : ''}

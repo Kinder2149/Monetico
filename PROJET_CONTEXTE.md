@@ -3,7 +3,7 @@
 > Document de référence du projet. Toute décision figée est en section 6.
 > Ce qui n'est pas écrit ici n'est pas décidé : on demande à Kinder.
 
-Dernière mise à jour : 2026-11-24 — feuille de route vers l'APK final : blocs C, E, F puis G (livraison, D65), le bloc D (PC) après ; plans et critères de F et G validés par Kinder (Plan prêt).
+Dernière mise à jour : 2026-11-26 — bloc E (refonte des écrans) codé et vérifié, en attente de l'accord de fusion (phase 6, clôture).
 
 ---
 
@@ -20,7 +20,9 @@ PHASE : 6 Implémentation
   Étape : Corrections après test (D34 à D41) — Codées, vérifiées dans l'aperçu — critère : section 10, « Corrections après test »
   Étape : Retouches D44, D45, D46 — Codées et fusionnées dans main (2026-11-17)
   Étape : Correction du plantage de « À venir » (D56) — Codée et vérifiée (branche claude/correction-a-venir-d56, 43 tests réussis, 2026-11-18) — critère : avec au moins une récurrente à valider, l'onglet Opérations › « À venir » s'affiche (liste et solde prévu), sans écran blanc
-MISSION : Bloc E — Refonte des écrans (étapes E0 à E11) — Plan prêt — Peut démarrer : le bloc C est fusionné, en attente de la capture (R29, D56)
+MISSION : Bloc E — Refonte des écrans (étapes E0 à E11) — En vérification
+  Étape : E0 à E10 — Close — critère : section 10, « Bloc E » (tests de code, 78 réussis le 2026-11-26)
+  Étape : E11 Clôture — En implémentation — critère : captures F1 à F11 réussies en mode démonstration (2026-11-26), défauts relevés corrigés (D67) ; reste l'accord de fusion puis le test final de Kinder avec capture
 MISSION : Bloc F — Évolutions après usage (étapes F0 à F8) — Plan prêt — En attente (2) : démarre à la clôture du bloc E (D57)
 MISSION : Bloc G — Livraison de l'APK final (étapes G0 à G5) — Plan prêt — En attente (3) : démarre à la clôture du bloc F (D65)
 MISSION : Bloc D — Version ordinateur (étape 15) — En attente (4), après l'APK final
@@ -30,7 +32,7 @@ SESSIONS : aucune
 IDÉES PARQUÉES :
   - Récurrentes à la date et « Ignorer ce mois » (branche bloc-h, D66) : réflexion à ouvrir après le bloc E
 ```
-*(Bloc mis à jour le 2026-11-18 par la conversation de réflexion « Refonte des écrans ».)*
+*(Bloc mis à jour le 2026-11-26 par le chantier du bloc E.)*
 
 ---
 
@@ -69,7 +71,7 @@ jamais vers un serveur de l'éditeur.
   et la bibliothèque officielle Google de connexion (D33).
 - Projet totalement indépendant de Vault Watch (même socle, aucun code ni donnée partagés).
 
-### Organisation du code (état au 2026-11-17 : 19 modules sur 20)
+### Organisation du code (état au 2026-11-26 : 19 modules sur 20)
 
 | Couche | Modules | Rôle |
 |---|---|---|
@@ -84,7 +86,8 @@ jamais vers un serveur de l'éditeur.
 - Données conservées dans le stockage interne du téléphone (IndexedDB de l'appli).
 - Police Manrope intégrée (`public/polices/`), aucun chargement en ligne.
 - Identifiant Android de l'appli : `fr.kinder.moneta` (définitif une fois publiée).
-- Tests automatiques : `tests/` (31 tests au 2026-11-17).
+- Tests automatiques : `tests/` (78 tests au 2026-11-26), lancés par le banc d'essai `npm run banc` (résumé d'une page dans `rapports/`, non suivi).
+- Mode démonstration : adresse `?demo` dans l'aperçu ; données d'exemple en mémoire, les vraies données ne sont jamais touchées.
 - Partie Android écrite dans le projet : `GoogleDrivePlugin` (D33) et `PartagePlugin` (menu « Partager » d'Android pour l'export, D40), sans bibliothèque ajoutée.
 
 ## 4. Fonctionnalités (périmètre complet du produit)
@@ -288,17 +291,18 @@ Présentation commune des écrans (bloc E, D47 à D55) :
 ## 8. Méthode de travail
 
 Six phases, aucune ne se saute : débroussaillage → réflexion → figeage → plan → cadrage d'étape → implémentation.
-Phases 1 à 5 terminées le 2026-11-03 (critères validés). **Phase en cours : 6 — Implémentation, bloc C.**
+Phases 1 à 5 terminées le 2026-11-03 (critères validés). **Phase en cours : 6 — Implémentation, clôture du bloc E.**
 
-**Avancement (2026-11-04)**
+**Avancement (2026-11-26)**
 
 | Bloc | État |
 |---|---|
 | A — Saisie de base (étapes 1 à 6) | **Terminé** : vérifié par une autre IA sur le téléphone virtuel (D25), 4 défauts corrigés et revérifiés, fusionné dans la branche principale le 2026-11-03. À revoir sur le vrai téléphone à la fin : format de la date (téléphone virtuel en anglais), icône de l'appli. |
 | B — Import (étape 7) | **Terminé** : vérifié par une autre IA avec le vrai export (1 858 opérations, solde 649,54 €), fusionné dans la branche principale le 2026-11-03. À noter : l'import a créé des catégories proches de celles du modèle (Abonnement / Abonnements, Bar / Café/Bar). |
-| C — Le reste (étapes 8 à 14) | En cours sur la branche `bloc-c`. Étapes 8 à 13 codées (budgets, récurrentes, prêts, graphiques, icône depuis la galerie, réglages), 25 tests réussis, vérifiées sur le téléphone virtuel le 2026-11-04 : tous les critères réussis (écart de l'étape 12 accepté, D29). Étape 14 codée (sauvegarde automatique, attente hors connexion, restauration), 27 tests réussis ; projet Google « Moneta » prêt (`moneta-513715`). **Reprise** : sur le PC utilisé, ajouter le client Android de ce PC dans le projet Google s'il n'existe pas (seul celui du PC portable est créé), ajouter le compte Google de Kinder sur le téléphone virtuel, puis vérifier les 7 critères de l'étape 14 ; ensuite fusion de `bloc-c` avec l'accord de Kinder. |
-| E — Refonte des écrans (E0 à E11) | Plan prêt le 2026-11-18 (D47 à D56). Démarre à la clôture du bloc C (R29, D56). |
-| D — Ordinateur (étape 15) | Pas commencé, en attente (2). Avant de coder : P9. |
+| C — Le reste (étapes 8 à 14) | Codé, vérifié, fusionné dans la branche principale ; étape 14 validée par Kinder le 2026-11-24. En attente de sa capture pour la fermeture. |
+| E — Refonte des écrans (E0 à E11) | Codé sur la branche `bloc-e`. Vérification finale par une autre IA le 2026-11-26 : F1 à F11 réussis ; un défaut grave (appui long sur les listes par mois) et sept défauts moindres corrigés puis contrôlés (D67). Reste : accord de fusion, test final de Kinder avec capture. |
+| F — Évolutions après usage, G — Livraison | Plan prêt, en attente (D57, D65). |
+| D — Ordinateur (étape 15) | Pas commencé, après l'APK final. Avant de coder : P9. |
 
 Fabrication de l'appli : `npm run android`, puis `gradlew assembleDebug` dans `android/` avec le Java d'Android Studio. Téléphone virtuel : `Medium_Phone_API_36.1`.
 

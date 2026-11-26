@@ -1,5 +1,12 @@
 # CHANGELOG — Moneta
 
+## 2026-11-26 — Bloc E « Refonte des écrans » : résumé de clôture (avant fusion)
+
+- Les écrans sont refaits : ligne d'opération unique, fiche de détail commune, budgets avec reste et prévu, accueil réordonné, comptes, récurrentes et prêts avec leur fiche. Banc d'essai et mode démonstration ajoutés.
+- Vérifié par une autre IA : F1 à F11 réussis ; défauts corrigés puis contrôlés. 78 tests réussis. Aucune dépendance, aucun module ni changement de base de données.
+- Pas de carte du code (graphify absent du projet).
+- Reste : accord de fusion, test final de Kinder avec capture.
+
 ## 2026-11-26 — Bloc E : défauts de la vérification corrigés avant la fusion (D67)
 
 - Récurrentes à valider : même présentation que les autres lignes, total sur chaque jour, date prévue gardée dans « À venir ».

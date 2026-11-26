@@ -622,3 +622,7 @@ section .titre-section { margin-top: 20px; }
 /* Récurrentes (D54) */
 .etat-a-valider { color: var(--principal); font-weight: 800; }
 .etat-validee { color: var(--positif); font-weight: 700; }
+
+/* Prêts (D54) */
+.carte.depenses-budget { padding: 4px 16px; }
+.fiche-carte .pastille.compte { font-size: 28px; font-weight: 800; }

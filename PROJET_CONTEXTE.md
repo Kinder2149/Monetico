@@ -24,16 +24,16 @@ MISSION : Bloc E — Refonte des écrans (étapes E0 à E11) — En attente de m
   Étape : E0 à E10 — Close — critère : section 10, « Bloc E » (tests de code, 78 réussis le 2026-11-26)
   Étape : E11 Clôture — En implémentation — critère : fusion sur accord écrit de Kinder (2026-11-26) faite ; reste le test final de Kinder avec capture
 MISSION : Bloc F — Évolutions après usage (étapes F0 à F8) — Plan prêt — En attente (2) : démarre à la clôture du bloc E (D57)
-MISSION : Bloc I — Sélection multiple et rangement des catégories (étapes I1 à I5) — Figée
-MISSION : Bloc G — Livraison de l'APK final (étapes G0 à G5) — Plan prêt — En attente (3) : démarre à la clôture du bloc F (D65)
-MISSION : Bloc D — Version ordinateur (étape 15) — En attente (4), après l'APK final
+MISSION : Bloc I — Sélection multiple et rangement des catégories (étapes I1 à I5) — Plan prêt — En attente (3) : démarre à la clôture du bloc F (D72)
+MISSION : Bloc G — Livraison de l'APK final (étapes G0 à G5) — Plan prêt — En attente (4) : démarre à la clôture du bloc I (D65, D72)
+MISSION : Bloc D — Version ordinateur (étape 15) — En attente (5), après l'APK final
   Étape : 15 Moneta sur PC — Planifiée — critère : voir section 10 (P9 à trancher avant)
 CAPTURE : bloc E — Opérations « Ce mois-ci », appui long sur une opération puis « Modifier », et les écrans F1 à F11 (section 10) ; bloc C — attendue de Kinder pour la fermeture (test final, R11) ; il a validé les 6 manipulations de l'étape 14 par écrit le 2026-11-24
 SESSIONS : aucune
 IDÉES PARQUÉES :
   - Récurrentes à la date et « Ignorer ce mois » (branche bloc-h, D66) : réflexion à ouvrir après le bloc E
 ```
-*(Bloc mis à jour le 2026-11-26 par le chantier du bloc E.)*
+*(Bloc mis à jour le 2026-11-26 par la réflexion « sélection multiple et rangement des catégories ».)*
 
 ---
 
@@ -731,7 +731,7 @@ P1 (nom) se tranche avant la publication.
 
 → **Point de contrôle Kinder** : test final avec captures (R11).
 
-### Bloc I — Sélection multiple et rangement des catégories (critères proposés le 2026-11-26, à valider)
+### Bloc I — Sélection multiple et rangement des catégories (critères validés par Kinder le 2026-11-26)
 
 > N2 = appli ouverte dans le navigateur ; raison : « une navigation qu'aucun test simulé ne joue ».
 

@@ -35,16 +35,6 @@ IDÉES PARQUÉES :
 ```
 *(Bloc mis à jour le 2026-11-26 par le chantier du bloc E.)*
 
-**Bloc I — Sélection multiple et rangement des catégories** (D68 à D72 ; après le bloc F, avant le bloc G)
-
-| Étape | Contenu | Ce que Kinder voit |
-|---|---|---|
-| I1 | Sélection d'opérations (D69) | « Sélectionner » dans le menu de l'appui long, des cases à cocher et une barre en bas. |
-| I2 | Actions groupées (D69) | Changer la catégorie, le compte ou la date, ou supprimer, en une fois. |
-| I3 | Opérations d'une catégorie (D70) | Appui long sur une catégorie : trois boutons ; « Voir ses opérations » avec « Tout sélectionner ». |
-| I4 | Déplacer une catégorie (D71) — **opus** (les budgets doivent garder les bons montants) | « Déplacer », le message d'annonce, puis le nouveau rangement. |
-| I5 | Clôture | Vérification par une autre IA, fusion avec l'accord de Kinder, test final avec capture. |
-
 ---
 
 ## 1. Vision
@@ -417,6 +407,16 @@ Contraintes : aucune dépendance ajoutée ; la clé de signature n'est ni lue, n
 | 15 | Moneta sur PC | Moneta ouverte sur l'ordinateur avec les mêmes données que le téléphone. |
 
 P1 (nom) se tranche avant la publication.
+
+**Bloc I — Sélection multiple et rangement des catégories** (D68 à D72 ; après le bloc F, avant le bloc G)
+
+| Étape | Contenu | Ce que Kinder voit |
+|---|---|---|
+| I1 | Sélection d'opérations (D69) | « Sélectionner » dans le menu de l'appui long, des cases à cocher et une barre en bas. |
+| I2 | Actions groupées (D69) | Changer la catégorie, le compte ou la date, ou supprimer, en une fois. |
+| I3 | Opérations d'une catégorie (D70) | Appui long sur une catégorie : trois boutons ; « Voir ses opérations » avec « Tout sélectionner ». |
+| I4 | Déplacer une catégorie (D71) — **opus** (les budgets doivent garder les bons montants) | « Déplacer », le message d'annonce, puis le nouveau rangement. |
+| I5 | Clôture | Vérification par une autre IA, fusion avec l'accord de Kinder, test final avec capture. |
 
 ## 10. Critères de validation par étape
 

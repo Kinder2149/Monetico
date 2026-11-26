@@ -3,7 +3,7 @@ import { Feuille, Champ, Message, FicheDetail } from './Commun.jsx';
 import { Pastille } from './Categories.jsx';
 import { ChoixCategorie, ChoixPorteMonnaie } from './Saisie.jsx';
 import { formaterEuros, lireMontant, montantPourSaisie } from '../logique/argent.js';
-import { aujourdhui, jourPrevu, libelleJour, libelleDate } from '../logique/dates.js';
+import { aujourdhui, jourPrevu, libelleJour, libelleDate, dateDeValidation } from '../logique/dates.js';
 import {
   creerRecurrente, modifierRecurrente, supprimerRecurrente,
   recurrentesAValider, recurrentesDuMois, validerRecurrente,
@@ -203,7 +203,7 @@ export default function Recurrentes({ base, porteMonnaie, rafraichir }) {
 // Validation avec la date réelle d'encaissement (jour prévu proposé).
 // `mois` : le mois validé ; la fiche d'un budget passe aussi sa date prévue, qui peut être d'un autre mois (D52).
 export function Validation({ base, recurrente: r, mois, dateProposee = jourPrevu(r.jour), fermer, rafraichir }) {
-  const [date, setDate] = useState(dateProposee);
+  const [date, setDate] = useState(dateDeValidation(dateProposee));
   const [message, setMessage] = useState('');
 
   function valider(e) {

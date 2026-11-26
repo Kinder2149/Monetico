@@ -21,7 +21,7 @@ test('étape 8 : période du budget selon le jour de départ', () => {
   assert.deepEqual(periodeBudget(15, '2026-01-10'), { debut: '2025-12-15', fin: '2026-01-14' });
   // Le 31 devient le dernier jour des mois plus courts.
   assert.deepEqual(periodeBudget(31, '2026-03-02'), { debut: '2026-02-28', fin: '2026-03-30' });
-  assert.equal(libellePeriode({ debut: '2026-11-01', fin: '2026-11-30' }), 'du 1 nov. au 30 nov.');
+  assert.equal(libellePeriode({ debut: '2026-11-01', fin: '2026-11-30' }), 'du 1er nov. au 30 nov.');
 });
 
 test('étape 8 : dépensé, catégories et sous-catégories, dépassement, exclusion', () => {

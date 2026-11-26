@@ -77,8 +77,8 @@ export default function Accueil({ base, porteMonnaie, choix, choisir, chercher, 
       <ListeOperations operations={duJour} ouvrir={ouvrir} agir={agir} vide="Aucune opération aujourd'hui." />
 
       <h2 className="titre-section">Graphiques</h2>
-      <Camembert base={base} />
-      <CourbeSolde base={base} />
+      <Camembert base={base} ouvrir={ouvrir} agir={agir} />
+      <CourbeSolde base={base} ouvrir={ouvrir} agir={agir} />
     </>
   );
 }

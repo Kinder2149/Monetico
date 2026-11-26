@@ -1,5 +1,14 @@
 # CHANGELOG — Moneta
 
+## 2026-11-26 — Bloc E : défauts de la vérification corrigés avant la fusion (D67)
+
+- Récurrentes à valider : même présentation que les autres lignes, total sur chaque jour, date prévue gardée dans « À venir ».
+- Validation : la date proposée n'est jamais future.
+- Camembert arrêté à aujourd'hui ; son détail est groupé par jour et chaque opération s'ouvre.
+- Mois précédents d'un budget démarrant le 29, 30 ou 31 : plus de période en double ni manquante.
+- Chaque écran s'ouvre en haut ; flèche et titre alignés ; « 1er » et pluriels corrigés.
+- 78 tests réussis.
+
 ## 2026-11-26 — Bloc E : vérification finale et correction de l'appui long (phase 6)
 
 - Vérification par une autre IA en mode démonstration : critères F1 à F11 réussis ; un défaut grave hors critères (E2, critère 5) : sur les listes par mois, le menu de l'appui long ne faisait plus rien.

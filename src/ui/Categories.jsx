@@ -162,7 +162,7 @@ export default function Categories({ base }) {
                   <Pastille categorie={c} />
                   <span className="ligne-nom">
                     {c.nom}
-                    {c.sous.length > 0 && <small className="texte-2 detail">{c.sous.length} sous-catégorie(s)</small>}
+                    {c.sous.length > 0 && <small className="texte-2 detail">{c.sous.length} sous-catégorie{c.sous.length > 1 ? 's' : ''}</small>}
                   </span>
                 </button>
                 <button className={'deplier' + (deplie ? ' ouvert' : '')} aria-expanded={deplie}

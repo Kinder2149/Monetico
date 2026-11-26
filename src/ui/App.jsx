@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { IconeAccueil, IconeOperations, IconeBudgets, IconeComptes, IconePlus, IconeReglages } from './Icones.jsx';
 import Accueil from './Accueil.jsx';
 import Operations, { FicheOperation } from './Operations.jsx';
@@ -48,6 +48,10 @@ export default function App({ ouvrir }) {
 
   useRetour(page !== null, () => setPage(null));
 
+  // Chaque écran s'ouvre en haut : le défilement de l'écran précédent n'est pas conservé.
+  const ecran = useRef(null);
+  useEffect(() => { ecran.current?.scrollTo(0, 0); }, [actif, page]);
+
   // Chaque écran relit la base à l'affichage ; on redessine après chaque modification.
   const rafraichir = () => setVersion((v) => v + 1);
 
@@ -77,7 +81,7 @@ export default function App({ ouvrir }) {
   else if (!base) contenu = null;
   else if (page === 'categories') contenu = <Categories base={base} />;
   else if (page === 'reglages') contenu = <Reglages base={base} rafraichir={rafraichir} />;
-  else if (page === 'graphiques') contenu = <Graphiques base={base} />;
+  else if (page === 'graphiques') contenu = <Graphiques base={base} ouvrir={(o) => setFiche(o.id)} agir={setSaisie} />;
   else if (page === 'prets') contenu = <Prets base={base} porteMonnaie={porteMonnaie} rafraichir={rafraichir} />;
   else if (page === 'recurrentes') contenu = <Recurrentes base={base} porteMonnaie={porteMonnaie} rafraichir={rafraichir} />;
   else if (actif === 'accueil') contenu = (
@@ -99,7 +103,7 @@ export default function App({ ouvrir }) {
 
   return (
     <div className="appli">
-      <main className="ecran">
+      <main className="ecran" ref={ecran}>
         {page ? (
           <div className="entete">
             <button className="retour" onClick={() => setPage(null)} aria-label="Retour">←</button>

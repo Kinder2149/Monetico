@@ -3,9 +3,9 @@ import { Pastille } from './Categories.jsx';
 import { Feuille, LigneOperation, FicheDetail } from './Commun.jsx';
 import { IconeTransfert } from './Icones.jsx';
 import { FenetreCategories } from './Saisie.jsx';
-import { formaterEuros, parJour, rechercher, entreesSorties, totalDuJour, titreOperation, resumePeriode } from '../logique/argent.js';
+import { formaterEuros, parJour, rechercher, entreesSorties, totalDuJour, titreOperation, detailOperation, resumePeriode } from '../logique/argent.js';
 import {
-  aujourdhui, bornesDuMois, decaler, decalerMois, jourPrevu, libelleJour, libelleOngletMois, moisDe, moisEntre,
+  aujourdhui, bornesDuMois, decalerMois, jourPrevu, libelleJour, libelleOngletMois, moisDe, moisEntre,
 } from '../logique/dates.js';
 import {
   listerOperations, listerPorteMonnaie, listerCategories, recurrentesAValider, budgetsDeLOperation, exclureDuBudget,
@@ -15,14 +15,16 @@ import {
 // (fiche d'un budget, D52).
 function LignePrevue({ prevue: r, valider }) {
   const signe = r.type === 'revenu' ? '+' : '−';
+  const montant = <span className={r.type === 'revenu' ? 'positif' : 'negatif'}>{signe} {formaterEuros(r.montant)}</span>;
   return (
     <div className={'ligne prevue' + (valider ? ' a-confirmer' : '')}>
       <Pastille categorie={{ nom: r.categorie, icone: r.icone }} />
       <span className="ligne-nom">
-        {r.categorie}
-        <small className="texte-2 detail">{['Récurrente à valider', r.note, r.porteMonnaie].filter(Boolean).join(' · ')}</small>
+        {titreOperation(r)}
+        <small className="texte-2 detail">{['À valider', detailOperation(r)].filter(Boolean).join(' · ')}</small>
+        {valider && <span className="montant-a-valider">{montant}</span>}
       </span>
-      <span className={r.type === 'revenu' ? 'positif' : 'negatif'}>{signe} {formaterEuros(r.montant)}</span>
+      {!valider && montant}
       {valider && <button type="button" className="bouton-petit" onClick={() => valider(r)}>Valider</button>}
     </div>
   );
@@ -59,7 +61,7 @@ export function ListeOperations({ operations, ouvrir, agir, vide, prevues = [], 
         <section key={jour}>
           <h2 className="titre-section titre-jour">
             <span>{libelleJour(jour)}</span>
-            {duJour.some((o) => !o.prevue) && <span>{eurosSignes(totalDuJour(duJour.filter((o) => !o.prevue)))}</span>}
+            <span>{eurosSignes(totalDuJour(duJour))}</span>
           </h2>
           <ul className="carte liste">
             {duJour.map((o) => (
@@ -159,16 +161,12 @@ function useGlisser(peutPlusTard, peutPlusTot, versPlusTard, versPlusTot) {
   };
 }
 
-// Récurrentes pas encore validées, ce mois-ci et le mois prochain, datées au plus tôt demain.
+// Récurrentes pas encore validées, ce mois-ci et le mois prochain, à leur date prévue (même passée).
 function recurrentesPrevues(base, compteId, jour) {
-  const demain = decaler(jour, 1);
   return [jour, decalerMois(`${moisDe(jour)}-01`, 1)].flatMap((dansLeMois) =>
     recurrentesAValider(base, moisDe(dansLeMois))
       .filter((r) => compteId === null || r.porteMonnaieId === compteId)
-      .map((r) => {
-        const prevu = jourPrevu(r.jour, dansLeMois);
-        return { ...r, date: prevu < demain ? demain : prevu };
-      }));
+      .map((r) => ({ ...r, date: jourPrevu(r.jour, dansLeMois) })));
 }
 
 const A_VENIR = 'avenir';

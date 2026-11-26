@@ -553,7 +553,7 @@ section .titre-section { margin-top: 20px; }
 /* Fiche de détail (D49) : page pleine, sous les panneaux du bas (z-index 10) */
 .fiche { position: fixed; inset: 0; z-index: 5; background: var(--fond); display: flex; flex-direction: column;
   max-width: 480px; margin: 0 auto; padding-top: var(--haut); }
-.fiche-haut { padding: 8px 16px 0; }
+.fiche-haut { padding: 20px 16px 6px; }
 .fiche-corps { flex: 1; overflow-y: auto; padding: 0 16px calc(var(--bas) + 24px); }
 .fiche-carte { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 20px 16px; gap: 4px; }
 .fiche-carte .pastille { width: 64px; height: 64px; }
@@ -629,3 +629,9 @@ section .titre-section { margin-top: 20px; }
 
 /* Alignement (D55) : Supprimer toujours en lien rouge */
 .bouton-petit.lien-danger { border: 0; background: none; color: var(--negatif); }
+
+/* Alignements : flèche et titre à la même hauteur, dessin d'un budget centré sur son nom */
+.entete > .retour, .entete > .retour + .titre-ecran { margin-top: 0; margin-bottom: 14px; }
+.ligne-budget { align-items: center; }
+.detail-graphique .titre-section:first-child { margin-top: 0; }
+.detail-graphique .carte { background: var(--fond); }

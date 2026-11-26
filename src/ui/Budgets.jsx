@@ -7,7 +7,7 @@ import {
   formaterEuros, lireMontant, montantPourSaisie, historiqueBudget, argentDisponible, repartitionBudgets,
   resteBudget, partagerDepenses,
 } from '../logique/argent.js';
-import { periodeBudget, libellePeriode, aujourdhui, decalerMois, sousTitreBudget } from '../logique/dates.js';
+import { periodeBudget, periodesDuBudget, libellePeriode, aujourdhui, sousTitreBudget } from '../logique/dates.js';
 import {
   listerBudgets, listerCategories, creerBudget, modifierBudget, supprimerBudget,
   depensesDuBudget, situationBudget, soldeTotalAu,
@@ -221,8 +221,7 @@ function Formulaire({ base, budget, fermer, rafraichir }) {
 
 // Les 12 derniers mois du budget (mois en cours compris), jusqu'au plus ancien mois ayant des dépenses.
 function moisDuBudget(base, b) {
-  const mois = Array.from({ length: 12 }, (_, k) => {
-    const periode = periodeBudget(b.jourDepart, decalerMois(aujourdhui(), -k));
+  const mois = periodesDuBudget(b.jourDepart, aujourdhui(), 12).map((periode) => {
     // Comme pour la période en cours, seules les dépenses datées jusqu'à aujourd'hui sont dépensées (D52).
     return { periode, depenses: partagerDepenses(depensesDuBudget(base, b.id, periode), aujourdhui()).passees };
   });

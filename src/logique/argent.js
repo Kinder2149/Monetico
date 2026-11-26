@@ -52,6 +52,33 @@ export function resteBudget(maximum, depense) {
   return { reste, depasse: reste < 0, texte: reste < 0 ? `Dépassé de ${formaterEuros(-reste)}` : `${formaterEuros(reste)} restants` };
 }
 
+// Sépare les dépenses d'une période (D52) : jusqu'à `jour` compris elles sont dépensées (comme le solde, D41),
+// après elles sont seulement prévues.
+export function partagerDepenses(operations, jour) {
+  return {
+    passees: operations.filter((o) => o.date <= jour),
+    aVenir: operations.filter((o) => o.date > jour),
+  };
+}
+
+// Le prévu d'un budget (D52) : son total (dépenses exclues non comptées), ce qui restera ensuite,
+// et les deux parts de la barre (dépensé, puis prévu dans la place qui reste).
+export function etatPrevu(maximum, depense, elements) {
+  const prevu = elements.reduce((somme, o) => somme + (o.exclue ? 0 : o.montant), 0);
+  const reste = maximum - depense - prevu;
+  const partDepense = Math.min(depense / maximum, 1);
+  return {
+    prevu,
+    resteApres: reste,
+    depasseApres: reste < 0,
+    texteApres: reste < 0
+      ? `Après le prévu : dépassé de ${formaterEuros(-reste)}`
+      : `Après le prévu : ${formaterEuros(reste)} restants`,
+    partDepense,
+    partPrevu: Math.min(prevu / maximum, 1 - partDepense),
+  };
+}
+
 // Parts du camembert : les `nb` plus grosses catégories, le reste regroupé dans « Autres catégories ».
 export function partsCamembert(categories, nb = 6) {
   const total = categories.reduce((somme, c) => somme + c.montant, 0);

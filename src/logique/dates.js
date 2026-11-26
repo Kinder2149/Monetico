@@ -58,6 +58,14 @@ export function jourPrevu(jourDuMoisPrevu, jour = aujourdhui()) {
   return aujourdhui(jourDuMois(d.getFullYear(), d.getMonth(), jourDuMoisPrevu));
 }
 
+// Dates prévues d'une récurrente qui tombent dans une période (D52). Une période qui ne démarre pas le 1er
+// couvre deux mois du calendrier : chaque date garde son mois « AAAA-MM », celui sous lequel on la valide.
+export function datesPrevuesDansPeriode(jourDuMoisPrevu, { debut, fin }) {
+  return moisEntre(debut, fin)
+    .map((mois) => ({ mois, date: jourPrevu(jourDuMoisPrevu, `${mois}-01`) }))
+    .filter(({ date }) => date >= debut && date <= fin);
+}
+
 // Même jour décalé de `nbMois` mois (le jour est ramené au dernier du mois si besoin).
 export function decalerMois(jour, nbMois) {
   const d = enDate(jour);

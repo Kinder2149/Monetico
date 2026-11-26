@@ -1,24 +1,22 @@
 import { useEffect, useState } from 'react';
 import { Feuille, Champ, Message, useRetour, FicheDetail } from './Commun.jsx';
 import { ListeOperations } from './Operations.jsx';
+import { Validation } from './Recurrentes.jsx';
 import { Pastille, ChoixIcone } from './Categories.jsx';
 import {
-  formaterEuros, lireMontant, montantPourSaisie, etatBudget, historiqueBudget, argentDisponible, repartitionBudgets,
-  resteBudget,
+  formaterEuros, lireMontant, montantPourSaisie, historiqueBudget, argentDisponible, repartitionBudgets,
+  resteBudget, partagerDepenses,
 } from '../logique/argent.js';
 import { periodeBudget, libellePeriode, aujourdhui, decalerMois, sousTitreBudget } from '../logique/dates.js';
 import {
   listerBudgets, listerCategories, creerBudget, modifierBudget, supprimerBudget,
-  depensesDuBudget, soldeTotalAu,
+  depensesDuBudget, situationBudget, soldeTotalAu,
 } from '../donnees/depot.js';
 
-// Budget avec sa période en cours, ses dépenses et son état (dépensé, part, dépassement).
+// Budget avec sa période en cours : dépensé jusqu'à aujourd'hui (part, dépassement) et prévu (D52).
 export function budgetsEnCours(base) {
-  return listerBudgets(base).map((b) => {
-    const periode = periodeBudget(b.jourDepart);
-    const depenses = depensesDuBudget(base, b.id, periode);
-    return { ...b, periode, depenses, ...etatBudget(b.maximum, depenses) };
-  });
+  const jour = aujourdhui();
+  return listerBudgets(base).map((b) => ({ ...b, ...situationBudget(base, b, periodeBudget(b.jourDepart, jour), jour) }));
 }
 
 // « dépensé / maximum » et la barre de progression, rouge en cas de dépassement (D22).
@@ -245,7 +243,8 @@ function Formulaire({ base, budget, fermer, rafraichir }) {
 function moisDuBudget(base, b) {
   const mois = Array.from({ length: 12 }, (_, k) => {
     const periode = periodeBudget(b.jourDepart, decalerMois(aujourdhui(), -k));
-    return { periode, depenses: depensesDuBudget(base, b.id, periode) };
+    // Comme pour la période en cours, seules les dépenses datées jusqu'à aujourd'hui sont dépensées (D52).
+    return { periode, depenses: partagerDepenses(depensesDuBudget(base, b.id, periode), aujourdhui()).passees };
   });
   const dernier = mois.map((m) => m.depenses.some((o) => !o.exclue)).lastIndexOf(true);
   return mois.slice(0, Math.max(dernier, 0) + 1);
@@ -259,10 +258,24 @@ function Piste({ nom, valeur, maximum, depasse }) {
   );
 }
 
-// Fiche d'un budget (D51) : reste en grand, barre, période, dépenses (toucher = fiche de l'opération),
-// mois précédents en petites barres. L'exclusion d'une dépense se fait depuis la fiche de l'opération.
+// Barre en deux teintes (D52) : le dépensé, puis le prévu à sa suite.
+function PisteAvecPrevu({ budget: b }) {
+  return (
+    <div className="piste double" role="progressbar" aria-label={b.nom} aria-valuemin={0} aria-valuemax={b.maximum}
+      aria-valuenow={b.depense}
+      aria-valuetext={`${formaterEuros(b.depense)} dépensés, ${formaterEuros(b.prevu)} prévus, sur ${formaterEuros(b.maximum)}`}>
+      <div className={'remplissage' + (b.depasse ? ' depasse' : '')} style={{ width: `${b.partDepense * 100}%` }} />
+      <div className="remplissage prevu" style={{ width: `${b.partPrevu * 100}%` }} />
+    </div>
+  );
+}
+
+// Fiche d'un budget (D51) : reste en grand, barre, période, prévu (D52), dépenses (toucher = fiche de
+// l'opération), mois précédents en petites barres. L'exclusion d'une dépense se fait depuis la fiche de l'opération.
 function FicheBudget({ base, budget: b, retour, modifier, ouvrir, agir, rafraichir }) {
   const [confirmer, setConfirmer] = useState(false);
+  const [aValider, setAValider] = useState(null); // récurrente prévue en cours de validation
+  const aDuPrevu = b.aVenir.length + b.recurrentes.length > 0;
   const { texte, depasse } = resteBudget(b.maximum, b.depense);
   const precedents = historiqueBudget(b.maximum, moisDuBudget(base, b)).slice(1);
 
@@ -287,9 +300,20 @@ function FicheBudget({ base, budget: b, retour, modifier, ouvrir, agir, rafraich
           </>
         )}>
         <div className="fiche-barre">
-          <Piste nom={b.nom} valeur={b.depense} maximum={b.maximum} depasse={depasse} />
+          <PisteAvecPrevu budget={b} />
           <p className="texte-2 periode">{libellePeriode(b.periode)} · {sousTitreBudget(b.periode).split(' · ').at(-1)}</p>
         </div>
+        {aDuPrevu && (
+          <div className="prevu-budget">
+            <div className="ligne-prevu">
+              <h3>Prévu d'ici la fin de la période</h3>
+              <strong>{formaterEuros(b.prevu)}</strong>
+            </div>
+            <p className={'apres-prevu' + (b.depasseApres ? ' negatif' : '')}>{b.texteApres}</p>
+            <ListeOperations operations={b.aVenir} prevues={b.recurrentes} croissant ouvrir={ouvrir} agir={agir}
+              valider={setAValider} />
+          </div>
+        )}
         <h3 className="titre-section">Dépenses de la période</h3>
         <ListeOperations operations={b.depenses} ouvrir={ouvrir} agir={agir}
           vide="Aucune dépense dans ces catégories pour l'instant." />
@@ -313,6 +337,10 @@ function FicheBudget({ base, budget: b, retour, modifier, ouvrir, agir, rafraich
           </>
         )}
       </FicheDetail>
+      {aValider && (
+        <Validation base={base} recurrente={aValider} mois={aValider.mois} dateProposee={aValider.date}
+          fermer={() => setAValider(null)} rafraichir={rafraichir} />
+      )}
       {confirmer && (
         <Feuille titre="Supprimer ce budget ?" fermer={() => setConfirmer(false)}>
           <p className="texte-2">« {b.nom} » sera supprimé. Les opérations ne changent pas.</p>

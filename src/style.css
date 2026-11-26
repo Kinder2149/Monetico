@@ -585,3 +585,17 @@ section .titre-section { margin-top: 20px; }
 .historique-barres li { padding: 10px 0; }
 .ligne-historique { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; font-size: 14px; }
 .historique-barres small { display: block; margin-top: 4px; font-size: 12px; }
+
+/* Budgets et prévu (D52) : barre en deux teintes, partie « Prévu » sur fond vert doux */
+.piste.double { display: flex; }
+.piste.double .remplissage { flex: none; border-radius: 0; }
+.remplissage.prevu { background: var(--principal); opacity: 0.4; }
+.prevu-budget { background: var(--doux); border-radius: var(--rayon); padding: 14px 12px 1px; margin-top: 16px; }
+.ligne-prevu { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.ligne-prevu h3 { margin: 0; font-size: 15px; font-weight: 800; }
+.ligne-prevu strong { white-space: nowrap; }
+.apres-prevu { margin: 6px 0 0; font-size: 13px; font-weight: 700; }
+.prevu-budget section .titre-section { margin-top: 12px; }
+.prevu-budget .carte { margin-bottom: 12px; }
+.ligne.prevue.a-confirmer { opacity: 1; }
+.ligne.prevue .bouton-petit { flex: none; }

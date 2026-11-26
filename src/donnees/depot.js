@@ -1,6 +1,7 @@
 // Lectures et écritures métier. Les montants sont en centimes.
 import { cleNom, PARENTS_IMPORT } from '../logique/importMoneyLover.js';
-import { decaler, decalerMois } from '../logique/dates.js';
+import { decaler, decalerMois, datesPrevuesDansPeriode, moisDe } from '../logique/dates.js';
+import { etatBudget, etatPrevu, partagerDepenses } from '../logique/argent.js';
 
 // Tri alphabétique français (accents compris : « Électricité » avant « Internet »).
 const parNom = (a, b) => a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' });
@@ -175,6 +176,35 @@ export function exclureDuBudget(base, budgetId, operationId, exclue) {
     : 'DELETE FROM budget_exclusion WHERE budget_id = ? AND operation_id = ?', [budgetId, operationId]);
 }
 
+// Récurrentes de dépense des catégories du budget (sous-catégories comprises), pas encore validées pour le mois
+// de leur date prévue, et dont cette date tombe dans la période — même si elle est déjà passée (D52).
+export function recurrentesDuBudget(base, budget, periode) {
+  const suivie = (r) => r.type === 'depense'
+    && (budget.categorieIds.includes(r.categorieId) || budget.categorieIds.includes(r.categorieParentId));
+  const aValider = new Map(); // mois → identifiants pas encore validés
+  const estAValider = (id, mois) => {
+    if (!aValider.has(mois)) aValider.set(mois, new Set(recurrentesAValider(base, mois).map((r) => r.id)));
+    return aValider.get(mois).has(id);
+  };
+  return listerRecurrentes(base).filter(suivie)
+    .flatMap((r) => datesPrevuesDansPeriode(r.jour, periode)
+      .filter(({ mois }) => estAValider(r.id, mois))
+      .map(({ mois, date }) => ({ ...r, mois, date })))
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+// Situation d'un budget sur une période, vue le jour `jour` (D52) : `depenses` jusqu'à ce jour et leur total,
+// puis le prévu : dépenses datées plus tard (`aVenir`) et récurrentes à valider (`recurrentes`).
+export function situationBudget(base, budget, periode, jour) {
+  const { passees, aVenir } = partagerDepenses(depensesDuBudget(base, budget.id, periode), jour);
+  const recurrentes = recurrentesDuBudget(base, budget, periode);
+  const etat = etatBudget(budget.maximum, passees);
+  return {
+    periode, depenses: passees, aVenir, recurrentes, ...etat,
+    ...etatPrevu(budget.maximum, etat.depense, [...aVenir, ...recurrentes]),
+  };
+}
+
 // Budgets qui suivent cette dépense (par sa catégorie ou sa catégorie parente), avec `exclue` (D51 : depuis la fiche de l'opération).
 export function budgetsDeLOperation(base, operation) {
   if (operation.type !== 'depense') return [];
@@ -194,7 +224,8 @@ export function budgetsDeLOperation(base, operation) {
 export function listerRecurrentes(base) {
   return base.lire(
     `SELECT r.id, r.type, r.montant, r.jour, r.note,
-            r.categorie_id AS categorieId, c.nom AS categorie, c.icone AS icone, parent.nom AS categorieParent,
+            r.categorie_id AS categorieId, c.nom AS categorie, c.icone AS icone, c.parent_id AS categorieParentId,
+            parent.nom AS categorieParent,
             r.porte_monnaie_id AS porteMonnaieId, p.nom AS porteMonnaie
      FROM recurrente r
      JOIN categorie c ON c.id = r.categorie_id
@@ -495,7 +526,8 @@ export function remplirDemonstration(base, aujourdhuiJour) {
     op('depense', 3000, 'Jeux', ceMois(6), 'Jeu vidéo');
     creerOperation(base, { type: 'transfert', montant: 15000, porteMonnaieId: courant, versPorteMonnaieId: epargne, date: ceMois(8), note: '' });
     // Une dépense datée plus tard (après-demain).
-    op('depense', 3500, 'Sorties', decaler(T, 2), 'Concert');
+    const apresDemain = decaler(T, 2);
+    op('depense', 3500, 'Sorties', apresDemain, 'Concert');
 
     // Deux récurrentes à valider ce mois-ci.
     creerRecurrente(base, { type: 'depense', montant: 65000, categorieId: cat('Loyer'), porteMonnaieId: courant, jour: 5, note: 'Loyer' });
@@ -504,7 +536,10 @@ export function remplirDemonstration(base, aujourdhuiJour) {
 
     // Budgets.
     const courses = creerBudget(base, { nom: 'Courses', maximum: 40000, jourDepart: 1, categorieIds: [cat('Courses')], icone: 'shopping-cart' });
-    creerBudget(base, { nom: 'Loisirs', maximum: 15000, jourDepart: 1, categorieIds: [cat('Loisirs')], icone: 'party' });
+    // Les deux derniers jours du mois, « après-demain » sort du mois : le budget Loisirs repart alors le 15,
+    // pour que sa partie « Prévu » reste visible quelle que soit la date de la démonstration.
+    const jourLoisirs = moisDe(apresDemain) === moisDe(T) ? 1 : 15;
+    creerBudget(base, { nom: 'Loisirs', maximum: 15000, jourDepart: jourLoisirs, categorieIds: [cat('Loisirs')], icone: 'party' });
     exclureDuBudget(base, courses, cadeau, true);
 
     // Prêts : un en cours (pour mémoire), un remboursé.

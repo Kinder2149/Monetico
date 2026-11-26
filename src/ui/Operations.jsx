@@ -11,17 +11,19 @@ import {
   listerOperations, listerPorteMonnaie, listerCategories, recurrentesAValider, budgetsDeLOperation, exclureDuBudget,
 } from '../donnees/depot.js';
 
-// Récurrente pas encore validée, affichée dans « À venir » à titre indicatif.
-function LignePrevue({ prevue: r }) {
+// Récurrente pas encore validée : à titre indicatif dans « À venir » ; avec `valider`, un bouton
+// (fiche d'un budget, D52).
+function LignePrevue({ prevue: r, valider }) {
   const signe = r.type === 'revenu' ? '+' : '−';
   return (
-    <div className="ligne prevue">
+    <div className={'ligne prevue' + (valider ? ' a-confirmer' : '')}>
       <Pastille categorie={{ nom: r.categorie, icone: r.icone }} />
       <span className="ligne-nom">
         {r.categorie}
         <small className="texte-2 detail">{['Récurrente à valider', r.note, r.porteMonnaie].filter(Boolean).join(' · ')}</small>
       </span>
       <span className={r.type === 'revenu' ? 'positif' : 'negatif'}>{signe} {formaterEuros(r.montant)}</span>
+      {valider && <button type="button" className="bouton-petit" onClick={() => valider(r)}>Valider</button>}
     </div>
   );
 }
@@ -44,7 +46,7 @@ const eurosSignes = (v) => `${v < 0 ? '− ' : ''}${formaterEuros(Math.abs(v))}`
 
 // Liste d'opérations regroupées par jour, réutilisée par l'accueil.
 // `prevues` : récurrentes à valider, mêlées aux opérations (onglet « À venir ») ; `croissant` : plus proches d'abord.
-export function ListeOperations({ operations, ouvrir, agir, vide, prevues = [], croissant = false }) {
+export function ListeOperations({ operations, ouvrir, agir, vide, prevues = [], croissant = false, valider }) {
   const [menu, setMenu] = useState(null);
   const elements = [
     ...operations,
@@ -62,7 +64,7 @@ export function ListeOperations({ operations, ouvrir, agir, vide, prevues = [], 
           <ul className="carte liste">
             {duJour.map((o) => (
               <li key={o.prevue ? `prevue-${o.id}-${o.date}` : o.id}>
-                {o.prevue ? <LignePrevue prevue={o} /> : <LigneOperation operation={o} ouvrir={ouvrir} menu={setMenu} />}
+                {o.prevue ? <LignePrevue prevue={o} valider={valider} /> :<LigneOperation operation={o} ouvrir={ouvrir} menu={setMenu} />}
               </li>
             ))}
           </ul>

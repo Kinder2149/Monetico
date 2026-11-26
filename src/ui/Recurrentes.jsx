@@ -139,8 +139,9 @@ export default function Recurrentes({ base, porteMonnaie, rafraichir }) {
 }
 
 // Validation avec la date réelle d'encaissement (jour prévu proposé).
-function Validation({ base, recurrente: r, mois, fermer, rafraichir }) {
-  const [date, setDate] = useState(jourPrevu(r.jour));
+// `mois` : le mois validé ; la fiche d'un budget passe aussi sa date prévue, qui peut être d'un autre mois (D52).
+export function Validation({ base, recurrente: r, mois, dateProposee = jourPrevu(r.jour), fermer, rafraichir }) {
+  const [date, setDate] = useState(dateProposee);
   const [message, setMessage] = useState('');
 
   function valider(e) {

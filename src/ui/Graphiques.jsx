@@ -6,10 +6,8 @@ import { formaterEuros, partsCamembert, entreesSorties } from '../logique/argent
 import { aujourdhui, bornesDuMois, bornesJusqua, decalerMois, moisCourt, nomDuMois } from '../logique/dates.js';
 import { depensesParCategorie, soldeTotalAu, listerOperations } from '../donnees/depot.js';
 
-// Couleurs des parts : la couleur principale de la charte puis des teintes bien distinctes ; gris pour « Autres ».
-const COULEURS = ['#0F766E', '#F59E0B', '#6366F1', '#EC4899', '#14B8A6', '#84CC16'];
-const GRIS = '#94A3B8';
-const couleur = (part, i) => (part.id === 'autres' ? GRIS : COULEURS[i % COULEURS.length]);
+// Couleurs des parts, définies dans style.css (--serie-1 à --serie-6, et --serie-autres pour « Autres »).
+const couleur = (part, i) => (part.id === 'autres' ? 'var(--serie-autres)' : `var(--serie-${(i % 6) + 1})`);
 
 const pourcentage = (part) => `${Math.round(part * 100).toLocaleString('fr-FR')} %`;
 
@@ -69,14 +67,14 @@ export function Camembert({ base, ouvrir, agir }) {
           <svg className="camembert" viewBox="0 0 200 200" role="img"
             aria-label={`Dépenses de ${nomDuMois(mois)} : ${formaterEuros(total)}`}>
             {parts.length === 1
-              ? <circle cx="100" cy="100" r="66" fill="none" stroke={couleur(parts[0], 0)} strokeWidth="28"
+              ? <circle cx="100" cy="100" r="66" fill="none" style={{ stroke: couleur(parts[0], 0) }} strokeWidth="28"
                 className="part-cliquable" role="button" aria-label={`${parts[0].nom} : voir les opérations`}
                 onClick={() => setDetail(parts[0])} />
               : parts.map((p, i) => {
                 const d = arc(cumul, cumul + p.part);
                 cumul += p.part;
                 return (
-                  <path key={p.id} d={d} fill={couleur(p, i)} stroke="#fff" strokeWidth="2" className="part-cliquable"
+                  <path key={p.id} d={d} style={{ fill: couleur(p, i), stroke: 'var(--carte)' }} strokeWidth="2" className="part-cliquable"
                     role="button" aria-label={`${p.nom} : voir les opérations`} onClick={() => setDetail(p)} />
                 );
               })}

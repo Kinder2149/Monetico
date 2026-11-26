@@ -6,19 +6,66 @@
   src: url('/polices/manrope-latin.woff2') format('woff2');
 }
 
-/* Charte « Menthe claire » (PROJET_CONTEXTE, section 5) */
+/* Couleurs de l'appli, par rôle : c'est le seul endroit où elles sont écrites (D62, D64).
+   Changer de charte = changer les valeurs de ces deux blocs, rôle par rôle. */
+
+/* Clair : charte « Menthe claire » (PROJET_CONTEXTE, section 5). */
 :root {
+  color-scheme: light;
   --fond: #F4F7F6;
   --carte: #FFFFFF;
   --texte: #0F1A17;
   --texte-2: #4B5B56;
   --principal: #0F766E;
   --principal-appui: #115E59;
+  --sur-principal: #FFFFFF;
   --doux: #E6F4F1;
   --piste: #E3ECE9;
   --separateur: #EDF2F0;
   --positif: #067647;
   --negatif: #B42318;
+  --sur-negatif: #FFFFFF;
+  --voile: rgba(15, 26, 23, 0.35);
+  --ombre-principal: rgba(15, 118, 110, 0.35);
+  /* Parts du camembert : teintes bien distinctes, gris pour « Autres ». */
+  --serie-1: #0F766E;
+  --serie-2: #F59E0B;
+  --serie-3: #6366F1;
+  --serie-4: #EC4899;
+  --serie-5: #14B8A6;
+  --serie-6: #84CC16;
+  --serie-autres: #94A3B8;
+}
+
+/* Sombre : jeu PROVISOIRE dérivé de « Menthe claire », en attendant la nouvelle charte (D64). */
+:root[data-theme='sombre'] {
+  color-scheme: dark;
+  --fond: #0E1513;
+  --carte: #17211E;
+  --texte: #E8F1EE;
+  --texte-2: #A9BDB6;
+  --principal: #4FD1BF;
+  --principal-appui: #7ADDD0;
+  --sur-principal: #06231F;
+  --doux: #14332E;
+  --piste: #2A3A35;
+  --separateur: #243330;
+  --positif: #5CD39A;
+  --negatif: #FF9389;
+  --sur-negatif: #2A0704;
+  --voile: rgba(0, 0, 0, 0.6);
+  --ombre-principal: rgba(0, 0, 0, 0.45);
+  --serie-1: #4FD1BF;
+  --serie-2: #F59E0B;
+  --serie-3: #818CF8;
+  --serie-4: #F472B6;
+  --serie-5: #0F8F84;
+  --serie-6: #A3E635;
+  --serie-autres: #94A3B8;
+}
+
+/* Dimensions communes aux deux thèmes. */
+:root {
   --rayon: 20px;
   --haut: env(safe-area-inset-top, 0px);
   --bas: env(safe-area-inset-bottom, 0px);
@@ -105,11 +152,11 @@ button, input, select { font: inherit; color: inherit; }
   border: 0;
   border-radius: 16px;
   background: var(--principal);
-  color: #fff;
+  color: var(--sur-principal);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 6px 16px rgba(15, 118, 110, 0.35);
+  box-shadow: 0 6px 16px var(--ombre-principal);
   cursor: pointer;
 }
 
@@ -183,14 +230,14 @@ button, input, select { font: inherit; color: inherit; }
   border: 0;
   border-radius: 14px;
   background: var(--principal);
-  color: #fff;
+  color: var(--sur-principal);
   font-weight: 700;
   cursor: pointer;
 }
 
 .bouton:active { background: var(--principal-appui); }
 .bouton.secondaire { background: var(--piste); color: var(--texte); }
-.bouton.danger { background: var(--negatif); }
+.bouton.danger { background: var(--negatif); color: var(--sur-negatif); }
 .bouton.lien-danger { background: none; color: var(--negatif); margin-top: 8px; }
 
 .actions { display: flex; gap: 12px; margin-top: 16px; }
@@ -199,7 +246,7 @@ button, input, select { font: inherit; color: inherit; }
 .voile {
   position: fixed;
   inset: 0;
-  background: rgba(15, 26, 23, 0.35);
+  background: var(--voile);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -338,7 +385,7 @@ section .titre-section { margin-top: 20px; }
 .calcul-touches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .calcul-touches button { min-height: 44px; border: 0; border-radius: 12px; background: var(--piste); font-size: 20px; font-weight: 700; cursor: pointer; }
 .calcul-touches .large { grid-column: span 2; }
-.calcul-touches .valider { background: var(--principal); color: #fff; }
+.calcul-touches .valider { background: var(--principal); color: var(--sur-principal); }
 .champ select {
   min-height: 48px;
   border: 1px solid var(--piste);
@@ -619,7 +666,7 @@ section .titre-section { margin-top: 20px; }
 .lignes-a-valider { list-style: none; margin: 0; padding: 0; }
 .lignes-a-valider li { display: flex; align-items: center; gap: 12px; padding: 8px 0; font-weight: 600; }
 .lignes-a-valider li + li { border-top: 1px solid var(--piste); }
-.lignes-a-valider .bouton-petit { flex: none; background: var(--principal); border-color: var(--principal); color: #fff; }
+.lignes-a-valider .bouton-petit { flex: none; background: var(--principal); border-color: var(--principal); color: var(--sur-principal); }
 .montant-a-valider { display: block; font-size: 14px; font-weight: 700; margin-top: 2px; }
 .titre-lien { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .budget-accueil + .budget-accueil { margin-top: 12px; }

@@ -208,6 +208,22 @@ export function ChoixPack() {
   ));
 }
 
+// Apparence (D62) : le choix est gardé et appliqué par le script d'index.html.
+function Apparence() {
+  const [choix, setChoix] = useState(() => window.apparence.lire());
+  return (
+    <>
+      <h2 className="titre-section first">Apparence</h2>
+      <div className="bascule">
+        {[['auto', 'Automatique'], ['clair', 'Clair'], ['sombre', 'Sombre']].map(([valeur, libelle]) => (
+          <button key={valeur} type="button" className={choix === valeur ? 'actif' : ''} aria-pressed={choix === valeur}
+            onClick={() => { window.apparence.choisir(valeur); setChoix(valeur); }}>{libelle}</button>
+        ))}
+      </div>
+    </>
+  );
+}
+
 // Écran Réglages (roue dentée de l'onglet Comptes, D27) : import Money Lover, sauvegarde et version de l'appli.
 export default function Reglages({ base, rafraichir, ouvrirIcones }) {
   const pack = usePack();
@@ -244,7 +260,7 @@ export default function Reglages({ base, rafraichir, ouvrirIcones }) {
 
   return (
     <>
-      <h2 className="titre-section first">Apparence</h2>
+      <Apparence />
       <button className="carte ligne lien bouton-ligne" onClick={ouvrirIcones}>
         <span className="ligne-nom">Icônes</span>
         <span className="texte-2">{PACKS.find((p) => p.id === pack).nom} ›</span>

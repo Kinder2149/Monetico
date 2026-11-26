@@ -10,7 +10,7 @@ import {
 function SansPorteMonnaie({ titre, fermer }) {
   return (
     <Feuille titre={titre} fermer={fermer}>
-      <p className="texte-2">Crée d'abord un porte-monnaie dans l'onglet Comptes.</p>
+      <p className="texte-2">Crée d'abord un compte dans l'onglet Comptes.</p>
       <button className="bouton" onClick={fermer}>Compris</button>
     </Feuille>
   );
@@ -59,7 +59,7 @@ function FormulairePret({ base, porteMonnaie, pret, fermer, rafraichir }) {
         </label>
         <p className="texte-2 aide-case">
           {compteSolde
-            ? 'Le prêt fait baisser le solde du porte-monnaie, chaque remboursement le fait remonter.'
+            ? 'Le prêt fait baisser le solde du compte, chaque remboursement le fait remonter.'
             : 'Pour mémoire : ni le prêt ni ses remboursements ne changent tes soldes.'}
         </p>
         {compteSolde && (

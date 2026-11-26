@@ -219,6 +219,17 @@ export function budgetsDeLOperation(base, operation) {
   ).sort(parNom).map((b) => ({ ...b, exclue: b.exclue === 1 }));
 }
 
+// Résumés du bloc « Gérer » de l'onglet Comptes (D54) : catégories, récurrentes (dont à valider ce mois-ci)
+// et argent qu'on me doit encore.
+export function resumesGerer(base, mois) {
+  return {
+    categories: base.lire('SELECT COUNT(*) AS n FROM categorie')[0].n,
+    recurrentes: listerRecurrentes(base).length,
+    aValider: recurrentesAValider(base, mois).length,
+    onMeDoit: listerPrets(base).reduce((somme, p) => somme + p.resteDu, 0),
+  };
+}
+
 // --- Récurrentes (D10) ---
 
 export function listerRecurrentes(base) {

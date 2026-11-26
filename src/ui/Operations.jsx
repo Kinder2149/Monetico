@@ -174,14 +174,14 @@ function recurrentesPrevues(base, compteId, jour) {
 const A_VENIR = 'avenir';
 
 // Onglet Opérations (D37) : un onglet par mois, du plus ancien à « Ce mois-ci », puis « À venir ».
-export default function Operations({ base, porteMonnaieId, ouvrir, agir, rechercheInitiale = false }) {
+export default function Operations({ base, porteMonnaieId, ouvrir, agir, rechercheInitiale = false, compteInitial = null }) {
   const jour = aujourdhui();
   const [recherche, setRecherche] = useState('');
   const [rechercheOuverte, setRechercheOuverte] = useState(rechercheInitiale);
   const [periode, setPeriode] = useState(moisDe(jour));
   const ongletActif = useRef(null);
 
-  const [filtre, setFiltre] = useState({ compte: null, categorie: null }); // D46
+  const [filtre, setFiltre] = useState({ compte: compteInitial, categorie: null }); // D46
   const [fenetre, setFenetre] = useState(null); // 'compte' ou 'categorie'
   const comptes = listerPorteMonnaie(base);
   const compteId = filtre.compte ?? porteMonnaieId;

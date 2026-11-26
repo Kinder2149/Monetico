@@ -43,6 +43,7 @@ export default function App({ ouvrir }) {
   const [saisie, setSaisie] = useState(null); // null, 'nouvelle' ou l'opération à modifier
   const [fiche, setFiche] = useState(null); // identifiant de l'opération dont la fiche est ouverte (D47)
   const [recherche, setRecherche] = useState(false);
+  const [compteFiltre, setCompteFiltre] = useState(null); // « Voir ses opérations » depuis la fiche d'un compte
   const [, setVersion] = useState(0);
 
   useRetour(page !== null, () => setPage(null));
@@ -68,6 +69,7 @@ export default function App({ ouvrir }) {
     setFiche(null);
     setPage(null);
     setRecherche(false);
+    setCompteFiltre(null);
   }
 
   let contenu;
@@ -85,12 +87,13 @@ export default function App({ ouvrir }) {
       rafraichir={rafraichir} />
   );
   else if (actif === 'operations') contenu = (
-    <Operations base={base} porteMonnaieId={porteMonnaieId} ouvrir={(o) => setFiche(o.id)} agir={setSaisie} rechercheInitiale={recherche} />
+    <Operations base={base} porteMonnaieId={porteMonnaieId} ouvrir={(o) => setFiche(o.id)} agir={setSaisie} rechercheInitiale={recherche} compteInitial={compteFiltre} />
   );
   else if (actif === 'comptes') contenu = (
     <Comptes base={base} porteMonnaie={porteMonnaie} rafraichir={rafraichir}
       ouvrirCategories={() => setPage('categories')} ouvrirRecurrentes={() => setPage('recurrentes')}
-      ouvrirPrets={() => setPage('prets')} />
+      ouvrirPrets={() => setPage('prets')}
+      voirOperations={(id) => { changerOnglet('operations'); setCompteFiltre(id); }} />
   );
   else contenu = <Budgets base={base} ouvrir={(o) => setFiche(o.id)} agir={setSaisie} rafraichir={rafraichir} />;
 

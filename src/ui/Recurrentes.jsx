@@ -27,7 +27,7 @@ function Formulaire({ base, porteMonnaie, recurrente, fermer, rafraichir }) {
   if (porteMonnaie.length === 0) {
     return (
       <Feuille titre="Nouvelle récurrente" fermer={fermer}>
-        <p className="texte-2">Crée d'abord un porte-monnaie dans l'onglet Comptes.</p>
+        <p className="texte-2">Crée d'abord un compte dans l'onglet Comptes.</p>
         <button className="bouton" onClick={fermer}>Compris</button>
       </Feuille>
     );
@@ -80,7 +80,7 @@ function Formulaire({ base, porteMonnaie, recurrente, fermer, rafraichir }) {
         <Champ libelle="Montant (€)" value={montant} onChange={(e) => setMontant(e.target.value)}
           inputMode="decimal" placeholder="0,00" className="montant-saisie" />
         <ChoixCategorie key={type} base={base} type={type} choisie={categorieId} choisir={setCategorieId} />
-        <ChoixPorteMonnaie libelle="Porte-monnaie" porteMonnaie={porteMonnaie} valeur={porteMonnaieId} choisir={setPorteMonnaieId} />
+        <ChoixPorteMonnaie libelle="Compte" porteMonnaie={porteMonnaie} valeur={porteMonnaieId} choisir={setPorteMonnaieId} />
         <label className="champ">
           <span>Jour prévu chaque mois</span>
           <select value={jour} onChange={(e) => setJour(Number(e.target.value))}>

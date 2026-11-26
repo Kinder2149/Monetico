@@ -613,3 +613,8 @@ section .titre-section { margin-top: 20px; }
 .section-accueil { align-items: center; margin-top: 20px; }
 .section-accueil .titre-section { margin: 0; }
 .lien-tout { border: 0; background: none; min-height: 44px; padding: 0 4px; font: inherit; font-size: 13px; font-weight: 700; color: var(--principal); cursor: pointer; }
+
+/* Comptes (D54) */
+.comptes-total { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-bottom: 14px; }
+.pastille.compte { align-items: center; justify-content: center; flex: none; }
+.fiche-lien { width: 100%; margin-top: 12px; }

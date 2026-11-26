@@ -24,7 +24,7 @@ function ResumeImport({ resultat, fermer }) {
     <Feuille titre="Import terminé" fermer={fermer}>
       <ul className="resume-import">
         <li>{pluriel(resultat.operations, 'opération')} importée{resultat.operations > 1 ? 's' : ''}</li>
-        <li>{pluriel(resultat.porteMonnaie, 'porte-monnaie')}{resultat.porteMonnaieCrees > 0 ? ` (dont ${resultat.porteMonnaieCrees} créé${resultat.porteMonnaieCrees > 1 ? 's' : ''})` : ''}</li>
+        <li>{pluriel(resultat.porteMonnaie, 'compte')}{resultat.porteMonnaieCrees > 0 ? ` (dont ${resultat.porteMonnaieCrees} créé${resultat.porteMonnaieCrees > 1 ? 's' : ''})` : ''}</li>
         <li>{pluriel(resultat.categoriesCreees, 'catégorie')} créée{resultat.categoriesCreees > 1 ? 's' : ''}</li>
         {resultat.dejaPresentes > 0 && <li>{pluriel(resultat.dejaPresentes, 'opération')} déjà présente{resultat.dejaPresentes > 1 ? 's' : ''}, non ajoutée{resultat.dejaPresentes > 1 ? 's' : ''}</li>}
         {resultat.aVenir > 0 && <li>{pluriel(resultat.aVenir, 'opération')} à venir, non importée{resultat.aVenir > 1 ? 's' : ''}</li>}
@@ -71,7 +71,7 @@ function ChoixRestauration({ trouvee, connexion, telephoneRempli, fermer, agir }
       <p className="texte-2">
         {telephoneRempli
           ? 'Les données actuelles de ce téléphone seront remplacées par celles de la sauvegarde.'
-          : "Porte-monnaie, opérations, catégories, budgets, récurrentes et prêts reviendront tels qu'ils étaient sauvegardés."}
+          : "Comptes, opérations, catégories, budgets, récurrentes et prêts reviendront tels qu'ils étaient sauvegardés."}
       </p>
       <button className={'bouton' + (telephoneRempli ? ' danger' : '')} onClick={() => agir('restaurer')}>
         {telephoneRempli ? 'Restaurer et remplacer ce téléphone' : 'Restaurer'}

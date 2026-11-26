@@ -19,26 +19,6 @@ export function budgetsEnCours(base) {
   return listerBudgets(base).map((b) => ({ ...b, ...situationBudget(base, b, periodeBudget(b.jourDepart, jour), jour) }));
 }
 
-// « dépensé / maximum » et la barre de progression, rouge en cas de dépassement (D22).
-export function BarreBudget({ budget: b }) {
-  return (
-    <>
-      <div className="ligne-budget">
-        {b.icone && <Pastille categorie={{ icone: b.icone, nom: b.nom }} petite />}
-        <span className="ligne-nom">{b.nom}</span>
-        <span className={b.depasse ? 'negatif' : ''}>
-          <strong>{formaterEuros(b.depense)}</strong>
-          <span className="texte-2"> / {formaterEuros(b.maximum)}</span>
-        </span>
-      </div>
-      <div className="piste" role="progressbar" aria-label={b.nom}
-        aria-valuemin={0} aria-valuemax={b.maximum} aria-valuenow={b.depense}>
-        <div className={'remplissage' + (b.depasse ? ' depasse' : '')} style={{ width: `${b.part * 100}%` }} />
-      </div>
-    </>
-  );
-}
-
 // Choix des catégories suivies en fenêtre pleine page (D46) : plusieurs cases ;
 // une catégorie cochée couvre ses sous-catégories.
 function FenetreCategories({ base, choisies, choisir, fermer }) {

@@ -1,13 +1,15 @@
 import { ListeOperations } from './Operations.jsx';
-import { budgetsEnCours, BarreBudget } from './Budgets.jsx';
+import { budgetsEnCours } from './Budgets.jsx';
+import { Pastille } from './Categories.jsx';
 import { AValider } from './Recurrentes.jsx';
 import { Camembert, CourbeSolde } from './Graphiques.jsx';
-import { formaterEuros, total, entreesSorties } from '../logique/argent.js';
+import { formaterEuros, total, entreesSorties, resteBudget } from '../logique/argent.js';
 import { aujourdhui, bornesDuMois, nomDuMois } from '../logique/dates.js';
 import { listerOperations } from '../donnees/depot.js';
 
-// Écran d'accueil : sélecteur de porte-monnaie, solde, carte du mois, opérations du jour, graphiques (D39).
-export default function Accueil({ base, porteMonnaie, choix, choisir, chercher, ouvrir, agir, voirBudgets, voirGraphiques, rafraichir }) {
+// Écran d'accueil (D53), de haut en bas : compte, solde, carte du mois en pastilles, « À valider · N »,
+// budgets avec leur reste, opérations du jour, graphiques (D39).
+export default function Accueil({ base, porteMonnaie, choix, choisir, chercher, ouvrir, agir, voirBudgets, voirOperations, voirGraphiques, rafraichir }) {
   const porteMonnaieId = choix === 'tous' ? null : choix;
   const affiches = choix === 'tous' ? porteMonnaie : porteMonnaie.filter((p) => p.id === choix);
   const jour = aujourdhui();
@@ -21,7 +23,7 @@ export default function Accueil({ base, porteMonnaie, choix, choisir, chercher, 
     <>
       <div className="haut-accueil">
         <label className="selecteur">
-          <span className="sr">Porte-monnaie affiché</span>
+          <span className="sr">Compte affiché</span>
           <select value={choix} onChange={(e) => choisir(e.target.value === 'tous' ? 'tous' : Number(e.target.value))}>
             <option value="tous">Tous les comptes</option>
             {porteMonnaie.map((p) => <option key={p.id} value={p.id}>{p.nom}</option>)}
@@ -38,27 +40,40 @@ export default function Accueil({ base, porteMonnaie, choix, choisir, chercher, 
 
       <button className="carte mois" onClick={voirGraphiques} aria-label={`${nomDuMois(jour)} : voir les graphiques`}>
         <p className="titre-carte">{nomDuMois(jour)}<span className="texte-2 lien-graphiques">Graphiques ›</span></p>
-        <div className="mois-colonnes">
-          <div>
-            <span className="texte-2">Entrées</span>
-            <strong className="positif">+ {formaterEuros(entrees)}</strong>
-          </div>
-          <div>
-            <span className="texte-2">Sorties</span>
-            <strong className="negatif">− {formaterEuros(sorties)}</strong>
-          </div>
+        <div className="pastilles-resume">
+          <span className="pastille-resume"><small className="texte-2">Entrées</small><strong className="positif">+ {formaterEuros(entrees)}</strong></span>
+          <span className="pastille-resume"><small className="texte-2">Sorties</small><strong className="negatif">− {formaterEuros(sorties)}</strong></span>
         </div>
       </button>
 
+      <AValider base={base} rafraichir={rafraichir} />
+
       {budgets.length > 0 && (
         <button className="carte budget" onClick={voirBudgets}>
-          <p className="titre-carte">Budgets</p>
-          {budgets.map((b) => <BarreBudget key={b.id} budget={b} />)}
+          <p className="titre-carte titre-lien">Budgets<span className="lien-graphiques">Tout voir ›</span></p>
+          {budgets.map((b) => {
+            const { texte, depasse } = resteBudget(b.maximum, b.depense);
+            return (
+              <div key={b.id} className="budget-accueil">
+                <div className="ligne-budget">
+                  {b.icone && <Pastille categorie={{ icone: b.icone, nom: b.nom }} petite />}
+                  <span className="ligne-nom">{b.nom}</span>
+                  <strong className={depasse ? 'negatif' : 'positif'}>{texte}</strong>
+                </div>
+                <div className="piste" role="progressbar" aria-label={b.nom}
+                  aria-valuemin={0} aria-valuemax={b.maximum} aria-valuenow={b.depense}>
+                  <div className={'remplissage' + (depasse ? ' depasse' : '')} style={{ width: `${b.part * 100}%` }} />
+                </div>
+              </div>
+            );
+          })}
         </button>
       )}
 
-      <AValider base={base} rafraichir={rafraichir} />
-
+      <div className="titre-lien section-accueil">
+        <h2 className="titre-section">Opérations du jour</h2>
+        <button className="lien-tout" onClick={voirOperations}>Tout voir ›</button>
+      </div>
       <ListeOperations operations={duJour} ouvrir={ouvrir} agir={agir} vide="Aucune opération aujourd'hui." />
 
       <h2 className="titre-section">Graphiques</h2>

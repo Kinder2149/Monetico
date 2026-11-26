@@ -599,3 +599,17 @@ section .titre-section { margin-top: 20px; }
 .prevu-budget .carte { margin-bottom: 12px; }
 .ligne.prevue.a-confirmer { opacity: 1; }
 .ligne.prevue .bouton-petit { flex: none; }
+
+/* Accueil (D53) */
+.mois .pastille-resume { background: var(--fond); }
+.carte.a-valider { margin-top: 12px; }
+.lignes-a-valider { list-style: none; margin: 0; padding: 0; }
+.lignes-a-valider li { display: flex; align-items: center; gap: 12px; padding: 8px 0; font-weight: 600; }
+.lignes-a-valider li + li { border-top: 1px solid var(--piste); }
+.lignes-a-valider .bouton-petit { flex: none; background: var(--principal); border-color: var(--principal); color: #fff; }
+.montant-a-valider { display: block; font-size: 14px; font-weight: 700; margin-top: 2px; }
+.titre-lien { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.budget-accueil + .budget-accueil { margin-top: 12px; }
+.section-accueil { align-items: center; margin-top: 20px; }
+.section-accueil .titre-section { margin: 0; }
+.lien-tout { border: 0; background: none; min-height: 44px; padding: 0 4px; font: inherit; font-size: 13px; font-weight: 700; color: var(--principal); cursor: pointer; }

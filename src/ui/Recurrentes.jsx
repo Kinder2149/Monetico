@@ -167,7 +167,7 @@ export function Validation({ base, recurrente: r, mois, dateProposee = jourPrevu
   );
 }
 
-// Cartes « À valider » de l'accueil : récurrentes du mois en cours pas encore validées.
+// Carte « À valider · N » de l'accueil (D53) : récurrentes du mois en cours pas encore validées.
 export function AValider({ base, rafraichir }) {
   const [enValidation, setEnValidation] = useState(null);
   const mois = aujourdhui().slice(0, 7);
@@ -176,20 +176,23 @@ export function AValider({ base, rafraichir }) {
 
   return (
     <>
-      {aValider.map((r) => (
-        <div key={r.id} className="carte a-valider">
-          <p className="titre-carte">À valider</p>
-          <div className="ligne">
-            <Pastille categorie={{ nom: r.categorie, icone: r.icone }} />
-            <span className="ligne-nom">
-              {r.categorie}
-              <small className="texte-2 detail">{[`Prévu ${libelleJour(jourPrevu(r.jour)).toLowerCase()}`, r.note].filter(Boolean).join(' · ')}</small>
-            </span>
-            <span className={couleur(r)}>{signe(r)} {formaterEuros(r.montant)}</span>
-          </div>
-          <button className="bouton" onClick={() => setEnValidation(r)}>Valider</button>
-        </div>
-      ))}
+      <div className="carte a-valider">
+        <p className="titre-carte">À valider · {aValider.length}</p>
+        <ul className="lignes-a-valider">
+          {aValider.map((r) => (
+            <li key={r.id}>
+              <Pastille categorie={{ nom: r.categorie, icone: r.icone }} />
+              <span className="ligne-nom">
+                {r.note || r.categorie}
+                <small className="texte-2 detail">Prévu {libelleJour(jourPrevu(r.jour)).toLowerCase()}</small>
+                <span className={'montant-a-valider ' + couleur(r)}>{signe(r)} {formaterEuros(r.montant)}</span>
+              </span>
+              <button className="bouton-petit" onClick={() => setEnValidation(r)}
+                aria-label={`Valider ${r.note || r.categorie}`}>Valider</button>
+            </li>
+          ))}
+        </ul>
+      </div>
       {enValidation && (
         <Validation base={base} recurrente={enValidation} mois={mois}
           fermer={() => setEnValidation(null)} rafraichir={rafraichir} />

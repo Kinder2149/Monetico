@@ -81,7 +81,7 @@ export default function App({ ouvrir }) {
   else if (actif === 'accueil') contenu = (
     <Accueil base={base} porteMonnaie={porteMonnaie} choix={choixValide} choisir={setChoix}
       ouvrir={(o) => setFiche(o.id)} agir={setSaisie} chercher={() => { setActif('operations'); setRecherche(true); }}
-      voirBudgets={() => changerOnglet('budgets')} voirGraphiques={() => setPage('graphiques')}
+      voirBudgets={() => changerOnglet('budgets')} voirOperations={() => changerOnglet('operations')} voirGraphiques={() => setPage('graphiques')}
       rafraichir={rafraichir} />
   );
   else if (actif === 'operations') contenu = (

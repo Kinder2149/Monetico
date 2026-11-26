@@ -1,7 +1,8 @@
 // Pictogrammes au trait : barre du bas dessinée pour Moneta, catégories issues de Lucide.
 
+import { useSyncExternalStore } from 'react';
 import { ArrowLeftRight, Calculator, ImagePlus, Settings, Wallet } from 'lucide-react';
-import { DESSINS } from './dessins.js';
+import { DESSINS, TRAITS, image3d, lirePack, abonnerPack } from './dessins.js';
 
 function Trait({ children, taille = 24 }) {
   return (
@@ -42,8 +43,8 @@ export const IconePlus = () => (
   <Trait taille={28}><path d="M12 5v14" /><path d="M5 12h14" /></Trait>
 );
 
-// --- Icônes de catégories : dessins en couleur « Fluent Emoji Flat », licence MIT (D42) ---
-// Seuls les dessins listés dans dessins.js sont intégrés à l'appli ; la clé est ce qui est enregistré en base.
+// --- Icônes de catégories : trois packs (D63), « Fluent Emoji Flat » par défaut (D42) ---
+// Seules les clés listées dans dessins.js sont proposées ; la clé est ce qui est enregistré en base.
 
 export const ICONES_CATEGORIES = DESSINS;
 
@@ -75,9 +76,17 @@ export function iconeParNom(nom = '') {
   return 'ellipsis';
 }
 
-export function IconeCategorie({ nom, taille = 20 }) {
+// `pack` force un pack (aperçu des Réglages) ; sinon c'est le pack choisi.
+export function IconeCategorie({ nom, taille = 20, pack }) {
+  const actif = useSyncExternalStore(abonnerPack, lirePack, lirePack);
+  const choisi = pack ?? actif;
   const dessin = DESSINS[nom];
-  return dessin
-    ? <svg width={taille} height={taille} viewBox="0 0 32 32" aria-hidden="true" dangerouslySetInnerHTML={{ __html: dessin }} />
-    : null;
+  if (!dessin) return null;
+  if (choisi === '3d') return <img src={image3d(nom)} width={taille} height={taille} alt="" />;
+  if (choisi === 'trait') {
+    const Pictogramme = TRAITS[nom];
+    // Un trait paraît plus grand qu'un dessin plein : un peu réduit.
+    return <Pictogramme size={Math.round(taille * 0.75)} strokeWidth={1.75} aria-hidden="true" />;
+  }
+  return <svg width={taille} height={taille} viewBox="0 0 32 32" aria-hidden="true" dangerouslySetInnerHTML={{ __html: dessin }} />;
 }

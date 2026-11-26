@@ -1,6 +1,16 @@
 // Dessins en couleur des catégories : « Fluent Emoji Flat » de Microsoft (licence MIT,
 // https://github.com/microsoft/fluentui-emoji). Seuls les dessins utilisés sont recopiés ici (D42).
 // Fichier généré : clé de l'appli -> contenu SVG (grille 32 x 32).
+import {
+  ShoppingCart, Utensils, Sandwich, Coffee, Pizza, Beer, Wine, House, Zap, Droplet,
+  Wifi, Shield, Bus, TrainFront, Car, Fuel, SquareParking, Wrench, Bike, Plane,
+  Luggage, HeartPulse, Pill, Stethoscope, ShoppingBag, Shirt, Sofa, Smartphone, Sparkles, Scissors,
+  PartyPopper, Gamepad2, Dumbbell, Music, Film, Tv, Ticket, Book, School, Baby,
+  Dog, Cat, Repeat, Gift, Landmark, Receipt, Hammer, Palette, Lightbulb, Flame,
+  Umbrella, Store, Briefcase, Trophy, RotateCcw, Tag, HandCoins, PiggyBank, Banknote, Wallet,
+  HandHeart, Cigarette, Package, Croissant, CircleDollarSign, Footprints, Handbag, Hourglass, BanknoteArrowUp, Martini,
+} from 'lucide-react';
+
 export const DESSINS = {
   "shopping-cart": "<g fill=\"none\"><path fill=\"#f3ad61\" d=\"M3 12a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h.3l3.559 11.862A3 3 0 0 0 9.732 30h12.536a3 3 0 0 0 2.873-2.138L28.7 16h.3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H11l-1-.5l-1 .5z\"/><path fill=\"#d3883e\" d=\"m3.678 16l-.29.29l.326 1.088l1.296-1.297l1.415 1.415L5.01 18.91l-1.196-1.197l.879 2.929l.317-.318l1.415 1.414l-1.08 1.08l.893 2.977l.187.186l-.1.1l.326 1.088l.48-.48l1.415 1.413l-.977.977c.236.245.51.448.814.6l.87-.87L10.443 30h1.862l1.19-1.19L14.687 30h1.862l1.19-1.19L18.93 30h1.861l1.191-1.19l1.083 1.083c.346-.096.67-.252.957-.458l-1.333-1.333l1.414-1.414l1.061 1.06l.018-.017l.318-1.06l-.69-.69l1.28-1.28l.607-2.02l-.472.471l-1.415-1.414l1.415-1.414l.907.907l.326-1.088l-.526-.526l.977-.977l.606-2.02l-.169.169l-.789-.789h-2.665l-.789.789l-.788-.789h-2.666l-.788.789L19.07 16h-2.665l-.789.789l-.789-.789h-2.665l-.789.789l-.788-.789H7.92l-.788.789L6.343 16zm2.04 3.617l1.414-1.414l1.414 1.414l-1.414 1.414zm2.12 2.121l1.415-1.414l1.414 1.414l-1.414 1.415zm2.122-2.121l1.414-1.414l1.415 1.414l-1.415 1.414zm0 4.243l1.414-1.415l1.415 1.415l-1.415 1.414zm4.95-2.122l-1.414 1.415l-1.414-1.415l1.414-1.414zm-2.828 4.243l1.414-1.414l1.414 1.414l-1.414 1.414zm2.12-2.121l1.415-1.415l1.414 1.415l-1.414 1.414zm0 4.242l1.415-1.414l1.414 1.414l-1.414 1.415zm5.658 1.415l-1.415-1.415l1.415-1.414l1.414 1.414zm-3.536-3.536l1.414-1.414l1.415 1.414l-1.415 1.414zm5.657 1.414l-1.414-1.414l1.414-1.414l1.414 1.414zm2.121-2.121l-1.414-1.414l1.414-1.415l1.415 1.415zm-2.12-2.121l-1.415-1.415l1.414-1.414l1.414 1.414zm3.535-3.536l-1.415 1.414l-1.414-1.414l1.414-1.414zm-2.122-2.121l-1.414 1.414l-1.414-1.414l1.414-1.415zm-5.657-1.415l1.415 1.415l-1.415 1.414l-1.414-1.414zm2.122 2.122l1.414 1.414l-1.414 1.414l-1.415-1.414zm-4.243 0l1.414 1.414l-1.414 1.414l-1.414-1.414zm2.121 2.121l1.415 1.414l-1.415 1.415l-1.414-1.415zm2.122 4.95l-1.415-1.414l1.415-1.415l1.414 1.415zm7.778-7.778l-1.414 1.414l-1.415-1.414l1.415-1.415zm-16.264 9.192l1.415 1.414l-1.415 1.415l-1.414-1.415zm3.536-9.192l-1.414 1.414l-1.414-1.414l1.414-1.415zm-4.243 8.485l-1.414 1.414l-1.414-1.414l1.414-1.414zM8.546 23.86l-1.414 1.414l-1.414-1.414l1.414-1.415zm.707-4.95L7.84 17.496l1.414-1.415l1.414 1.415z\"/><path fill=\"#e19747\" d=\"M13 2c-2.5 0-4 2-4 4v6h2V6c0-2.5 1.5-3 3-3h4c1.5 0 3 .5 3 3v8a1 1 0 1 0 2 0V6c0-2-1.5-4-4-4z\"/></g>",
   "utensils": "<g fill=\"none\"><path fill=\"#d3d3d3\" d=\"m30.02 3.49l-6.75.27C22.87 2.73 21.87 2 20.69 2h-7.72c-.41 0-.75.34-.75.75s.34.75.75.75h6.33v.52h-6.33c-.41 0-.75.34-.75.75s.34.75.75.75h6.33v.52h-6.33c-.41 0-.75.34-.75.75s.34.75.75.75h7.72c1.17 0 2.17-.73 2.58-1.76l6.75.27z\"/><path fill=\"#9b9b9b\" d=\"M20.74 30.23h-9.28a7.28 7.28 0 0 1-7.28-7.28v-2.88h23.84v2.88a7.28 7.28 0 0 1-7.28 7.28\"/><path fill=\"#d3d3d3\" d=\"M22.01 14.85c3.2 0 5.8 2.6 5.8 5.8s-2.6 5.8-5.8 5.8H10.02c-3.2 0-5.8-2.6-5.8-5.8s2.6-5.8 5.8-5.8zm0-2.22H10.02A8.02 8.02 0 0 0 2 20.65a8.02 8.02 0 0 0 8.02 8.02h11.99a8.02 8.02 0 0 0 8.02-8.02c-.01-4.43-3.6-8.02-8.02-8.02\"/><path fill=\"#d3d3d3\" d=\"M22.01 14.85c3.2 0 5.8 2.6 5.8 5.8s-2.6 5.8-5.8 5.8H10.02c-3.2 0-5.8-2.6-5.8-5.8s2.6-5.8 5.74-5.8h11.99\"/><path fill=\"#fcd53f\" d=\"M18.52 2a.5.5 0 0 1 .5.5v9.959a14.3 14.3 0 0 1 7.44 4.151c3.52 3.71.83 9.83-4.28 9.83H10.02c-5.11 0-7.8-6.13-4.28-9.83a14.25 14.25 0 0 1 8.27-4.298V4.51a.5.5 0 0 1 1 0v7.69q.49-.036.99-.04v-6a.5.5 0 0 1 1 0v6.028q.515.032 1.02.1V2.5a.5.5 0 0 1 .5-.5\"/><path fill=\"#fff478\" d=\"M25.67 18.033c.395-.012.726.3.737.696c.09 3.143-2.372 6.238-6.057 6.238h-8.7c-3.684 0-6.148-3.084-6.057-6.238a.717.717 0 1 1 1.434.042c-.07 2.427 1.827 4.762 4.623 4.762h8.7c2.795 0 4.692-2.345 4.623-4.762a.717.717 0 0 1 .696-.738\"/><path fill=\"#f8312f\" d=\"m20.79 13.66l-.11-.04a12.38 12.38 0 0 0-9.08 0l-.1.04c-1.6.63-2.65 2.17-2.65 3.89a4.17 4.17 0 0 0 2.68 3.9l.21.08a12.38 12.38 0 0 0 9.08-.06a4.18 4.18 0 0 0 2.63-3.88v-.04c0-1.71-1.06-3.26-2.66-3.89\"/><path fill=\"#6d4534\" d=\"M16.1 16.38a1.48 1.48 0 1 0 0-2.96a1.48 1.48 0 0 0 0 2.96m-3.09 3.83a1.48 1.48 0 1 0 0-2.96a1.48 1.48 0 0 0 0 2.96m7.98-1.37a1.48 1.48 0 1 1-2.96 0a1.48 1.48 0 0 1 2.96 0\"/></g>",
@@ -73,3 +83,50 @@ export const DESSINS = {
   "cash": "<g fill=\"none\"><path fill=\"#e6e6e6\" d=\"M12.01 12.44H9.33v-.03H7.64a1.856 1.856 0 0 1-1.857-1.759A1.856 1.856 0 0 1 4.35 8.88A1.86 1.86 0 0 1 3 7.09h9.01c1.48 0 2.68 1.2 2.68 2.68s-1.2 2.67-2.68 2.67\"/><path fill=\"#d3d3d3\" d=\"M9.492 7.09h-.016v1.516H5.174c-1.064 0-1.945-.651-2.132-1.516h-.037c0 .851.567 1.566 1.345 1.788a1.856 1.856 0 0 0 1.433 1.773A1.856 1.856 0 0 0 7.64 12.41h3.69v-.344H7.64a1.86 1.86 0 0 1-1.804-1.403q.181.036.374.037H9.9v-.344H6.21A1.856 1.856 0 0 1 4.39 8.89q.227.06.474.06h4.627z\"/><path fill=\"#008463\" d=\"M29.24 14.4L16.46 27.18c-.68.68-1.79.68-2.47 0L12 25.19a1.75 1.75 0 0 1 0-2.47L24.79 9.95a1.75 1.75 0 0 1 2.47 0l1.99 1.99c.67.67.67 1.78-.01 2.46\"/><path fill=\"#00f397\" d=\"M27.3 12.46L14.52 25.24c-.68.68-1.79.68-2.47 0l-7.49-7.49a1.75 1.75 0 0 1 0-2.47L17.35 2.51a1.75 1.75 0 0 1 2.47 0L27.3 10c.68.68.68 1.78 0 2.46\"/><path fill=\"#008463\" d=\"M17.809 4.289a1.19 1.19 0 0 1 1.674 0v.002l5.938 5.938a1.183 1.183 0 0 1-.01 1.672l-11.42 11.42a1.19 1.19 0 0 1-1.673 0l-.002-.002l-5.937-5.938a1.19 1.19 0 0 1 0-1.674h.002zm2.188-.52a1.923 1.923 0 0 0-2.706.002l-11.43 11.42l-.002.002a1.923 1.923 0 0 0 .002 2.706l5.94 5.94l.002.002a1.923 1.923 0 0 0 2.706-.002l11.42-11.42a1.914 1.914 0 0 0 .01-2.708l-5.94-5.94zm2.133 7.321a3.41 3.41 0 1 1-6.82 0a3.41 3.41 0 0 1 6.82 0\"/><path fill=\"#fff478\" d=\"m12.656 7.2l-3.118 3.12l11.886 11.886l3.118-3.118z\"/><path fill=\"#ffb02e\" d=\"m22.61 17.162l-3.12 3.118l1.938 1.938l3.118-3.119z\"/><path fill=\"#fff\" d=\"M9.65 14.647a.377.377 0 1 0-.54.527l.517.53c-.432.57-.466 1.13-.345 1.578a2 2 0 0 0 .388.744a1 1 0 0 0 .135.134q.057.048.159.116c.133.087.33.19.573.25c.513.125 1.173.038 1.83-.619c.24-.24.458-.347.64-.39a1 1 0 0 1 .511.017c.157.045.29.119.386.184c.072.049.135.11.177.186c.046.084.099.203.126.344c.05.262.024.647-.414 1.085c-.437.437-.823.461-1.088.41a1.2 1.2 0 0 1-.443-.188l-.02-.015l-.003-.002a.377.377 0 0 0-.479.584l.002.001l.005.004l.015.012l.046.034q.06.042.162.1c.135.075.33.163.57.21c.425.083.954.03 1.486-.37l.586.592a.377.377 0 0 0 .537-.53l-.59-.597c.394-.527.45-1.05.37-1.471a2 2 0 0 0-.207-.568a1.26 1.26 0 0 0-.415-.446a2.2 2.2 0 0 0-.598-.284a1.75 1.75 0 0 0-.895-.027c-.336.08-.675.265-1 .591c-.474.473-.864.481-1.118.42a1.1 1.1 0 0 1-.341-.15a.7.7 0 0 1-.198-.198a1.2 1.2 0 0 1-.166-.36c-.072-.266-.071-.661.396-1.128s.867-.472 1.142-.4a1.3 1.3 0 0 1 .49.255l.003.003a.378.378 0 0 0 .518-.549h-.001l-.002-.002l-.005-.005l-.014-.013l-.047-.04a2 2 0 0 0-.752-.38c-.448-.116-1.01-.082-1.577.345z\"/><path fill=\"#e6e6e6\" d=\"M20.08 23.74v-2.68c0-1.48 1.19-2.68 2.67-2.68s2.68 1.2 2.68 2.68v9.01c-.853 0-1.57-.57-1.79-1.35a1.856 1.856 0 0 1-1.771-1.433a1.856 1.856 0 0 1-1.759-1.857v-1.69z\"/><path fill=\"#d3d3d3\" d=\"M20.454 25.43c0 .872.595 1.601 1.403 1.804a2 2 0 0 1-.037-.374v-3.69h.344v3.69c0 .895.626 1.639 1.466 1.819q-.06-.227-.06-.474v-4.627h1.86v.016h-1.516v4.302c0 1.064.651 1.945 1.516 2.132v.037a1.86 1.86 0 0 1-1.788-1.345a1.856 1.856 0 0 1-1.773-1.433a1.856 1.856 0 0 1-1.759-1.857v-3.69h.344z\"/></g>",
   "cocktail": "<g fill=\"none\"><path fill=\"#aeddff\" d=\"M27.83 6.91c.47-.54.08-1.38-.64-1.38H4.84c-.72 0-1.1.84-.64 1.38l10.81 12.62v7.32h-3.22c-.98 0-1.77.79-1.77 1.77v.91h12v-.91c0-.98-.79-1.77-1.77-1.77h-3.23v-7.32z\"/><path fill=\"#c3ef3c\" d=\"M14.44 17.6L8 9.73a.736.736 0 0 1 .57-1.2h14.89c.62 0 .96.72.57 1.2L17.6 17.6c-.82 1-2.34 1-3.16 0\"/><path fill=\"#f3ad61\" d=\"m17.77 11.653l-.36-.473l-.594.17l-1.27 3.77a.5.5 0 1 0 .949.32z\"/><path fill=\"#e19747\" d=\"M20.965 2.16a.5.5 0 1 0-.948-.32l-1.81 5.375l.326.398l.617-.063z\"/><path fill=\"#44911b\" d=\"M17.95 11.66a2.23 2.23 0 1 0 0-4.46a2.23 2.23 0 0 0 0 4.46\"/><path fill=\"#ff822d\" d=\"M18.24 9.31c-.2.6-.8.93-1.34.75s-.81-.81-.61-1.41s.8-.93 1.34-.75s.81.81.61 1.41\"/></g>",
 };
+
+// --- Packs d'icônes (D63) : mêmes clés, seul le dessin change. La clé enregistrée en base n'est jamais réécrite. ---
+
+export const PACKS = [
+  { id: 'plat', nom: 'Couleur plat' },
+  { id: '3d', nom: '3D' },
+  { id: 'trait', nom: 'Trait simple' },
+];
+
+// « Trait simple » : pictogrammes Lucide.
+export const TRAITS = {
+  'shopping-cart': ShoppingCart, utensils: Utensils, sandwich: Sandwich, coffee: Coffee, pizza: Pizza, beer: Beer, wine: Wine,
+  house: House, zap: Zap, droplet: Droplet, wifi: Wifi, shield: Shield, bus: Bus, train: TrainFront, car: Car, fuel: Fuel,
+  parking: SquareParking, wrench: Wrench, bike: Bike, plane: Plane, luggage: Luggage, 'heart-pulse': HeartPulse, pill: Pill,
+  stethoscope: Stethoscope, 'shopping-bag': ShoppingBag, shirt: Shirt, sofa: Sofa, smartphone: Smartphone, sparkles: Sparkles,
+  scissors: Scissors, party: PartyPopper, gamepad: Gamepad2, dumbbell: Dumbbell, music: Music, film: Film, tv: Tv,
+  ticket: Ticket, book: Book, school: School, baby: Baby, dog: Dog, cat: Cat, repeat: Repeat, gift: Gift, landmark: Landmark,
+  receipt: Receipt, hammer: Hammer, paint: Palette, lightbulb: Lightbulb, flame: Flame, umbrella: Umbrella, store: Store,
+  briefcase: Briefcase, trophy: Trophy, 'rotate-ccw': RotateCcw, tag: Tag, 'hand-coins': HandCoins, 'piggy-bank': PiggyBank,
+  banknote: Banknote, wallet: Wallet, 'hand-heart': HandHeart, cigarette: Cigarette, ellipsis: Package, bread: Croissant,
+  'money-bag': CircleDollarSign, shoe: Footprints, handbag: Handbag, hourglass: Hourglass, cash: BanknoteArrowUp, cocktail: Martini,
+};
+
+// « 3D » : images « Fluent Emoji 3D » rangées dans public/icones3d/, une par clé (D74).
+export const image3d = (cle) => `icones3d/${cle}.png`;
+
+// Le pack choisi est un réglage du téléphone, gardé d'une ouverture à l'autre.
+const CLE_PACK = 'moneta.packIcones';
+const abonnes = new Set();
+
+export function lirePack() {
+  try {
+    const choisi = localStorage.getItem(CLE_PACK);
+    return PACKS.some((p) => p.id === choisi) ? choisi : 'plat';
+  } catch { return 'plat'; }
+}
+
+export function choisirPack(id) {
+  if (!PACKS.some((p) => p.id === id)) return;
+  try { localStorage.setItem(CLE_PACK, id); } catch { /* sans effet sur les données */ }
+  abonnes.forEach((prevenir) => prevenir());
+}
+
+export function abonnerPack(prevenir) {
+  abonnes.add(prevenir);
+  return () => abonnes.delete(prevenir);
+}

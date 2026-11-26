@@ -1,6 +1,8 @@
-﻿import { useEffect, useState } from 'react';
+﻿import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { Feuille } from './Commun.jsx';
+import { IconeCategorie } from './Icones.jsx';
+import { PACKS, lirePack, choisirPack, abonnerPack } from './dessins.js';
 import { contientDonnees, importerOperations, listerOperations } from '../donnees/depot.js';
 import * as sauvegarde from '../donnees/sauvegarde.js';
 import { lireExportMoneyLover, ecrireExportMoneyLover } from '../logique/importMoneyLover.js';
@@ -183,8 +185,32 @@ function Sauvegarde({ base }) {
   );
 }
 
+// Réglages › Icônes (D63) : trois packs avec aperçu, un seul actif.
+const APERCU = ['shopping-cart', 'utensils', 'house', 'car', 'heart-pulse', 'gift'];
+
+const usePack = () => useSyncExternalStore(abonnerPack, lirePack, lirePack);
+
+export function ChoixPack() {
+  const actif = usePack();
+  return PACKS.map((p) => (
+    <button key={p.id} type="button" className={'carte pack' + (actif === p.id ? ' choisi' : '')}
+      aria-pressed={actif === p.id} onClick={() => choisirPack(p.id)}>
+      <span className="pack-titre">
+        <span>{p.nom}</span>
+        {actif === p.id && <span className="pack-actif">✓ Utilisé</span>}
+      </span>
+      <span className="pack-apercu">
+        {APERCU.map((cle) => (
+          <span key={cle} className="pastille ronde"><IconeCategorie nom={cle} taille={38} pack={p.id} /></span>
+        ))}
+      </span>
+    </button>
+  ));
+}
+
 // Écran Réglages (roue dentée de l'onglet Comptes, D27) : import Money Lover, sauvegarde et version de l'appli.
-export default function Reglages({ base, rafraichir }) {
+export default function Reglages({ base, rafraichir, ouvrirIcones }) {
+  const pack = usePack();
   const [resultat, setResultat] = useState(null);
   const [enCours, setEnCours] = useState(false);
   const [export_, setExport] = useState(null);
@@ -218,7 +244,13 @@ export default function Reglages({ base, rafraichir }) {
 
   return (
     <>
-      <h2 className="titre-section first">Import et export</h2>
+      <h2 className="titre-section first">Apparence</h2>
+      <button className="carte ligne lien bouton-ligne" onClick={ouvrirIcones}>
+        <span className="ligne-nom">Icônes</span>
+        <span className="texte-2">{PACKS.find((p) => p.id === pack).nom} ›</span>
+      </button>
+
+      <h2 className="titre-section">Import et export</h2>
       <label className={'carte ligne lien' + (enCours ? ' occupe' : '')}>
         <span className="ligne-nom">{enCours ? 'Import en cours…' : 'Importer depuis Money Lover'}</span>
         <span aria-hidden="true">›</span>

@@ -1,5 +1,9 @@
 # CHANGELOG — Moneta
 
+## 2026-11-26 — Bloc F, étape F5 : packs d'icônes de catégories (D63, D74)
+
+- Réglages › Icônes : « Couleur plat » (par défaut), « 3D » et « Trait simple » avec aperçu ; le pack choisi vaut partout et reste après réouverture. Les données ne sont pas réécrites ; les photos de la galerie restent telles quelles. 70 images « Fluent Emoji 3D » (MIT) ajoutées dans `public/icones3d/` (2,2 Mo), sans dépendance.
+
 ## 2026-11-26 — Bloc F, étape F4 : épargne et placements (D61)
 
 - Case « Compter dans mon quotidien » par compte (comptes existants cochés, soldes inchangés ; nouveau compte décoché si son nom contient livret, assurance vie ou pocket). Total en grand, entrées et sorties, budgets, camembert, courbe, « À venir » et « Argent disponible » ne comptent que le quotidien ; onglet Comptes : bloc « Épargne et placements » avec son total et ligne « Patrimoine ». « Mettre à jour la valeur » sur la fiche d'un compte hors quotidien : écart ni dépense ni revenu, visible et supprimable dans son historique, absent de l'export. Base : nouvelle colonne sans perte ; démo : un « Livret A ».

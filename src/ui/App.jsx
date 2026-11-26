@@ -9,13 +9,15 @@ import Budgets from './Budgets.jsx';
 import Recurrentes from './Recurrentes.jsx';
 import Prets from './Prets.jsx';
 import Graphiques from './Graphiques.jsx';
-import Reglages from './Reglages.jsx';
+import Reglages, { ChoixPack } from './Reglages.jsx';
 import { useRetour } from './Commun.jsx';
 import { listerPorteMonnaie, listerOperations, masquerOperation } from '../donnees/depot.js';
 import { aujourdhui } from '../logique/dates.js';
 
 // Écrans secondaires (Graphiques depuis l'accueil, les autres depuis l'onglet Comptes), avec leur titre.
-const PAGES = { categories: 'Catégories', recurrentes: 'Opérations récurrentes', prets: 'Prêts', graphiques: 'Graphiques', reglages: 'Réglages' };
+const PAGES = { categories: 'Catégories', recurrentes: 'Opérations récurrentes', prets: 'Prêts', graphiques: 'Graphiques', reglages: 'Réglages', icones: 'Icônes' };
+// Écran ouvert depuis un autre écran secondaire : la flèche ← y ramène.
+const PARENTS = { icones: 'reglages' };
 
 const ONGLETS = {
   accueil: { titre: 'Accueil', Icone: IconeAccueil },
@@ -46,7 +48,8 @@ export default function App({ ouvrir }) {
   const [compteFiltre, setCompteFiltre] = useState(null); // « Voir ses opérations » depuis la fiche d'un compte
   const [, setVersion] = useState(0);
 
-  useRetour(page !== null, () => setPage(null));
+  const reculer = () => setPage(PARENTS[page] ?? null);
+  useRetour(page !== null, reculer);
 
   // Chaque écran s'ouvre en haut : le défilement de l'écran précédent n'est pas conservé.
   const ecran = useRef(null);
@@ -88,7 +91,8 @@ export default function App({ ouvrir }) {
   if (erreur) contenu = <p className="vide">{erreur}</p>;
   else if (!base) contenu = null;
   else if (page === 'categories') contenu = <Categories base={base} />;
-  else if (page === 'reglages') contenu = <Reglages base={base} rafraichir={rafraichir} />;
+  else if (page === 'reglages') contenu = <Reglages base={base} rafraichir={rafraichir} ouvrirIcones={() => setPage('icones')} />;
+  else if (page === 'icones') contenu = <ChoixPack />;
   else if (page === 'graphiques') contenu = <Graphiques base={base} ouvrir={(o) => setFiche(o.id)} agir={agir} />;
   else if (page === 'prets') contenu = <Prets base={base} porteMonnaie={porteMonnaie} rafraichir={rafraichir} />;
   else if (page === 'recurrentes') contenu = <Recurrentes base={base} porteMonnaie={porteMonnaie} rafraichir={rafraichir} />;
@@ -114,7 +118,7 @@ export default function App({ ouvrir }) {
       <main className="ecran" ref={ecran}>
         {page ? (
           <div className="entete">
-            <button className="retour" onClick={() => setPage(null)} aria-label="Retour">←</button>
+            <button className="retour" onClick={reculer} aria-label="Retour">←</button>
             <h1 className="titre-ecran">{PAGES[page]}</h1>
           </div>
         ) : actif === 'operations' ? null : (

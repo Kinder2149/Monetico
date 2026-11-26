@@ -648,3 +648,10 @@ section .titre-section { margin-top: 20px; }
 .ligne-budget { align-items: center; }
 .detail-graphique .titre-section:first-child { margin-top: 0; }
 .detail-graphique .carte { background: var(--fond); }
+
+/* Réglages › Icônes (D63) */
+.carte.pack { display: block; width: 100%; margin-bottom: 12px; border: 2px solid transparent; text-align: left; color: var(--texte); cursor: pointer; }
+.carte.pack.choisi { border-color: var(--principal); }
+.pack-titre { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; margin-bottom: 10px; }
+.pack-actif { color: var(--principal); font-size: 13px; }
+.pack-apercu { display: flex; justify-content: space-between; }

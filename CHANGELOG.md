@@ -1,5 +1,10 @@
 # CHANGELOG — Moneta
 
+## 2026-11-26 — Réflexion « sélection multiple et rangement des catégories » (phase 1), décision D68
+
+- Trois demandes de Kinder : sélection multiple d'opérations à modifier d'un coup ; déplacer catégories et sous-catégories ; appui long sur une catégorie pour voir et modifier ses dépenses.
+- D68 ajuste D47 : l'appui long vaut aussi sur les catégories. Aucun code.
+
 ## 2026-11-26 — Bloc E fusionné dans la branche principale
 
 - Accord écrit de Kinder (« Oui, fusionne »). Statut : en attente de sa capture.

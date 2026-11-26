@@ -31,10 +31,11 @@ function arc(debut, fin, r = 80, epaisseur = 28) {
 // Opérations derrière un graphique (D46), avec leur total, groupées par jour ; toucher = fiche (D47).
 function DetailOperations({ titre, operations, fermer, ouvrir, agir }) {
   const { entrees, sorties } = entreesSorties(operations);
+  const nombre = operations.filter((o) => !o.masquee).length; // les masquées restent listées, grisées (D60)
   return (
     <Feuille titre={titre} fermer={fermer}>
       <p className="texte-2">
-        {operations.length} opération{operations.length > 1 ? 's' : ''} · {entrees > 0 && `+ ${formaterEuros(entrees)} `}{sorties > 0 && `− ${formaterEuros(sorties)}`}
+        {nombre} opération{nombre > 1 ? 's' : ''} · {entrees > 0 && `+ ${formaterEuros(entrees)} `}{sorties > 0 && `− ${formaterEuros(sorties)}`}
       </p>
       <div className="detail-graphique">
         <ListeOperations operations={operations} vide="Aucune opération."

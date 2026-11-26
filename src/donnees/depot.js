@@ -7,15 +7,15 @@ import { etatBudget, etatPrevu, partagerDepenses } from '../logique/argent.js';
 const parNom = (a, b) => a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' });
 
 // Soldes au soir du jour `jusquau` (D41 : l'appli passe aujourd'hui, le futur n'y compte pas) ;
-// sans date, toutes les opérations comptent (solde prévu).
+// sans date, toutes les opérations comptent (solde prévu). Les opérations masquées ne comptent jamais (D60).
 export function listerPorteMonnaie(base, jusquau = '9999-12-31') {
   return base.lire(
     `SELECT p.id, p.nom, p.solde_depart AS soldeDepart,
             p.solde_depart + COALESCE((
               SELECT SUM(CASE o.type WHEN 'revenu' THEN o.montant ELSE -o.montant END)
-              FROM operation o WHERE o.porte_monnaie_id = p.id AND o.date <= :j
+              FROM operation o WHERE o.porte_monnaie_id = p.id AND o.date <= :j AND o.masquee = 0
             ), 0) + COALESCE((
-              SELECT SUM(o.montant) FROM operation o WHERE o.vers_porte_monnaie_id = p.id AND o.date <= :j
+              SELECT SUM(o.montant) FROM operation o WHERE o.vers_porte_monnaie_id = p.id AND o.date <= :j AND o.masquee = 0
             ), 0) - COALESCE((
               SELECT SUM(pr.montant) FROM pret pr WHERE pr.porte_monnaie_id = p.id AND pr.compte_solde = 1 AND pr.date <= :j
             ), 0) + COALESCE((
@@ -85,7 +85,7 @@ export function supprimerCategorie(base, id) {
 // --- Opérations ---
 
 const CHAMPS_OPERATION = `
-  o.id, o.type, o.montant, o.date, o.note,
+  o.id, o.type, o.montant, o.date, o.note, o.masquee,
   o.porte_monnaie_id AS porteMonnaieId, p.nom AS porteMonnaie,
   o.vers_porte_monnaie_id AS versPorteMonnaieId, vers.nom AS versPorteMonnaie,
   o.categorie_id AS categorieId, c.nom AS categorie, c.icone AS icone, c.parent_id AS categorieParentId, parent.nom AS categorieParent`;
@@ -117,6 +117,13 @@ export function modifierOperation(base, id, operation) {
      WHERE id = ?`, [...valeursOperation(operation), id]
   );
 }
+
+// « Masquer » ou « Réafficher » (D60). Une copie ou une nouvelle opération n'est jamais masquée.
+export function masquerOperation(base, id, masquee) {
+  base.ecrire('UPDATE operation SET masquee = ? WHERE id = ?', [masquee ? 1 : 0, id]);
+}
+
+const lireOperation = (o) => ({ ...o, masquee: o.masquee === 1 });
 
 export function supprimerOperation(base, id) {
   base.ecrire('DELETE FROM operation WHERE id = ?', [id]);
@@ -166,7 +173,7 @@ export function depensesDuBudget(base, budgetId, { debut, fin }) {
        AND (o.categorie_id IN (SELECT categorie_id FROM budget_categorie WHERE budget_id = ?)
             OR c.parent_id IN (SELECT categorie_id FROM budget_categorie WHERE budget_id = ?))
      ORDER BY o.date DESC, o.id DESC`, [budgetId, debut, fin, budgetId, budgetId]
-  ).map((o) => ({ ...o, exclue: o.exclue === 1 }));
+  ).map((o) => ({ ...lireOperation(o), exclue: o.exclue === 1 }));
 }
 
 // Exclut une dépense du calcul d'un budget, ou l'y remet.
@@ -358,7 +365,7 @@ export function depensesParCategorie(base, { debut, fin }) {
      FROM operation o
      JOIN categorie c ON c.id = o.categorie_id
      LEFT JOIN categorie parent ON parent.id = c.parent_id
-     WHERE o.type = 'depense' AND o.date >= ? AND o.date <= ?
+     WHERE o.type = 'depense' AND o.date >= ? AND o.date <= ? AND o.masquee = 0
      GROUP BY COALESCE(parent.id, c.id)
      ORDER BY montant DESC`, [debut, fin]
   );
@@ -369,7 +376,7 @@ export function soldeTotalAu(base, date) {
   return base.lire(
     `SELECT (SELECT COALESCE(SUM(solde_depart), 0) FROM porte_monnaie)
           + (SELECT COALESCE(SUM(CASE type WHEN 'revenu' THEN montant WHEN 'depense' THEN -montant ELSE 0 END), 0)
-             FROM operation WHERE date <= ?)
+             FROM operation WHERE date <= ? AND masquee = 0)
           - (SELECT COALESCE(SUM(montant), 0) FROM pret WHERE date <= ? AND compte_solde = 1)
           + (SELECT COALESCE(SUM(r.montant), 0) FROM remboursement r JOIN pret pr ON pr.id = r.pret_id
              WHERE r.date <= ? AND pr.compte_solde = 1) AS solde`, [date, date, date]
@@ -460,7 +467,8 @@ export function listerOperations(base, { porteMonnaieId = null, debut = null, fi
   if (debut) { conditions.push('o.date >= ?'); params.push(debut); }
   if (fin) { conditions.push('o.date <= ?'); params.push(fin); }
   const ou = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
-  return base.lire(`SELECT ${CHAMPS_OPERATION} ${JOINTURES_OPERATION} ${ou} ORDER BY o.date DESC, o.id DESC`, params);
+  return base.lire(`SELECT ${CHAMPS_OPERATION} ${JOINTURES_OPERATION} ${ou} ORDER BY o.date DESC, o.id DESC`, params)
+    .map(lireOperation);
 }
 
 // Le téléphone contient-il déjà des données saisies ou importées ? (restauration, critère 14.6)

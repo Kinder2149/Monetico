@@ -6,7 +6,7 @@ import { ListeCategories } from './Saisie.jsx';
 import { Pastille, ChoixIcone } from './Categories.jsx';
 import {
   formaterEuros, lireMontant, montantPourSaisie, historiqueBudget, argentDisponible, repartitionBudgets,
-  resteBudget, partagerDepenses,
+  resteBudget, partagerDepenses, estComptee,
 } from '../logique/argent.js';
 import { periodeBudget, periodesDuBudget, libellePeriode, aujourdhui, sousTitreBudget } from '../logique/dates.js';
 import {
@@ -201,7 +201,7 @@ function moisDuBudget(base, b) {
     // Comme pour la période en cours, seules les dépenses datées jusqu'à aujourd'hui sont dépensées (D52).
     return { periode, depenses: partagerDepenses(depensesDuBudget(base, b.id, periode), aujourdhui()).passees };
   });
-  const dernier = mois.map((m) => m.depenses.some((o) => !o.exclue)).lastIndexOf(true);
+  const dernier = mois.map((m) => m.depenses.some(estComptee)).lastIndexOf(true);
   return mois.slice(0, Math.max(dernier, 0) + 1);
 }
 

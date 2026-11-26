@@ -157,7 +157,7 @@ function useAppuiLong(toucher, appuiLong) {
 }
 
 // Ligne d'opération unique (D48), la même partout : Opérations, Accueil, fiche d'un budget, détail des graphiques.
-// Sans `ouvrir`, la ligne est en lecture seule ; `menu` = appui long.
+// Sans `ouvrir`, la ligne est en lecture seule ; `menu` = appui long. Exclue d'un budget ou masquée (D60) : grisée et barrée.
 export function LigneOperation({ operation: o, ouvrir, menu }) {
   const appui = useAppuiLong(() => ouvrir?.(o), menu && (() => menu(o)));
   const transfert = o.type === 'transfert';
@@ -174,7 +174,7 @@ export function LigneOperation({ operation: o, ouvrir, menu }) {
       <span className={classeMontant}>{o.type === 'revenu' ? '+ ' : o.type === 'depense' ? '− ' : ''}{formaterEuros(o.montant)}</span>
     </>
   );
-  const classe = 'ligne' + (o.exclue ? ' exclue' : '');
+  const classe = 'ligne' + (o.exclue || o.masquee ? ' exclue' : '');
   return ouvrir
     ? <button className={classe} {...appui}>{contenu}</button>
     : <div className={classe + ' lecture'}>{contenu}</div>;

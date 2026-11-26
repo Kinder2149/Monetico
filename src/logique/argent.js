@@ -66,11 +66,16 @@ export function total(porteMonnaie) {
   return porteMonnaie.reduce((somme, p) => somme + p.solde, 0);
 }
 
-// Entrées et sorties d'une liste d'opérations (les transferts ne comptent ni dans l'un ni dans l'autre).
+// Une opération masquée (D60) ou exclue d'un budget (D9) reste affichée mais n'est pas comptée.
+export const estComptee = (o) => !o.masquee && !o.exclue;
+
+// Entrées et sorties d'une liste d'opérations (les transferts ne comptent ni dans l'un ni dans l'autre,
+// les opérations masquées non plus).
 export function entreesSorties(operations) {
   let entrees = 0;
   let sorties = 0;
   for (const o of operations) {
+    if (o.masquee) continue;
     if (o.type === 'revenu') entrees += o.montant;
     else if (o.type === 'depense') sorties += o.montant;
   }
@@ -83,9 +88,9 @@ export function resumePeriode(operations) {
   return { entrees, sorties, variation: entrees - sorties };
 }
 
-// État d'un budget : dépensé (dépenses exclues non comptées), part du maximum, dépassement.
+// État d'un budget : dépensé (dépenses exclues ou masquées non comptées), part du maximum, dépassement.
 export function etatBudget(maximum, operations) {
-  const depense = operations.reduce((somme, o) => somme + (o.exclue ? 0 : o.montant), 0);
+  const depense = operations.reduce((somme, o) => somme + (estComptee(o) ? o.montant : 0), 0);
   return { depense, part: Math.min(depense / maximum, 1), depasse: depense > maximum };
 }
 
@@ -104,10 +109,10 @@ export function partagerDepenses(operations, jour) {
   };
 }
 
-// Le prévu d'un budget (D52) : son total (dépenses exclues non comptées), ce qui restera ensuite,
+// Le prévu d'un budget (D52) : son total (dépenses exclues ou masquées non comptées), ce qui restera ensuite,
 // et les deux parts de la barre (dépensé, puis prévu dans la place qui reste).
 export function etatPrevu(maximum, depense, elements) {
-  const prevu = elements.reduce((somme, o) => somme + (o.exclue ? 0 : o.montant), 0);
+  const prevu = elements.reduce((somme, o) => somme + (estComptee(o) ? o.montant : 0), 0);
   const reste = maximum - depense - prevu;
   const partDepense = Math.min(depense / maximum, 1);
   return {
@@ -145,8 +150,7 @@ export function detailOperation(o) {
 
 // Total du jour affiché dans le titre du jour : entrées − sorties ; les transferts ne comptent pas (D48).
 export function totalDuJour(operations) {
-  // Une dépense exclue d'un budget (fiche d'un budget) reste affichée mais n'est pas comptée.
-  const { entrees, sorties } = entreesSorties(operations.filter((o) => !o.exclue));
+  const { entrees, sorties } = entreesSorties(operations.filter(estComptee));
   return entrees - sorties;
 }
 

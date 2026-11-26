@@ -1,5 +1,10 @@
 # CHANGELOG — Moneta
 
+## 2026-11-26 — Bloc F, étape F3 : masquer une opération du solde (D60)
+
+- « Masquer » / « Réafficher » à l’appui long et dans la fiche : l’opération reste dans l’historique, grisée et barrée, et n’est plus comptée (soldes, entrées et sorties, budgets, graphiques ; transferts compris). Elle reste dans la sauvegarde et dans l’export ; une copie n’est jamais masquée.
+- Base : nouvelle colonne, sans perte de données ; la 11e place est laissée vide pour que les bases passées par « bloc-h » reçoivent aussi la suite.
+
 ## 2026-11-26 — Bloc F, étape F2 : catégories repliables (D59)
 
 - Choix de catégorie (saisie, récurrentes, budgets, et filtre de l’historique qui partage la même fenêtre) : sous-catégories repliées à l’ouverture sauf la sélection, flèche pour déplier, la recherche montre les résultats.

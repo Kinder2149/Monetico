@@ -30,7 +30,7 @@ function LignePrevue({ prevue: r, valider }) {
   );
 }
 
-// Appui long sur une opération : modifier, dupliquer (D46) ou supprimer (D38).
+// Appui long sur une opération : modifier, dupliquer (D46), masquer ou réafficher (D60), supprimer (D38).
 function MenuOperation({ operation: o, agir, fermer }) {
   const titre = o.type === 'transfert' ? 'Transfert' : o.categorie;
   return (
@@ -38,6 +38,7 @@ function MenuOperation({ operation: o, agir, fermer }) {
       <p className="texte-2">{[libelleJour(o.date), o.note].filter(Boolean).join(' · ')}</p>
       <button className="bouton" onClick={() => { fermer(); agir(o); }}>Modifier</button>
       <button className="bouton secondaire espace-haut" onClick={() => { fermer(); agir({ ...o, dupliquer: true }); }}>Dupliquer</button>
+      <button className="bouton secondaire espace-haut" onClick={() => { fermer(); agir({ ...o, basculerMasque: true }); }}>{o.masquee ? 'Réafficher' : 'Masquer'}</button>
       <button className="bouton danger espace-haut" onClick={() => { fermer(); agir({ ...o, aSupprimer: true }); }}>Supprimer</button>
       <button className="bouton secondaire espace-haut" onClick={fermer}>Annuler</button>
     </Feuille>
@@ -214,7 +215,7 @@ export default function Operations({ base, porteMonnaieId, ouvrir, agir, recherc
     const actuel = soldeAu(base, compteId, jour);
     const { entrees, sorties } = entreesSorties([...operations, ...prevues]);
     const soldePrevu = soldeAu(base, compteId, '9999-12-31') + entreesSorties(prevues).entrees - entreesSorties(prevues).sorties;
-    const legende = operations.length + prevues.length === 0
+    const legende = !operations.some((o) => !o.masquee) && prevues.length === 0
       ? "Rien de prévu : le solde prévu est le solde d'aujourd'hui."
       : `Aujourd'hui ${eurosSignes(actuel)} ${entrees - sorties < 0 ? '−' : '+'} à venir ${formaterEuros(Math.abs(entrees - sorties))}`;
     contenu = (
@@ -360,12 +361,13 @@ export function FicheOperation({ base, operation: o, retour, agir, rafraichir })
       titre={titreOperation(o)}
       montant={`${o.type === 'revenu' ? '+ ' : o.type === 'depense' ? '− ' : ''}${formaterEuros(o.montant)}`}
       classeMontant={o.type === 'revenu' ? 'positif' : o.type === 'depense' ? 'negatif' : ''}
-      sousTitre={`${type} · ${libelleJour(o.date)}`}
+      sousTitre={`${type} · ${libelleJour(o.date)}${o.masquee ? ' · Masquée, non comptée' : ''}`}
       infos={infos}
       actions={(
         <>
           <button className="bouton" onClick={() => agir(o)}>Modifier</button>
           <button className="bouton secondaire espace-haut" onClick={() => agir({ ...o, dupliquer: true })}>Dupliquer</button>
+          <button className="bouton secondaire espace-haut" onClick={() => agir({ ...o, basculerMasque: true })}>{o.masquee ? 'Réafficher' : 'Masquer'}</button>
           <button className="bouton lien-danger" onClick={() => agir({ ...o, aSupprimer: true })}>Supprimer</button>
         </>
       )} />

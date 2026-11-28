@@ -1,5 +1,10 @@
 # CHANGELOG — Moneta
 
+## 2026-11-28 — Évolutions et APK final : suite complète des tests (étape close)
+- Banc d'essai sur claude/bloc-i (version b309061) : 130 tests réussis sur 130, aucun rouge ; le build passe ; aucun fichier hors périmètre ; main n'a rien de plus que la branche.
+- Le banc de ce projet ne couvre que les calculs et les écrans simulés (N1) : l'écran et le téléphone sont vus à la vérification finale.
+- Graphify absent sur ce projet (R28) : signalé, non construit.
+
 ## 2026-11-28 — Blocs C et E clos, dispense de capture
 - Kinder valide sans capture (« monetico est validé je l'utilise depuis une semaine ») : blocs C et E « Close ». La dispense ne couvre pas la mission F, I et G.
 

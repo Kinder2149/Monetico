@@ -10,7 +10,7 @@ Dernière mise à jour : 2026-11-26 — bloc E fusionné dans main, en attente d
 ## STATUT — fait foi pour les statuts (lu par Pilotage et par le tableau de mission)
 
 ```
-STATUT DU PROJET : En développement
+STATUT DU PROJET : Actif
 MISSION : Bloc A — Saisie de base (étapes 1 à 6) — Close
 MISSION : Bloc B — Import (étape 7) — Close
 MISSION : Bloc C — Le reste (étapes 8 à 14) — Fusionné dans main, en attente de la capture de Kinder (R29)

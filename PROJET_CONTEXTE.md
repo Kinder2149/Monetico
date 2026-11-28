@@ -10,10 +10,17 @@ Dernière mise à jour : 2026-11-26 — bloc E fusionné dans main, en attente d
 ## STATUT — fait foi pour les statuts (lu par Pilotage et par le tableau de mission)
 
 ```
-STATUT DU PROJET : En développement
+STATUT DU PROJET : Actif
+MISSION : Évolutions et APK final (blocs F, I et G réunis) — En implémentation
+  Étape : F0 à F7 — Close — critère : section 10, « Bloc F » (tests de code ; icône et lancement Android non vus à l'écran)
+  Étape : I1 à I4 — Close — critère : section 10, « Bloc I » (130 tests réussis)
+  Étape : G0 à G3 — Close — critère : section 10, « Bloc G » (clé créée par Kinder, version 1.0.0, client Google « Moneto publication », APK signé vérifié)
+  Étape : Suite complète des tests — Planifiée — critère : section 10, G4 : l'APK s'installe et Moneta s'ouvre avec le bon nom et la bonne icône ; hors connexion l'appli fonctionne ; la connexion Google propose le compte, sans l'exiger à l'ouverture
+  Étape : Vérification finale par une sous-conversation neuve — Planifiée — critère : section 10, F8 : vérification par une autre IA, fusion sur accord écrit de Kinder, test final de Kinder avec capture
+  Étape : APK refait et documentation — Planifiée — critère : section 10, G5 : selon 3_CHANTIER §6 (vérification par une autre IA, fusion sur accord écrit de Kinder, test final de Kinder avec captures)
 MISSION : Bloc A — Saisie de base (étapes 1 à 6) — Close
 MISSION : Bloc B — Import (étape 7) — Close
-MISSION : Bloc C — Le reste (étapes 8 à 14) — Fusionné dans main, en attente de la capture de Kinder (R29)
+MISSION : Bloc C — Le reste (étapes 8 à 14, fusionné dans main, R29) — En attente de ma capture
 PHASE : 6 Implémentation
   Étape : 8 à 13 Budgets, récurrentes, prêts, graphiques, icône galerie, réglages — Close — critère : critères de la section 10 vérifiés sur le téléphone virtuel le 2026-11-04 (écart de l'étape 12 accepté, D29)
   Étape : 14 Sauvegarde Google Drive — Close — critère 1 vérifié sur le téléphone virtuel (2026-11-18) ; critères 2 à 7 : les 6 manipulations testées et validées par Kinder avec sa connexion Google (2026-11-24, sur l'APK de test du 2026-11-24) — critère : sans connexion Google l'appli fonctionne ; connecté, « Dernière sauvegarde : à l'instant » ; la sauvegarde suit chaque modification, « en attente » hors connexion, puis part seule ; restauration depuis le Drive (section 10, 7 critères)
@@ -22,16 +29,7 @@ PHASE : 6 Implémentation
   Étape : Correction du plantage de « À venir » (D56) — Codée et vérifiée (branche claude/correction-a-venir-d56, 43 tests réussis, 2026-11-18) — critère : avec au moins une récurrente à valider, l'onglet Opérations › « À venir » s'affiche (liste et solde prévu), sans écran blanc
 MISSION : Bloc E — Refonte des écrans (étapes E0 à E11) — En attente de ma capture
   Étape : E0 à E10 — Close — critère : section 10, « Bloc E » (tests de code, 78 réussis le 2026-11-26)
-  Étape : E11 Clôture — En implémentation — critère : fusion sur accord écrit de Kinder (2026-11-26) faite ; reste le test final de Kinder avec capture
-MISSION : Bloc F — Évolutions après usage (étapes F0 à F8) — En implémentation — codé le 2026-11-26 à la demande de Kinder (« enchaîner jusqu'à l'APK final »), bloc E fusionné en attente de capture (R29)
-  Étape : F0 à F7 — Close — critère : section 10, « Bloc F » (tests de code ; icône et lancement Android non vus à l'écran)
-  Étape : F8 Clôture — Planifiée — critère : vérification par une autre IA (prévue par Kinder après le 2026-11-26), fusion sur accord écrit, test final avec capture
-MISSION : Bloc I — Sélection multiple et rangement des catégories (étapes I1 à I5) — En implémentation — codé le 2026-11-26 sur la branche claude/bloc-i (empilée sur claude/bloc-f)
-  Étape : I1 à I4 — Close — critère : section 10, « Bloc I » (130 tests réussis)
-  Étape : I5 Clôture — Planifiée — critère : vérification par une autre IA, fusion sur accord écrit, test final avec capture
-MISSION : Bloc G — Livraison de l'APK final (étapes G0 à G5) — En implémentation — APK `Moneto-1.0.0.apk` fabriqué le 2026-11-26 avant les clôtures F et I, à la demande de Kinder
-  Étape : G0 à G3 — Close — critère : section 10, « Bloc G » (clé créée par Kinder, version 1.0.0, client Google « Moneto publication », APK signé vérifié)
-  Étape : G4 et G5 — Planifiée — critère : téléphone virtuel, puis test final de Kinder sur son téléphone avec captures
+  Étape : E11 Clôture — En attente de ma capture — critère : fusion sur accord écrit de Kinder (2026-11-26) faite ; reste le test final de Kinder avec capture
 MISSION : Bloc D — Version ordinateur (étape 15) — En attente (5), après l'APK final
   Étape : 15 Moneta sur PC — Planifiée — critère : voir section 10 (P9 à trancher avant)
 CAPTURE : bloc E — Opérations « Ce mois-ci », appui long sur une opération puis « Modifier », et les écrans F1 à F11 (section 10) ; bloc C — attendue de Kinder pour la fermeture (test final, R11) ; il a validé les 6 manipulations de l'étape 14 par écrit le 2026-11-24
@@ -299,6 +297,7 @@ Présentation commune des écrans (bloc E, D47 à D55) :
 | D73 | **Nom (F0)** : « **Moneto** », choisi par Kinder en connaissant le verdict « risqué » (au moins trois applis de budget du Play Store portent ce nom, une société financière aussi ; registres de marques non consultés directement). À revoir avant toute publication (P1). Identifiant `fr.kinder.moneta` inchangé (D64, D65). | 2026-11-26 |
 | D74 | **Pack d'icônes 3D** (F5) : Kinder autorise le téléchargement d'environ 70 images « Fluent Emoji 3D » de Microsoft (licence MIT) depuis `github.com/microsoft/fluentui-emoji`, intégrées à l'appli ; aucune dépendance. | 2026-11-26 |
 | D75 | **Charte et logo (F6)** : Kinder choisit la **piste C « Cap »** (bleu, solde sur bandeau, police Manrope gardée, logo « Moneto » de la maquette `rapports/maquettes-charte.html`). Elle remplace « Menthe claire » (D17, section 5), en clair et en sombre. | 2026-11-26 |
+| D76 | **Mission réunie** : blocs F, I et G forment une seule mission ; l'APK final est refait après la vérification (décision de Kinder, R69 du projet Méthode) ; remplace sur ce point l'ordre F, I, G des décisions antérieures. | 2026-11-28 |
 
 ## 7. Points ouverts (à trancher au moment indiqué)
 
@@ -311,6 +310,8 @@ Présentation commune des écrans (bloc E, D47 à D55) :
 
 Six phases, aucune ne se saute : débroussaillage → réflexion → figeage → plan → cadrage d'étape → implémentation.
 Phases 1 à 5 terminées le 2026-11-03 (critères validés). **Phase en cours : 6 — Blocs F, I et G codés et APK 1.0.0 fabriqué ; reste vérifications, fusions et tests finaux.**
+
+> Renvoi (D76) : blocs F, I et G forment une seule mission ; l'APK final est refait après la vérification.
 
 **Avancement (2026-11-26)**
 
@@ -337,6 +338,8 @@ Fabrication de l'APK final : `npm run android`, puis `gradlew clean assembleRele
 ## 9. Plan des étapes (phase 4, validé le 2026-11-03)
 
 Chaque étape produit quelque chose de visible à l'écran. Une étape à la fois, dans cet ordre.
+
+Renvoi (D76) : blocs F, I et G réunis en une seule mission ; l'APK final est refait après la vérification.
 
 **Bloc A — Saisie de base**
 

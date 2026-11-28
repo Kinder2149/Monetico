@@ -1,5 +1,8 @@
 # CHANGELOG — Moneta
 
+## 2026-11-28 — Blocs C et E clos, dispense de capture
+- Kinder valide sans capture (« monetico est validé je l'utilise depuis une semaine ») : blocs C et E « Close ». La dispense ne couvre pas la mission F, I et G.
+
 ## 2026-11-28 — Statuts à jour (chantier final, étape 1)
 - Blocs F, I et G réunis en une mission « Évolutions et APK final » (D76) ; F8, I5, G4 et G5 remplacés par 3 étapes planifiées ; l'APK final est refait après la vérification.
 - Bloc E : étape E11 « En attente de ma capture » ; Bloc C : ligne finit par « En attente de ma capture » ; projet « Actif ».

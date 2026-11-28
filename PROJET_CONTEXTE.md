@@ -20,19 +20,18 @@ MISSION : Évolutions et APK final (blocs F, I et G réunis) — En implémentat
   Étape : APK refait et documentation — Planifiée — critère : section 10, G5 : APK refait après la vérification, documents à jour, fusion sur accord écrit de Kinder, test final sur son vrai téléphone avec captures
 MISSION : Bloc A — Saisie de base (étapes 1 à 6) — Close
 MISSION : Bloc B — Import (étape 7) — Close
-MISSION : Bloc C — Le reste (étapes 8 à 14, fusionné dans main, R29) — En attente de ma capture
+MISSION : Bloc C — Le reste (étapes 8 à 14, fusionné dans main, R29) — Close (validée par Kinder le 2026-11-28 sans capture ; dispense écrite : « Monetico est validé, je l'utilise depuis une semaine »)
 PHASE : 6 Implémentation
   Étape : 8 à 13 Budgets, récurrentes, prêts, graphiques, icône galerie, réglages — Close — critère : critères de la section 10 vérifiés sur le téléphone virtuel le 2026-11-04 (écart de l'étape 12 accepté, D29)
   Étape : 14 Sauvegarde Google Drive — Close — critère 1 vérifié sur le téléphone virtuel (2026-11-18) ; critères 2 à 7 : les 6 manipulations testées et validées par Kinder avec sa connexion Google (2026-11-24, sur l'APK de test du 2026-11-24) — critère : sans connexion Google l'appli fonctionne ; connecté, « Dernière sauvegarde : à l'instant » ; la sauvegarde suit chaque modification, « en attente » hors connexion, puis part seule ; restauration depuis le Drive (section 10, 7 critères)
   Étape : Corrections après test (D34 à D41) — Codées, vérifiées dans l'aperçu — critère : section 10, « Corrections après test »
   Étape : Retouches D44, D45, D46 — Codées et fusionnées dans main (2026-11-17)
   Étape : Correction du plantage de « À venir » (D56) — Codée et vérifiée (branche claude/correction-a-venir-d56, 43 tests réussis, 2026-11-18) — critère : avec au moins une récurrente à valider, l'onglet Opérations › « À venir » s'affiche (liste et solde prévu), sans écran blanc
-MISSION : Bloc E — Refonte des écrans (étapes E0 à E11) — En attente de ma capture
+MISSION : Bloc E — Refonte des écrans (étapes E0 à E11) — Close (validée par Kinder le 2026-11-28 sans capture ; dispense écrite : « Monetico est validé, je l'utilise depuis une semaine »)
   Étape : E0 à E10 — Close — critère : section 10, « Bloc E » (tests de code, 78 réussis le 2026-11-26)
-  Étape : E11 Clôture — En attente de ma capture — critère : fusion sur accord écrit de Kinder (2026-11-26) faite ; reste le test final de Kinder avec capture
+  Étape : E11 Clôture — Close — critère : fusion sur accord écrit de Kinder (2026-11-26) faite ; test final avec capture dispensé par Kinder le 2026-11-28 (R72)
 MISSION : Bloc D — Version ordinateur (étape 15) — En attente (5), après l'APK final
   Étape : 15 Moneta sur PC — Planifiée — critère : voir section 10 (P9 à trancher avant)
-CAPTURE : bloc E — Opérations « Ce mois-ci », appui long sur une opération puis « Modifier », et les écrans F1 à F11 (section 10) ; bloc C — attendue de Kinder pour la fermeture (test final, R11) ; il a validé les 6 manipulations de l'étape 14 par écrit le 2026-11-24
 SESSIONS : aucune
 IDÉES PARQUÉES :
   - Récurrentes à la date et « Ignorer ce mois » (branche bloc-h, D66) : réflexion à ouvrir après le bloc E

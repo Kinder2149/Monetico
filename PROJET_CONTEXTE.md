@@ -3,7 +3,7 @@
 > Document de référence du projet. Toute décision figée est en section 6.
 > Ce qui n'est pas écrit ici n'est pas décidé : on demande à Kinder.
 
-Dernière mise à jour : 2026-11-26 — bloc E fusionné dans main, en attente de la capture de Kinder.
+Dernière mise à jour : 2026-11-28 — APK 1.0.0 refait et documenté (claude/bloc-i) ; fusion en attente de l'accord écrit de Kinder, puis sa capture.
 
 ---
 
@@ -11,13 +11,14 @@ Dernière mise à jour : 2026-11-26 — bloc E fusionné dans main, en attente d
 
 ```
 STATUT DU PROJET : Actif
-MISSION : Évolutions et APK final (blocs F, I et G réunis) — En implémentation
+MISSION : Évolutions et APK final (blocs F, I et G réunis) — En attente de ma capture
+CAPTURE : Moneto sur ton téléphone, APK 1.0.0 installé (accueil, puis Comptes › roue dentée › Sauvegarde, puis Réglages › À propos) — H1 : icône et nom « Moneto » ; H2 : connecté à Google, « Dernière sauvegarde : à l'instant » ; H3 : une opération saisie, « Restaurer depuis le Drive », écran « Restaurer la sauvegarde du … ? », puis Annuler ; H4 : « Version de Moneto 1.0.0 »
   Étape : F0 à F7 — Close — critère : section 10, « Bloc F » (tests de code ; icône et lancement Android non vus à l'écran)
   Étape : I1 à I4 — Close — critère : section 10, « Bloc I » (130 tests réussis)
   Étape : G0 à G3 — Close — critère : section 10, « Bloc G » (clé créée par Kinder, version 1.0.0, client Google « Moneto publication », APK signé vérifié)
   Étape : Suite complète des tests — Close — critère : 3_CHANTIER §6, C1 et C3 : le build passe ; le niveau N3 passe par le banc, tout vert ou rouges connus
   Étape : Vérification finale par une sous-conversation neuve — Close — critère : section 10, F8, I5 et G4 : vérification par une session neuve ; l'APK s'installe et Moneta s'ouvre avec le bon nom et la bonne icône, hors connexion l'appli fonctionne, la connexion Google propose le compte
-  Étape : APK refait et documentation — Planifiée — critère : section 10, G5 : APK refait après la vérification, documents à jour, fusion sur accord écrit de Kinder, test final sur son vrai téléphone avec captures
+  Étape : APK refait et documentation — Close — critère : section 10, G5 : APK refait après la vérification, documents à jour, fusion sur accord écrit de Kinder, test final sur son vrai téléphone avec captures
 MISSION : Bloc A — Saisie de base (étapes 1 à 6) — Close
 MISSION : Bloc B — Import (étape 7) — Close
 MISSION : Bloc C — Le reste (étapes 8 à 14, fusionné dans main, R29) — Close (validée par Kinder le 2026-11-28 sans capture ; dispense écrite : « Monetico est validé, je l'utilise depuis une semaine »)
@@ -75,11 +76,11 @@ jamais vers un serveur de l'éditeur.
   et la bibliothèque officielle Google de connexion (D33).
 - Projet totalement indépendant de Vault Watch (même socle, aucun code ni donnée partagés).
 
-### Organisation du code (état au 2026-11-26 : 19 modules sur 20)
+### Organisation du code (état au 2026-11-28 : 20 modules sur 20, limite atteinte)
 
 | Couche | Modules | Rôle |
 |---|---|---|
-| Interface (`src/ui/`) | App, Accueil, Operations, Saisie, Comptes, Categories, Commun, Icones, Budgets, Recurrentes, Prets, Graphiques, Reglages | Écrans, barre du bas, panneaux de saisie |
+| Interface (`src/ui/`) | App, Accueil, Operations, Saisie, Comptes, Categories, Commun, Icones, Dessins, Budgets, Recurrentes, Prets, Graphiques, Reglages | Écrans, barre du bas, panneaux de saisie ; `Dessins` = dessins des icônes de catégorie |
 | Logique (`src/logique/`) | argent, dates, importMoneyLover | Format des montants, totaux, regroupement par jour, recherche, dates, lecture de l'export Money Lover |
 | Données (`src/donnees/`) | base, depot, sauvegarde | Base sql.js conservée sur l'appareil, lectures et écritures, sauvegarde et restauration Google Drive |
 
@@ -90,7 +91,7 @@ jamais vers un serveur de l'éditeur.
 - Données conservées dans le stockage interne du téléphone (IndexedDB de l'appli).
 - Police Manrope intégrée (`public/polices/`), aucun chargement en ligne.
 - Identifiant Android de l'appli : `fr.kinder.moneta` (définitif une fois publiée).
-- Tests automatiques : `tests/` (78 tests au 2026-11-26), lancés par le banc d'essai `npm run banc` (résumé d'une page dans `rapports/`, non suivi).
+- Tests automatiques : `tests/` (130 tests au 2026-11-28), lancés par le banc d'essai `npm run banc` (résumé d'une page dans `rapports/`, non suivi).
 - Mode démonstration : adresse `?demo` dans l'aperçu ; données d'exemple en mémoire, les vraies données ne sont jamais touchées.
 - Partie Android écrite dans le projet : `GoogleDrivePlugin` (D33) et `PartagePlugin` (menu « Partager » d'Android pour l'export, D40), sans bibliothèque ajoutée.
 
@@ -100,10 +101,12 @@ jamais vers un serveur de l'éditeur.
 - L'utilisateur crée autant de porte-monnaie qu'il veut (ex. compte courant, épargne, espèces).
 - Une vue « Tous les comptes » additionne les soldes ; on peut aussi n'en afficher qu'un.
 - **Transfert** d'argent d'un porte-monnaie à un autre (ni dépense, ni revenu).
+- Comptes « dans mon quotidien » ou « épargne et placements » (D61) : seul le total du quotidien est affiché en grand ; « Patrimoine » additionne les deux ; « Mettre à jour la valeur » d'un placement (écart ni dépense ni revenu).
 
 ### 4.2 Opérations
 - Dépense ou revenu, saisi à la main : montant, catégorie, porte-monnaie, date, note.
 - Monnaie : **euro uniquement**.
+- Calculatrice à côté du champ montant (D58). Masquer une opération sans la supprimer (D60). Sélection multiple : changer catégorie, compte ou date, ou supprimer, en une fois (D69).
 
 ### 4.3 Catégories
 - Catégories et sous-catégories (deux niveaux), séparées entre dépenses et revenus.
@@ -111,6 +114,7 @@ jamais vers un serveur de l'éditeur.
   nom, icône, ajout, suppression, sous-catégories.
 - Icônes : bibliothèque d'icônes libre de droits intégrée à l'application,
   **ou** image choisie dans la galerie du téléphone.
+- Appui long sur une catégorie : voir ses opérations, déplacer (rangement, D70, D71), modifier. Catégories repliables dans le choix (D59). Trois packs d'icônes au choix dans Réglages (D63).
 
 Liste de départ (modèle) :
 
@@ -162,6 +166,7 @@ Liste de départ (modèle) :
 - Option dans les réglages : connexion Google pour sauvegarder dans le Drive de l'utilisateur.
 - Une fois connectée, **chaque changement est envoyé automatiquement** dans le Drive.
 - Hors connexion : l'envoi attend le retour du réseau, sans perte.
+- Restauration depuis le Drive sur un nouveau téléphone, avec confirmation (D31) ; bouton « Sauvegarder maintenant » (D46).
 
 ### 4.9 Import de l'historique Money Lover
 - Mission à part, à partir d'un export Money Lover fourni par Kinder.
@@ -177,6 +182,9 @@ Liste de départ (modèle) :
 - Plusieurs monnaies : non.
 - Connexion bancaire : jamais.
 - Suivi de mes propres dettes : non.
+
+### 4.12 Apparence
+- Charte « Cap » et logo « Moneto » (D75). Mode sombre : Automatique (par défaut), Clair ou Sombre, dans Réglages (D62).
 
 ## 5. Charte graphique — piste C « Cap » (D75, remplace « Menthe claire »)
 
@@ -308,11 +316,11 @@ Présentation commune des écrans (bloc E, D47 à D55) :
 ## 8. Méthode de travail
 
 Six phases, aucune ne se saute : débroussaillage → réflexion → figeage → plan → cadrage d'étape → implémentation.
-Phases 1 à 5 terminées le 2026-11-03 (critères validés). **Phase en cours : 6 — Blocs F, I et G codés et APK 1.0.0 fabriqué ; reste vérifications, fusions et tests finaux.**
+Phases 1 à 5 terminées le 2026-11-03 (critères validés). **Phase en cours : 6 — Blocs F, I et G codés et vérifiés (2026-11-28), APK 1.0.0 refait et signé. Reste : fusion sur l'accord écrit de Kinder, puis sa capture finale.**
 
 > Renvoi (D76) : blocs F, I et G forment une seule mission ; l'APK final est refait après la vérification.
 
-**Avancement (2026-11-26)**
+**Avancement (2026-11-28)**
 
 | Bloc | État |
 |---|---|
@@ -320,9 +328,9 @@ Phases 1 à 5 terminées le 2026-11-03 (critères validés). **Phase en cours : 
 | B — Import (étape 7) | **Terminé** : vérifié par une autre IA avec le vrai export (1 858 opérations, solde 649,54 €), fusionné dans la branche principale le 2026-11-03. À noter : l'import a créé des catégories proches de celles du modèle (Abonnement / Abonnements, Bar / Café/Bar). |
 | C — Le reste (étapes 8 à 14) | Codé, vérifié, fusionné dans la branche principale ; étape 14 validée par Kinder le 2026-11-24. En attente de sa capture pour la fermeture. |
 | E — Refonte des écrans (E0 à E11) | Codé. Vérification finale par une autre IA le 2026-11-26 : F1 à F11 réussis ; un défaut grave (appui long sur les listes par mois) et sept défauts moindres corrigés puis contrôlés (D67). Fusionné le 2026-11-26 avec l'accord de Kinder. Reste : son test final avec capture. |
-| F — Évolutions après usage | Codé (F0 à F7) sur la branche claude/bloc-f, ni vérifié par une autre IA ni fusionné. |
-| I — Sélection et rangement | Codé (I1 à I4) sur la branche claude/bloc-i, ni vérifié ni fusionné. |
-| G — Livraison | APK `Moneto-1.0.0.apk` signé fabriqué depuis claude/bloc-i ; reste G4 et G5. |
+| F — Évolutions après usage | Codé (F0 à F7) et vérifié par une autre IA le 2026-11-28 (`rapports/resultat-verification-f-i-g.md`) ; sur claude/bloc-i, non fusionné. |
+| I — Sélection et rangement | Codé (I1 à I4) et vérifié le 2026-11-28 ; sur claude/bloc-i, non fusionné. |
+| G — Livraison | APK `Moneto-1.0.0.apk` refait le 2026-11-28 depuis claude/bloc-i : signé avec la clé de publication (même certificat que le 2026-11-26), version 1.0.0 (code 2). G4 : 14 critères sur 15 réussis, connexion Google non vérifiée (aucun compte sur le téléphone virtuel). G5 : documents à jour. Fusion en attente de l'accord écrit de Kinder ; capture de Kinder à faire. |
 | D — Ordinateur (étape 15) | Pas commencé, après l'APK final. Avant de coder : P9. |
 
 Fabrication de l'APK final : `npm run android`, puis `gradlew clean assembleRelease` (signature réglée hors du projet, `V:DEVkeys`) ; toute nouvelle livraison augmente `versionCode`. Version de test : `npm run android`, puis `gradlew assembleDebug` dans `android/` avec le Java d'Android Studio. Téléphone virtuel : `Medium_Phone_API_36.1`.

@@ -1,5 +1,12 @@
 # CHANGELOG — Moneta
 
+## 2026-11-28 — Évolutions et APK final : APK refait et documentation (étape close)
+- APK 1.0.0 (version 2) refait depuis claude/bloc-i, signé avec la clé de publication (même certificat que l'APK du 2026-11-26, pas la clé de test). L'ancien est gardé dans `rapports/Moneto-1.0.0-avant-verification.apk`.
+- Contenu de l'appli identique à celui de l'APK du 2026-11-26 (530 fichiers comparés, aucune différence) ; version lue dans l'APK : 1.0.0. 130 tests réussis.
+- Résumé final de la mission « Évolutions et APK final » (blocs F, I et G) : calculatrice ; catégories repliables ; masquer une opération ; épargne et placements (case « dans mon quotidien », Patrimoine, mise à jour de la valeur) ; trois packs d'icônes ; charte « Cap », logo « Moneto » et mode sombre ; sélection multiple d'opérations (catégorie, compte, date, suppression en une fois) ; déplacer une catégorie avec annonce des budgets touchés.
+- Vérification finale : 14 critères sur 15 réussis. La connexion Google n'est pas vérifiée (aucun compte sur le téléphone virtuel) : à voir sur le téléphone de Kinder (capture H2).
+- Fusion non faite : elle attend l'accord écrit de Kinder. Mission en attente de sa capture.
+
 ## 2026-11-28 — Évolutions et APK final : vérification finale (étape close)
 - Sous-conversation neuve (Sonnet), aperçu et téléphone virtuel : G1 à G6, I-F1 à I-F6, installation avec nom et icône, hors connexion : 14 critères réussis sur 15, aucun échec.
 - Non vérifié : la connexion Google propose le compte (l'écran Google s'ouvre, mais le téléphone virtuel n'a aucun compte) ; à prouver par la capture H2 de Kinder sur son téléphone.

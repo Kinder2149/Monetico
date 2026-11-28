@@ -9,13 +9,15 @@ import Budgets from './Budgets.jsx';
 import Recurrentes from './Recurrentes.jsx';
 import Prets from './Prets.jsx';
 import Graphiques from './Graphiques.jsx';
-import Reglages from './Reglages.jsx';
+import Reglages, { ChoixPack } from './Reglages.jsx';
 import { useRetour } from './Commun.jsx';
-import { listerPorteMonnaie, listerOperations } from '../donnees/depot.js';
+import { listerPorteMonnaie, listerOperations, masquerOperation } from '../donnees/depot.js';
 import { aujourdhui } from '../logique/dates.js';
 
 // Écrans secondaires (Graphiques depuis l'accueil, les autres depuis l'onglet Comptes), avec leur titre.
-const PAGES = { categories: 'Catégories', recurrentes: 'Opérations récurrentes', prets: 'Prêts', graphiques: 'Graphiques', reglages: 'Réglages' };
+const PAGES = { categories: 'Catégories', recurrentes: 'Opérations récurrentes', prets: 'Prêts', graphiques: 'Graphiques', reglages: 'Réglages', icones: 'Icônes' };
+// Écran ouvert depuis un autre écran secondaire : la flèche ← y ramène.
+const PARENTS = { icones: 'reglages' };
 
 const ONGLETS = {
   accueil: { titre: 'Accueil', Icone: IconeAccueil },
@@ -46,7 +48,8 @@ export default function App({ ouvrir }) {
   const [compteFiltre, setCompteFiltre] = useState(null); // « Voir ses opérations » depuis la fiche d'un compte
   const [, setVersion] = useState(0);
 
-  useRetour(page !== null, () => setPage(null));
+  const reculer = () => setPage(PARENTS[page] ?? null);
+  useRetour(page !== null, reculer);
 
   // Chaque écran s'ouvre en haut : le défilement de l'écran précédent n'est pas conservé.
   const ecran = useRef(null);
@@ -54,6 +57,14 @@ export default function App({ ouvrir }) {
 
   // Chaque écran relit la base à l'affichage ; on redessine après chaque modification.
   const rafraichir = () => setVersion((v) => v + 1);
+
+  // Actions sur une opération (appui long ou fiche) : « Masquer » / « Réafficher » agit tout de suite (D60),
+  // les autres ouvrent le formulaire.
+  function agir(operation) {
+    if (!operation.basculerMasque) return setSaisie(operation);
+    masquerOperation(base, operation.id, !operation.masquee);
+    rafraichir();
+  }
 
   useEffect(() => {
     ouvrir().then(setBase).catch(() => setErreur("Impossible d'ouvrir les données de l'appli."));
@@ -79,19 +90,20 @@ export default function App({ ouvrir }) {
   let contenu;
   if (erreur) contenu = <p className="vide">{erreur}</p>;
   else if (!base) contenu = null;
-  else if (page === 'categories') contenu = <Categories base={base} />;
-  else if (page === 'reglages') contenu = <Reglages base={base} rafraichir={rafraichir} />;
-  else if (page === 'graphiques') contenu = <Graphiques base={base} ouvrir={(o) => setFiche(o.id)} agir={setSaisie} />;
+  else if (page === 'categories') contenu = <Categories base={base} ouvrir={(o) => setFiche(o.id)} agir={agir} rafraichir={rafraichir} />;
+  else if (page === 'reglages') contenu = <Reglages base={base} rafraichir={rafraichir} ouvrirIcones={() => setPage('icones')} />;
+  else if (page === 'icones') contenu = <ChoixPack />;
+  else if (page === 'graphiques') contenu = <Graphiques base={base} ouvrir={(o) => setFiche(o.id)} agir={agir} />;
   else if (page === 'prets') contenu = <Prets base={base} porteMonnaie={porteMonnaie} rafraichir={rafraichir} />;
   else if (page === 'recurrentes') contenu = <Recurrentes base={base} porteMonnaie={porteMonnaie} rafraichir={rafraichir} />;
   else if (actif === 'accueil') contenu = (
     <Accueil base={base} porteMonnaie={porteMonnaie} choix={choixValide} choisir={setChoix}
-      ouvrir={(o) => setFiche(o.id)} agir={setSaisie} chercher={() => { setActif('operations'); setRecherche(true); }}
+      ouvrir={(o) => setFiche(o.id)} agir={agir} chercher={() => { setActif('operations'); setRecherche(true); }}
       voirBudgets={() => changerOnglet('budgets')} voirOperations={() => changerOnglet('operations')} voirGraphiques={() => setPage('graphiques')}
       rafraichir={rafraichir} />
   );
   else if (actif === 'operations') contenu = (
-    <Operations base={base} porteMonnaieId={porteMonnaieId} ouvrir={(o) => setFiche(o.id)} agir={setSaisie} rechercheInitiale={recherche} compteInitial={compteFiltre} />
+    <Operations base={base} porteMonnaieId={porteMonnaieId} ouvrir={(o) => setFiche(o.id)} agir={agir} rafraichir={rafraichir} rechercheInitiale={recherche} compteInitial={compteFiltre} />
   );
   else if (actif === 'comptes') contenu = (
     <Comptes base={base} porteMonnaie={porteMonnaie} rafraichir={rafraichir}
@@ -99,17 +111,17 @@ export default function App({ ouvrir }) {
       ouvrirPrets={() => setPage('prets')}
       voirOperations={(id) => { changerOnglet('operations'); setCompteFiltre(id); }} />
   );
-  else contenu = <Budgets base={base} ouvrir={(o) => setFiche(o.id)} agir={setSaisie} rafraichir={rafraichir} />;
+  else contenu = <Budgets base={base} ouvrir={(o) => setFiche(o.id)} agir={agir} rafraichir={rafraichir} />;
 
   return (
     <div className="appli">
       <main className="ecran" ref={ecran}>
         {page ? (
           <div className="entete">
-            <button className="retour" onClick={() => setPage(null)} aria-label="Retour">←</button>
+            <button className="retour" onClick={reculer} aria-label="Retour">←</button>
             <h1 className="titre-ecran">{PAGES[page]}</h1>
           </div>
-        ) : actif === 'operations' ? null : (
+        ) : actif === 'operations' || actif === 'accueil' ? null : (
           <div className="entete">
             <h1 className="titre-ecran">{ONGLETS[actif].titre}</h1>
             {actif === 'comptes' && (
@@ -131,7 +143,7 @@ export default function App({ ouvrir }) {
         <Onglet id="comptes" actif={actif} choisir={changerOnglet} />
       </nav>
       {operationFiche && (
-        <FicheOperation base={base} operation={operationFiche} retour={() => setFiche(null)} agir={setSaisie} rafraichir={rafraichir} />
+        <FicheOperation base={base} operation={operationFiche} retour={() => setFiche(null)} agir={agir} rafraichir={rafraichir} />
       )}
       {saisie && (
         <Saisie base={base} porteMonnaie={porteMonnaie} rafraichir={rafraichir}

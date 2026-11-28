@@ -1,6 +1,8 @@
-﻿import { useEffect, useState } from 'react';
+﻿import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { Feuille } from './Commun.jsx';
+import { IconeCategorie, LogoMoneto } from './Icones.jsx';
+import { PACKS, lirePack, choisirPack, abonnerPack } from './dessins.js';
 import { contientDonnees, importerOperations, listerOperations } from '../donnees/depot.js';
 import * as sauvegarde from '../donnees/sauvegarde.js';
 import { lireExportMoneyLover, ecrireExportMoneyLover } from '../logique/importMoneyLover.js';
@@ -130,7 +132,7 @@ function Sauvegarde({ base }) {
   const chercherPourRestaurer = () => occuper(async () => {
     const trouvee = await sauvegarde.sauvegardeDuDrive();
     if (trouvee) setChoix({ trouvee, connexion: false });
-    else setMessage("Aucune sauvegarde Moneta dans ton Drive pour l'instant.");
+    else setMessage("Aucune sauvegarde Moneto dans ton Drive pour l'instant.");
   });
 
   const agir = (action) => {
@@ -183,14 +185,54 @@ function Sauvegarde({ base }) {
   );
 }
 
+// Réglages › Icônes (D63) : trois packs avec aperçu, un seul actif.
+const APERCU = ['shopping-cart', 'utensils', 'house', 'car', 'heart-pulse', 'gift'];
+
+const usePack = () => useSyncExternalStore(abonnerPack, lirePack, lirePack);
+
+export function ChoixPack() {
+  const actif = usePack();
+  return PACKS.map((p) => (
+    <button key={p.id} type="button" className={'carte pack' + (actif === p.id ? ' choisi' : '')}
+      aria-pressed={actif === p.id} onClick={() => choisirPack(p.id)}>
+      <span className="pack-titre">
+        <span>{p.nom}</span>
+        {actif === p.id && <span className="pack-actif">✓ Utilisé</span>}
+      </span>
+      <span className="pack-apercu">
+        {APERCU.map((cle) => (
+          <span key={cle} className="pastille ronde"><IconeCategorie nom={cle} taille={38} pack={p.id} /></span>
+        ))}
+      </span>
+    </button>
+  ));
+}
+
+// Apparence (D62) : le choix est gardé et appliqué par le script d'index.html.
+function Apparence() {
+  const [choix, setChoix] = useState(() => window.apparence.lire());
+  return (
+    <>
+      <h2 className="titre-section first">Apparence</h2>
+      <div className="bascule">
+        {[['auto', 'Automatique'], ['clair', 'Clair'], ['sombre', 'Sombre']].map(([valeur, libelle]) => (
+          <button key={valeur} type="button" className={choix === valeur ? 'actif' : ''} aria-pressed={choix === valeur}
+            onClick={() => { window.apparence.choisir(valeur); setChoix(valeur); }}>{libelle}</button>
+        ))}
+      </div>
+    </>
+  );
+}
+
 // Écran Réglages (roue dentée de l'onglet Comptes, D27) : import Money Lover, sauvegarde et version de l'appli.
-export default function Reglages({ base, rafraichir }) {
+export default function Reglages({ base, rafraichir, ouvrirIcones }) {
+  const pack = usePack();
   const [resultat, setResultat] = useState(null);
   const [enCours, setEnCours] = useState(false);
   const [export_, setExport] = useState(null);
 
   async function exporter() {
-    const nom = `Moneta - export Money Lover ${aujourdhui()}.csv`;
+    const nom = `Moneto - export Money Lover ${aujourdhui()}.csv`;
     try {
       const { texte, operations, transferts } = ecrireExportMoneyLover(listerOperations(base));
       await partagerFichier(nom, texte);
@@ -218,7 +260,13 @@ export default function Reglages({ base, rafraichir }) {
 
   return (
     <>
-      <h2 className="titre-section first">Import et export</h2>
+      <Apparence />
+      <button className="carte ligne lien bouton-ligne" onClick={ouvrirIcones}>
+        <span className="ligne-nom">Icônes</span>
+        <span className="texte-2">{PACKS.find((p) => p.id === pack).nom} ›</span>
+      </button>
+
+      <h2 className="titre-section">Import et export</h2>
       <label className={'carte ligne lien' + (enCours ? ' occupe' : '')}>
         <span className="ligne-nom">{enCours ? 'Import en cours…' : 'Importer depuis Money Lover'}</span>
         <span aria-hidden="true">›</span>
@@ -235,8 +283,9 @@ export default function Reglages({ base, rafraichir }) {
       <Sauvegarde base={base} />
 
       <h2 className="titre-section">À propos</h2>
+      <LogoMoneto />
       <div className="carte ligne lien">
-        <span className="ligne-nom">Version de Moneta</span>
+        <span className="ligne-nom">Version de Moneto</span>
         <span className="texte-2">{version}</span>
       </div>
 

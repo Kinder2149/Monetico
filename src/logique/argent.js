@@ -14,6 +14,49 @@ export function lireMontant(texte) {
   return Math.round(Number(propre) * 100);
 }
 
+// Calculatrice (D58) : un calcul avec + − × ÷ (× et ÷ d'abord) ou un montant seul.
+const SIGNES = { '+': '+', '-': '-', '−': '-', '–': '-', '*': '*', '×': '*', x: '*', X: '*', '/': '/', '÷': '/' };
+const ILLISIBLE = 'Indique un montant, par exemple 12,50.';
+const INCOMPLET = 'Calcul incomplet : termine-le, par exemple 3+2.';
+
+const nettoyer = (texte) => String(texte).replace(/[\s€]/g, '').replace(/=$/, '');
+
+// Vrai si le texte contient un calcul (un signe ailleurs qu'en tête d'un montant négatif).
+export const estUnCalcul = (texte) => /[+\-−–*×xX/÷]/.test(nettoyer(texte).slice(1)) || /^[+*×xX/÷]|=\s*$/.test(String(texte).trim());
+
+// → { centimes } (strictement positif, arrondi au centime) ou { erreur } (message à afficher).
+export function calculerMontant(texte) {
+  let reste = nettoyer(texte);
+  const termes = []; // somme finale ; × et ÷ s'appliquent au dernier terme dès leur lecture.
+  let signe = '+';
+  if (reste.startsWith('-') || reste.startsWith('−')) { signe = '-'; reste = reste.slice(1); }
+  for (;;) {
+    const nombre = reste.match(/^\d+([.,]\d{1,2})?/);
+    if (!nombre) return { erreur: reste === '' && nettoyer(texte) !== '' ? INCOMPLET : ILLISIBLE };
+    const valeur = Number(nombre[0].replace(',', '.'));
+    if (signe === '+') termes.push(valeur);
+    else if (signe === '-') termes.push(-valeur);
+    else if (signe === '*') termes[termes.length - 1] *= valeur;
+    else if (valeur === 0) return { erreur: 'Impossible de diviser par zéro.' };
+    else termes[termes.length - 1] /= valeur;
+    reste = reste.slice(nombre[0].length);
+    if (reste === '') break;
+    signe = SIGNES[reste[0]];
+    if (!signe) return { erreur: ILLISIBLE };
+    reste = reste.slice(1);
+  }
+  // Le passage par toFixed efface les poussières du calcul (1,005 × 100 = 100,4999…).
+  const centimes = Math.round(Number((termes.reduce((somme, t) => somme + t, 0) * 100).toFixed(6)));
+  if (!Number.isSafeInteger(centimes)) return { erreur: ILLISIBLE };
+  if (centimes <= 0) return { erreur: 'Le montant doit être supérieur à zéro.' };
+  return { centimes };
+}
+
+// Résultat d'un calcul tel qu'il revient dans le champ : « 5 », « 7,50 ».
+export function resultatPourSaisie(centimes) {
+  return centimes % 100 === 0 ? String(centimes / 100) : montantPourSaisie(centimes);
+}
+
 // Centimes → texte modifiable dans un champ (« 1234,5 » → « 1234,50 »).
 export function montantPourSaisie(centimes) {
   return (centimes / 100).toFixed(2).replace('.', ',');
@@ -23,11 +66,28 @@ export function total(porteMonnaie) {
   return porteMonnaie.reduce((somme, p) => somme + p.solde, 0);
 }
 
-// Entrées et sorties d'une liste d'opérations (les transferts ne comptent ni dans l'un ni dans l'autre).
+// Épargne et placements (D61) : le total en grand ne compte que les comptes « dans mon quotidien »,
+// le patrimoine additionne le quotidien et l'épargne.
+export function totauxComptes(porteMonnaie) {
+  const quotidien = total(porteMonnaie.filter((p) => p.quotidien));
+  const epargne = total(porteMonnaie.filter((p) => !p.quotidien));
+  return { quotidien, epargne, patrimoine: quotidien + epargne };
+}
+
+// Mise à jour de la valeur d'un compte (D61) : ni dépense ni revenu.
+export const estMiseAJour = (o) => o.type === 'hausse' || o.type === 'baisse';
+export const TITRE_MISE_A_JOUR = 'Mise à jour de la valeur';
+
+// Une opération masquée (D60) ou exclue d'un budget (D9) reste affichée mais n'est pas comptée.
+export const estComptee = (o) => !o.masquee && !o.exclue;
+
+// Entrées et sorties d'une liste d'opérations (les transferts ne comptent ni dans l'un ni dans l'autre,
+// les opérations masquées non plus).
 export function entreesSorties(operations) {
   let entrees = 0;
   let sorties = 0;
   for (const o of operations) {
+    if (o.masquee) continue;
     if (o.type === 'revenu') entrees += o.montant;
     else if (o.type === 'depense') sorties += o.montant;
   }
@@ -40,9 +100,9 @@ export function resumePeriode(operations) {
   return { entrees, sorties, variation: entrees - sorties };
 }
 
-// État d'un budget : dépensé (dépenses exclues non comptées), part du maximum, dépassement.
+// État d'un budget : dépensé (dépenses exclues ou masquées non comptées), part du maximum, dépassement.
 export function etatBudget(maximum, operations) {
-  const depense = operations.reduce((somme, o) => somme + (o.exclue ? 0 : o.montant), 0);
+  const depense = operations.reduce((somme, o) => somme + (estComptee(o) ? o.montant : 0), 0);
   return { depense, part: Math.min(depense / maximum, 1), depasse: depense > maximum };
 }
 
@@ -61,10 +121,10 @@ export function partagerDepenses(operations, jour) {
   };
 }
 
-// Le prévu d'un budget (D52) : son total (dépenses exclues non comptées), ce qui restera ensuite,
+// Le prévu d'un budget (D52) : son total (dépenses exclues ou masquées non comptées), ce qui restera ensuite,
 // et les deux parts de la barre (dépensé, puis prévu dans la place qui reste).
 export function etatPrevu(maximum, depense, elements) {
-  const prevu = elements.reduce((somme, o) => somme + (o.exclue ? 0 : o.montant), 0);
+  const prevu = elements.reduce((somme, o) => somme + (estComptee(o) ? o.montant : 0), 0);
   const reste = maximum - depense - prevu;
   const partDepense = Math.min(depense / maximum, 1);
   return {
@@ -92,18 +152,19 @@ export function partsCamembert(categories, nb = 6) {
 // (ou, sans note, la catégorie parente). Transfert : titre = note, sinon « Transfert » ; dessous = « A → B ».
 export function titreOperation(o) {
   if (o.type === 'transfert') return o.note || 'Transfert';
+  if (estMiseAJour(o)) return o.note || TITRE_MISE_A_JOUR;
   return o.note || o.categorie || '?';
 }
 
 export function detailOperation(o) {
   if (o.type === 'transfert') return `${o.porteMonnaie} → ${o.versPorteMonnaie}`;
+  if (estMiseAJour(o)) return o.porteMonnaie;
   return (o.note ? o.categorie : o.categorieParent) ?? '';
 }
 
 // Total du jour affiché dans le titre du jour : entrées − sorties ; les transferts ne comptent pas (D48).
 export function totalDuJour(operations) {
-  // Une dépense exclue d'un budget (fiche d'un budget) reste affichée mais n'est pas comptée.
-  const { entrees, sorties } = entreesSorties(operations.filter((o) => !o.exclue));
+  const { entrees, sorties } = entreesSorties(operations.filter(estComptee));
   return entrees - sorties;
 }
 
@@ -150,3 +211,18 @@ export function repartitionBudgets(disponible, maximums) {
   const total = maximums.reduce((a, b) => a + b, 0);
   return { total, libre: disponible - total, depasse: total > 0 && total > disponible };
 }
+
+// Sélection multiple (D69) : dépenses et revenus se cochent ; ni transfert, ni mise à jour de valeur,
+// ni récurrente à valider.
+export const selectionnable = (o) => !o.prevue && (o.type === 'depense' || o.type === 'revenu');
+
+// Type commun aux opérations cochées ('depense' ou 'revenu'), null si elles sont mélangées : la catégorie
+// ne se change que sur des dépenses seules ou des revenus seuls.
+export function typeCommun(operations) {
+  const types = new Set(operations.map((o) => o.type));
+  return types.size === 1 ? operations[0].type : null;
+}
+
+// Opérations d'une catégorie, sous-catégories comprises (D70).
+export const deLaCategorie = (operations, id) =>
+  operations.filter((o) => o.categorieId === id || o.categorieParentId === id);

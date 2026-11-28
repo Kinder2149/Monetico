@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Charte « Cap » (D75) : logo, icône et écran de lancement. -->
+<resources>
+    <color name="logo_fond">#2B45D4</color>
+    <color name="logo_trait">#FFFFFF</color>
+    <color name="logo_point">#FFC857</color>
+    <color name="lancement_fond">#F3F5FC</color>
+    <color name="lancement_texte">#101530</color>
+</resources>

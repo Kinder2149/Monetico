@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="lancement_fond">#0C0F1F</color>
+    <color name="lancement_texte">#EEF0FC</color>
+</resources>

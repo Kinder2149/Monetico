@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Feuille, Champ, Message, useRetour } from './Commun.jsx';
+import { Feuille, Champ, ChampMontant, Message, useRetour } from './Commun.jsx';
 import { Pastille } from './Categories.jsx';
-import { lireMontant, montantPourSaisie } from '../logique/argent.js';
+import { lireMontant, montantPourSaisie, calculerMontant, estUnCalcul } from '../logique/argent.js';
 import { aujourdhui } from '../logique/dates.js';
 import {
   listerCategories, creerOperation, modifierOperation, supprimerOperation, categorieHabituelle, suggestionsNotes,
@@ -12,11 +12,15 @@ const CLE_DATE = 'moneta-derniere-date';
 const derniereDate = () => { try { return localStorage.getItem(CLE_DATE) || aujourdhui(); } catch { return aujourdhui(); } };
 const retenirDate = (d) => { try { localStorage.setItem(CLE_DATE, d); } catch { /* sans effet */ } };
 
-// Choix de la catégorie en fenêtre (D44) : le champ du formulaire montre la catégorie choisie ;
-// toucher le champ ouvre une fenêtre pleine page, avec recherche, catégories et sous-catégories.
-export function FenetreCategories({ categories, choisie, prendre, fermer }) {
-  useRetour(true, fermer);
+// Recherche et liste des catégories, communes aux fenêtres de choix. Les grandes catégories sont repliées
+// à l'ouverture, sauf celles qui portent la sélection (D59) ; la recherche déplie ce qu'elle trouve.
+// `bouton(categorie, parent, nom)` dessine la ligne qui choisit.
+export function ListeCategories({ categories, choisies, bouton }) {
   const [recherche, setRecherche] = useState('');
+  const [depliees, setDepliees] = useState(() => categories
+    .filter((c) => [c, ...c.sous].some((x) => choisies.includes(x.id)))
+    .map((c) => c.id));
+  const basculer = (id) => setDepliees(depliees.includes(id) ? depliees.filter((d) => d !== id) : [...depliees, id]);
   const mot = recherche.trim().toLowerCase();
   const filtrees = categories
     .map((c) => (!mot || c.nom.toLowerCase().includes(mot)
@@ -24,35 +28,54 @@ export function FenetreCategories({ categories, choisie, prendre, fermer }) {
       : { ...c, sous: c.sous.filter((x) => x.nom.toLowerCase().includes(mot)), masquee: true }))
     .filter((c) => !c.masquee || c.sous.length > 0);
   return (
-    <div className="fenetre-plein" role="dialog" aria-label="Choisir une catégorie">
-      <div className="entete-plein">
-        <button type="button" className="retour" aria-label="Fermer" onClick={fermer}>←</button>
-        <h2>Choisir une catégorie</h2>
-      </div>
+    <>
       <label className="champ recherche">
         <span className="sr">Rechercher une catégorie</span>
         <input type="search" value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder="Rechercher" />
       </label>
       <ul className="liste-categories">
-        {filtrees.map((c) => (
-          <li key={c.id}>
-            {!c.masquee && (
-              <button type="button" className={'option' + (c.id === choisie ? ' choisie' : '')} onClick={() => prendre(c.id)}>
-                <Pastille categorie={c} />
-                <span className="ligne-nom">{c.nom}</span>
-              </button>
-            )}
-            {c.sous.map((x) => (
-              <button key={x.id} type="button" className={'option sous' + (x.id === choisie ? ' choisie' : '')}
-                onClick={() => prendre(x.id)}>
-                <Pastille categorie={x} petite />
-                <span className="ligne-nom">{c.masquee ? `${c.nom} › ${x.nom}` : x.nom}</span>
-              </button>
-            ))}
-          </li>
-        ))}
+        {filtrees.map((c) => {
+          const ouverte = mot !== '' || depliees.includes(c.id);
+          return (
+            <li key={c.id}>
+              {!c.masquee && (
+                <div className="option-categorie">
+                  {bouton(c, null, c.nom)}
+                  {!mot && c.sous.length > 0 && (
+                    <button type="button" className={'deplier' + (ouverte ? ' ouvert' : '')} aria-expanded={ouverte}
+                      aria-label={`${ouverte ? 'Replier' : 'Déplier'} ${c.nom}`} onClick={() => basculer(c.id)}>
+                      ›
+                    </button>
+                  )}
+                </div>
+              )}
+              {ouverte && c.sous.map((x) => bouton(x, c, c.masquee ? `${c.nom} › ${x.nom}` : x.nom))}
+            </li>
+          );
+        })}
         {filtrees.length === 0 && <li className="vide">Aucune catégorie ne correspond.</li>}
       </ul>
+    </>
+  );
+}
+
+// Choix de la catégorie en fenêtre (D44) : le champ du formulaire montre la catégorie choisie ;
+// toucher le champ ouvre une fenêtre pleine page, avec recherche, catégories et sous-catégories.
+export function FenetreCategories({ categories, choisie, prendre, fermer }) {
+  useRetour(true, fermer);
+  return (
+    <div className="fenetre-plein" role="dialog" aria-label="Choisir une catégorie">
+      <div className="entete-plein">
+        <button type="button" className="retour" aria-label="Fermer" onClick={fermer}>←</button>
+        <h2>Choisir une catégorie</h2>
+      </div>
+      <ListeCategories categories={categories} choisies={[choisie]} bouton={(c, parent, nom) => (
+        <button key={c.id} type="button" className={'option' + (parent ? ' sous' : '') + (c.id === choisie ? ' choisie' : '')}
+          onClick={() => prendre(c.id)}>
+          <Pastille categorie={c} petite={Boolean(parent)} />
+          <span className="ligne-nom">{nom}</span>
+        </button>
+      )} />
     </div>
   );
 }
@@ -145,9 +168,10 @@ export default function Saisie({ base, porteMonnaie, operation: recue, porteMonn
 
   function enregistrer(e) {
     e.preventDefault();
-    const centimes = lireMontant(montant);
+    // Un calcul resté dans le champ est effectué à l'enregistrement (D58).
+    const { centimes, erreur } = calculerMontant(montant);
     const transfert = type === 'transfert';
-    if (centimes === null || centimes <= 0) return setMessage('Indique un montant, par exemple 12,50.');
+    if (erreur) return setMessage(estUnCalcul(montant) ? erreur : 'Indique un montant, par exemple 12,50.');
     if (!transfert && !categorieId) return setMessage('Choisis une catégorie.');
     if (transfert && (!versId || versId === porteMonnaieId)) return setMessage('Choisis deux comptes différents.');
     if (!date) return setMessage('Choisis une date.');
@@ -191,8 +215,8 @@ export default function Saisie({ base, porteMonnaie, operation: recue, porteMonn
             className={type === 'transfert' ? 'actif' : ''} onClick={() => changerType('transfert')}>Transfert</button>
         </div>
 
-        <Champ libelle="Montant (€)" value={montant} onChange={(e) => setMontant(e.target.value)}
-          inputMode="decimal" placeholder="0,00" className="montant-saisie" autoFocus={!operation && !duplication} />
+        <ChampMontant libelle="Montant (€)" valeur={montant} changer={setMontant} signaler={setMessage}
+          autoFocus={!operation && !duplication} />
 
         {type === 'transfert' ? (
           <>

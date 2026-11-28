@@ -1,5 +1,87 @@
 # CHANGELOG — Moneta
 
+## 2026-11-28 — Mission « Évolutions et APK final » close et fusionnée
+- Validation et accord de fusion de Kinder : « Je valide j'ai utilisé sur téléphone, connexion google sans problème, clôture et fusionne ». Connexion Google (capture H2) prouvée par son usage, sans capture (dispense).
+
+## 2026-11-28 — Évolutions et APK final : APK refait et documentation (étape close)
+- APK 1.0.0 (version 2) refait depuis claude/bloc-i, signé avec la clé de publication (même certificat que l'APK du 2026-11-26, pas la clé de test). L'ancien est gardé dans `rapports/Moneto-1.0.0-avant-verification.apk`.
+- Contenu de l'appli identique à celui de l'APK du 2026-11-26 (504 fichiers de contenu comparés, aucune différence, contrôlé par la session mère) ; version lue dans l'APK : 1.0.0. 130 tests réussis.
+- Résumé final de la mission « Évolutions et APK final » (blocs F, I et G) : calculatrice ; catégories repliables ; masquer une opération ; épargne et placements (case « dans mon quotidien », Patrimoine, mise à jour de la valeur) ; trois packs d'icônes ; charte « Cap », logo « Moneto » et mode sombre ; sélection multiple d'opérations (catégorie, compte, date, suppression en une fois) ; déplacer une catégorie avec annonce des budgets touchés.
+- Vérification finale : 14 critères sur 15 réussis. La connexion Google n'est pas vérifiée (aucun compte sur le téléphone virtuel) : à voir sur le téléphone de Kinder (capture H2).
+- Fusion non faite : elle attend l'accord écrit de Kinder. Mission en attente de sa capture.
+- Étape réalisée sur Haiku au lieu de Sonnet (le mod « aiguilleur », encore actif sur ce poste, a changé le modèle) ; signature, contenu de l'APK et documents relus par la session mère.
+
+## 2026-11-28 — Évolutions et APK final : vérification finale (étape close)
+- Sous-conversation neuve (Sonnet), aperçu et téléphone virtuel : G1 à G6, I-F1 à I-F6, installation avec nom et icône, hors connexion : 14 critères réussis sur 15, aucun échec.
+- Non vérifié : la connexion Google propose le compte (l'écran Google s'ouvre, mais le téléphone virtuel n'a aucun compte) ; à prouver par la capture H2 de Kinder sur son téléphone.
+- Défauts de visuel non bloquants, pour la clôture : bande de l'heure d'une autre couleur que le bandeau (aperçu et mode forcé) ; onglet de mois coupé ; opération masquée très pâle en clair ; packs « Couleur plat » et « 3D » presque identiques ; flèche aussi sur les catégories sans sous-catégorie ; grand vide autour de la flèche retour, jauge hors de la carte ; titre « Aujourd'hui » redondant.
+
+## 2026-11-28 — Évolutions et APK final : suite complète des tests (étape close)
+- Banc d'essai sur claude/bloc-i (version b309061) : 130 tests réussis sur 130, aucun rouge ; le build passe ; aucun fichier hors périmètre ; main n'a rien de plus que la branche.
+- Le banc de ce projet ne couvre que les calculs et les écrans simulés (N1) : l'écran et le téléphone sont vus à la vérification finale.
+- Graphify absent sur ce projet (R28) : signalé, non construit.
+
+## 2026-11-28 — Blocs C et E clos, dispense de capture
+- Kinder valide sans capture (« monetico est validé je l'utilise depuis une semaine ») : blocs C et E « Close ». La dispense ne couvre pas la mission F, I et G.
+
+## 2026-11-28 — Statuts à jour (chantier final, étape 1)
+- Blocs F, I et G réunis en une mission « Évolutions et APK final » (D76) ; F8, I5, G4 et G5 remplacés par 3 étapes planifiées ; l'APK final est refait après la vérification.
+- Bloc E : étape E11 « En attente de ma capture » ; Bloc C : ligne finit par « En attente de ma capture » ; projet « Actif ».
+
+## 2026-11-26 — Bloc G : APK final 1.0.0 fabriqué (phase 6)
+
+- Nom « Moneto » (D73), charte « Cap » (D75). Clé de signature créée par Kinder ; client Android « Moneto publication » créé dans le projet Google, à la demande de Kinder.
+- `Moneto-1.0.0.apk` : signé avec la clé de publication, version 1.0.0 (code 2), 130 tests réussis. Fabriqué depuis la branche claude/bloc-i.
+- Pas encore fait : vérifications par une autre IA (F8, I5, G4), installation sur un téléphone, connexion Drive avec cet APK, fusions.
+- À noter pour la clôture : l'export ne dit pas qu'une opération est masquée ; après un déplacement, une ligne importée vraiment nouvelle recrée la catégorie à sa place d'origine ; case « quotidien » décochée d'office d'après le nom (livret, assurance vie, pocket) ; F3 d'abord réalisée sur Sonnet puis relue sur Opus.
+
+## 2026-11-26 — Bloc I, étape I4 : déplacer une catégorie (D71)
+
+- « Déplacer » (appui long) : vers une autre grande catégorie du même type (ordre alphabétique) ou « Aucune ». Une catégorie déplacée emmène ses sous-catégories, côte à côte sous la destination ; un budget qui la suivait suit aussi ses anciennes sous-catégories (mêmes dépenses). Message avant confirmation (regroupement, budgets dont le contenu change) ; refus si un nom existe déjà sous la destination. Base inchangée.
+- Import : une opération déjà présente est reconnue au nom de sa catégorie, plus à son rangement (réimport sans doublon après déplacement) ; la catégorie n'est créée que pour une opération ajoutée. 8 tests ajoutés ; aperçu vérifié, pas sur téléphone.
+
+## 2026-11-26 — Bloc I, étape I3 : opérations d'une catégorie (D68, D70)
+
+- Catégories : l'appui long sur une catégorie ou sous-catégorie propose « Voir ses opérations » et « Modifier » (« Déplacer » : préparé, affiché à l'étape I4) ; le simple toucher ne change pas.
+- « Voir ses opérations » : page pleine, tous comptes et tout l'historique, sous-catégories comprises, total sans les masquées, « Tout sélectionner » et actions groupées. 3 tests ajoutés ; aperçu vérifié, pas sur téléphone.
+
+## 2026-11-26 — Bloc I, étape I2 : actions groupées (D69)
+
+- Barre de sélection : Catégorie (dépenses seules ou revenus seuls, sinon message), Compte, Date, Supprimer (confirmation avec le nombre). Seules les cochées changent, en un seul enregistrement ; montants, notes et exclusions de budget inchangés. 7 tests ajoutés.
+
+## 2026-11-26 — Bloc I, étape I1 : sélection d'opérations (D69)
+
+- Onglet Opérations : appui long, « Sélectionner », cases à cocher et barre en bas (nombre, « Annuler », retour du téléphone). Transferts, mises à jour de valeur et récurrentes à valider ne se cochent pas ; changer de mois, de recherche ou de filtre quitte la sélection. Accueil et fiches inchangés. Composants réutilisables ; aperçu vérifié, pas sur téléphone.
+
+## 2026-11-26 — Bloc F, étape F7 (seconde moitié) : charte « Cap », logo et nom « Moneto » (D62, D73, D75)
+
+- Couleurs « Cap » en clair et en sombre (remplacent « Menthe claire » et le sombre provisoire) ; solde de l'accueil sur bandeau, boutons ronds, ordre de l'accueil inchangé. Logo « Moneto » en tracés (bandeau, Réglages › À propos), nouvelle icône d'appli et écran de lancement clair et sombre en vecteurs (les anciennes images sont retirées). Nom « Moneto » partout où il se lit, export compris. Inchangés : identifiant, fichier de sauvegarde Drive, données gardées sur le téléphone, import. 112 tests réussis, aperçu vérifié ; la partie Android (icône, lancement) n'est pas encore assemblée ni vue sur téléphone.
+
+## 2026-11-26 — Bloc F, étape F5 : packs d'icônes de catégories (D63, D74)
+
+- Réglages › Icônes : « Couleur plat » (par défaut), « 3D » et « Trait simple » avec aperçu ; le pack choisi vaut partout et reste après réouverture. Les données ne sont pas réécrites ; les photos de la galerie restent telles quelles. 70 images « Fluent Emoji 3D » (MIT) ajoutées dans `public/icones3d/` (2,2 Mo), sans dépendance.
+
+## 2026-11-26 — Bloc F, étape F7 (première moitié) : mécanisme du mode sombre (D62)
+
+- Réglages › Apparence : Automatique (par défaut, suit le téléphone), Clair, Sombre ; choix gardé et posé avant le premier affichage ; barre d'état accordée. Toutes les couleurs de l'appli sont nommées par rôle et écrites en tête de `style.css` ; le clair ne change pas, le sombre est provisoire (en attendant la charte, D64). Écran non encore vérifié.
+
+## 2026-11-26 — Bloc F, étape F4 : épargne et placements (D61)
+
+- Case « Compter dans mon quotidien » par compte (comptes existants cochés, soldes inchangés ; nouveau compte décoché si son nom contient livret, assurance vie ou pocket). Total en grand, entrées et sorties, budgets, camembert, courbe, « À venir » et « Argent disponible » ne comptent que le quotidien ; onglet Comptes : bloc « Épargne et placements » avec son total et ligne « Patrimoine ». « Mettre à jour la valeur » sur la fiche d'un compte hors quotidien : écart ni dépense ni revenu, visible et supprimable dans son historique, absent de l'export. Base : nouvelle colonne sans perte ; démo : un « Livret A ».
+
+## 2026-11-26 — Bloc F, étape F3 : masquer une opération du solde (D60)
+
+- « Masquer » / « Réafficher » à l’appui long et dans la fiche : l’opération reste dans l’historique, grisée et barrée, et n’est plus comptée (soldes, entrées et sorties, budgets, graphiques ; transferts compris). Elle reste dans la sauvegarde et dans l’export ; une copie n’est jamais masquée.
+- Base : nouvelle colonne, sans perte de données ; la 11e place est laissée vide pour que les bases passées par « bloc-h » reçoivent aussi la suite.
+
+## 2026-11-26 — Bloc F, étape F2 : catégories repliables (D59)
+
+- Choix de catégorie (saisie, récurrentes, budgets, et filtre de l’historique qui partage la même fenêtre) : sous-catégories repliées à l’ouverture sauf la sélection, flèche pour déplier, la recherche montre les résultats.
+
+## 2026-11-26 — Bloc F, étape F1 : calculatrice (D58)
+
+- Bouton calculatrice à droite du montant (opérations et récurrentes) ; un calcul tapé dans le champ est remplacé par son résultat, arrondi au centime ; résultat nul, négatif ou incomplet refusé avec un message. Clavier du téléphone changé pour offrir les signes (non vérifié sur téléphone).
+
 ## 2026-11-26 — Bloc I : Plan prêt
 
 - Plan I1 à I5 et critères validés par Kinder (« je valide »). Ordre : bloc F, bloc I, bloc G (APK final), puis bloc D (PC). Aucun code.

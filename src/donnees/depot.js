@@ -7,15 +7,17 @@ import { etatBudget, etatPrevu, partagerDepenses } from '../logique/argent.js';
 const parNom = (a, b) => a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' });
 
 // Soldes au soir du jour `jusquau` (D41 : l'appli passe aujourd'hui, le futur n'y compte pas) ;
-// sans date, toutes les opérations comptent (solde prévu).
+// sans date, toutes les opérations comptent (solde prévu). Les opérations masquées ne comptent jamais (D60).
+// `quotidien` (D61) : vrai si le compte compte dans mon quotidien, faux pour l'épargne et les placements.
+// Une mise à jour de la valeur (« hausse » ou « baisse ») change le solde du compte, sans être ni revenu ni dépense.
 export function listerPorteMonnaie(base, jusquau = '9999-12-31') {
   return base.lire(
-    `SELECT p.id, p.nom, p.solde_depart AS soldeDepart,
+    `SELECT p.id, p.nom, p.solde_depart AS soldeDepart, p.quotidien,
             p.solde_depart + COALESCE((
-              SELECT SUM(CASE o.type WHEN 'revenu' THEN o.montant ELSE -o.montant END)
-              FROM operation o WHERE o.porte_monnaie_id = p.id AND o.date <= :j
+              SELECT SUM(CASE o.type WHEN 'revenu' THEN o.montant WHEN 'hausse' THEN o.montant ELSE -o.montant END)
+              FROM operation o WHERE o.porte_monnaie_id = p.id AND o.date <= :j AND o.masquee = 0
             ), 0) + COALESCE((
-              SELECT SUM(o.montant) FROM operation o WHERE o.vers_porte_monnaie_id = p.id AND o.date <= :j
+              SELECT SUM(o.montant) FROM operation o WHERE o.vers_porte_monnaie_id = p.id AND o.date <= :j AND o.masquee = 0
             ), 0) - COALESCE((
               SELECT SUM(pr.montant) FROM pret pr WHERE pr.porte_monnaie_id = p.id AND pr.compte_solde = 1 AND pr.date <= :j
             ), 0) + COALESCE((
@@ -23,15 +25,36 @@ export function listerPorteMonnaie(base, jusquau = '9999-12-31') {
               WHERE r.porte_monnaie_id = p.id AND pr.compte_solde = 1 AND r.date <= :j
             ), 0) AS solde
      FROM porte_monnaie p`, { ':j': jusquau }
-  ).sort(parNom);
+  ).map((p) => ({ ...p, quotidien: p.quotidien === 1 })).sort(parNom);
 }
 
-export function creerPorteMonnaie(base, { nom, soldeDepart }) {
-  return base.ecrire('INSERT INTO porte_monnaie (nom, solde_depart) VALUES (?, ?)', [nom, soldeDepart]);
+// Sans `quotidien`, un compte compte dans mon quotidien (import, comptes d'avant D61).
+export function creerPorteMonnaie(base, { nom, soldeDepart, quotidien = true }) {
+  return base.ecrire('INSERT INTO porte_monnaie (nom, solde_depart, quotidien) VALUES (?, ?, ?)', [nom, soldeDepart, quotidien ? 1 : 0]);
 }
 
-export function modifierPorteMonnaie(base, id, { nom, soldeDepart }) {
-  base.ecrire('UPDATE porte_monnaie SET nom = ?, solde_depart = ? WHERE id = ?', [nom, soldeDepart, id]);
+export function modifierPorteMonnaie(base, id, { nom, soldeDepart, quotidien = true }) {
+  base.ecrire('UPDATE porte_monnaie SET nom = ?, solde_depart = ?, quotidien = ? WHERE id = ?', [nom, soldeDepart, quotidien ? 1 : 0, id]);
+}
+
+// Case proposée pour un nouveau compte (D61) : décochée pour un livret, une assurance vie ou une pocket,
+// reconnus à leur nom (l'appli n'a pas de type de compte ni de notion de banque).
+export function quotidienParDefaut(nom) {
+  const simple = (nom ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  return !/livret|assurance[\s-]*vie|pocket/.test(simple);
+}
+
+// « Mettre à jour la valeur » (D61) : l'écart entre la nouvelle valeur et le solde du jour `date` devient
+// une opération « hausse » ou « baisse », visible dans l'historique du compte et supprimable.
+// Elle n'est ni dépense ni revenu, et ne compte dans aucun budget. Aucun écart : rien n'est créé (null).
+export function mettreAJourValeur(base, porteMonnaieId, valeur, date) {
+  const compte = listerPorteMonnaie(base, date).find((p) => p.id === porteMonnaieId);
+  const ecart = valeur - compte.solde;
+  if (ecart === 0) return null;
+  return base.ecrire(
+    `INSERT INTO operation (type, montant, porte_monnaie_id, date, note) VALUES (?, ?, ?, ?, '')`,
+    [ecart > 0 ? 'hausse' : 'baisse', Math.abs(ecart), porteMonnaieId, date]
+  );
 }
 
 // Un porte-monnaie qui contient des opérations ne peut pas être supprimé (D22).
@@ -82,10 +105,81 @@ export function supprimerCategorie(base, id) {
   base.ecrire('DELETE FROM categorie WHERE id = ?', [id]);
 }
 
+// --- Rangement des catégories (D71) ---
+// Deux niveaux seulement (D5) : la catégorie déplacée et ses sous-catégories vont côte à côte sous la destination.
+// Un budget qui suivait la catégorie déplacée suit aussi ses anciennes sous-catégories : il compte les mêmes dépenses.
+
+// Destinations possibles, par ordre alphabétique : les autres grandes catégories du même type (sauf le parent actuel).
+// `aucune` : la catégorie peut devenir grande catégorie (c'est une sous-catégorie).
+export function destinationsDeplacement(base, categorie) {
+  return {
+    aucune: categorie.parentId !== null,
+    categories: listerCategories(base, categorie.type).filter((c) => c.id !== categorie.id && c.id !== categorie.parentId),
+  };
+}
+
+// Ce que le déplacement de `id` vers `versId` (null = « Aucune ») changerait, sans rien changer :
+// { erreur } si c'est impossible, sinon { categorie, vers, deplacees, budgets } (budgets dont le contenu change, nommés).
+export function apercuDeplacement(base, id, versId) {
+  const toutes = base.lire('SELECT id, nom, type, parent_id AS parentId FROM categorie');
+  const parId = new Map(toutes.map((c) => [c.id, c]));
+  const categorie = parId.get(id);
+  const vers = versId === null ? null : parId.get(versId);
+  if (!categorie) return { erreur: "Cette catégorie n'existe plus." };
+  if (vers && (vers.type !== categorie.type || vers.parentId !== null || vers.id === id)) {
+    return { erreur: 'Cette destination ne convient pas.' };
+  }
+  const sous = toutes.filter((c) => c.parentId === id).sort(parNom);
+  if (!vers && (categorie.parentId === null || sous.length)) return { erreur: 'Cette catégorie est déjà une grande catégorie.' };
+  if (vers && categorie.parentId === vers.id) return { erreur: `« ${categorie.nom} » est déjà rangée sous « ${vers.nom} ».` };
+
+  // Noms en double sous la destination (ou parmi les grandes catégories pour « Aucune ») : refus.
+  const deplacees = [categorie, ...sous];
+  const voisines = toutes.filter((c) => c.type === categorie.type && c.parentId === (vers?.id ?? null) && c.id !== id);
+  const vus = new Map(voisines.map((c) => [cleNom(c.nom), c.nom]));
+  for (const c of deplacees) {
+    if (vus.has(cleNom(c.nom))) {
+      return {
+        erreur: vers
+          ? `« ${vers.nom} » a déjà une sous-catégorie « ${vus.get(cleNom(c.nom))} » : renomme l'une des deux avant de déplacer.`
+          : `Il existe déjà une grande catégorie « ${vus.get(cleNom(c.nom))} » : renomme l'une des deux avant de déplacer.`,
+      };
+    }
+    vus.set(cleNom(c.nom), c.nom);
+  }
+
+  // Catégories comptées par chaque budget (une catégorie suivie inclut ses sous-catégories), avant et après.
+  const ids = new Set(deplacees.map((c) => c.id));
+  const parentApres = (c) => (ids.has(c.id) ? (vers?.id ?? null) : c.parentId);
+  const comptees = (liens, parent) => new Set(toutes.filter((c) => liens.includes(c.id) || liens.includes(parent(c))).map((c) => c.id));
+  const budgets = listerBudgets(base).filter((b) => {
+    const avant = comptees(b.categorieIds, (c) => c.parentId);
+    const liensApres = b.categorieIds.includes(id) ? [...b.categorieIds, ...sous.map((s) => s.id)] : b.categorieIds;
+    const apres = comptees(liensApres, parentApres);
+    return avant.size !== apres.size || [...avant].some((c) => !apres.has(c));
+  }).map((b) => b.nom);
+  return { categorie, vers, deplacees, budgets };
+}
+
+// Déplace la catégorie `id` sous `versId` (null = elle devient grande catégorie), en une seule fois.
+// Opérations, récurrentes et exclusions gardent leur catégorie. Lève une erreur (message) si c'est impossible.
+export function deplacerCategorie(base, id, versId) {
+  base.lot(() => {
+    const apercu = apercuDeplacement(base, id, versId);
+    if (apercu.erreur) throw new Error(apercu.erreur);
+    const sous = apercu.deplacees.slice(1).map((c) => c.id);
+    for (const { budgetId } of base.lire('SELECT budget_id AS budgetId FROM budget_categorie WHERE categorie_id = ?', [id])) {
+      for (const s of sous) base.ecrire('INSERT OR IGNORE INTO budget_categorie (budget_id, categorie_id) VALUES (?, ?)', [budgetId, s]);
+    }
+    base.ecrire('UPDATE categorie SET parent_id = ? WHERE parent_id = ?', [versId, id]);
+    base.ecrire('UPDATE categorie SET parent_id = ? WHERE id = ?', [versId, id]);
+  });
+}
+
 // --- Opérations ---
 
 const CHAMPS_OPERATION = `
-  o.id, o.type, o.montant, o.date, o.note,
+  o.id, o.type, o.montant, o.date, o.note, o.masquee,
   o.porte_monnaie_id AS porteMonnaieId, p.nom AS porteMonnaie,
   o.vers_porte_monnaie_id AS versPorteMonnaieId, vers.nom AS versPorteMonnaie,
   o.categorie_id AS categorieId, c.nom AS categorie, c.icone AS icone, c.parent_id AS categorieParentId, parent.nom AS categorieParent`;
@@ -118,8 +212,45 @@ export function modifierOperation(base, id, operation) {
   );
 }
 
+// « Masquer » ou « Réafficher » (D60). Une copie ou une nouvelle opération n'est jamais masquée.
+export function masquerOperation(base, id, masquee) {
+  base.ecrire('UPDATE operation SET masquee = ? WHERE id = ?', [masquee ? 1 : 0, id]);
+}
+
+const lireOperation = (o) => ({ ...o, masquee: o.masquee === 1 });
+
 export function supprimerOperation(base, id) {
   base.ecrire('DELETE FROM operation WHERE id = ?', [id]);
+}
+
+// --- Actions groupées (D69) ---
+// Dépenses et revenus seulement ; tout ou rien, avec un seul enregistrement (donc une seule sauvegarde).
+
+const GROUPABLE = "id = ? AND type IN ('depense', 'revenu')";
+
+// Change la catégorie, le compte et/ou la date des opérations `ids` ; ce qui n'est pas fourni ne bouge pas.
+// La catégorie doit être du même type (dépense ou revenu) que toutes les opérations, sinon rien ne change.
+export function modifierOperations(base, ids, { categorieId, porteMonnaieId, date }) {
+  const champs = Object.entries({ categorie_id: categorieId, porte_monnaie_id: porteMonnaieId, date })
+    .filter(([, valeur]) => valeur !== undefined);
+  if (champs.length === 0 || ids.length === 0) return;
+  base.lot(() => {
+    const type = categorieId === undefined ? null : base.lire('SELECT type FROM categorie WHERE id = ?', [categorieId])[0]?.type;
+    for (const id of ids) {
+      if (categorieId !== undefined && base.lire(`SELECT 1 FROM operation WHERE ${GROUPABLE} AND type <> ?`, [id, type ?? '']).length) {
+        throw new Error("La catégorie ne correspond pas au type de l'opération.");
+      }
+      base.ecrire(`UPDATE operation SET ${champs.map(([champ]) => `${champ} = ?`).join(', ')} WHERE ${GROUPABLE}`,
+        [...champs.map(([, valeur]) => valeur), id]);
+    }
+  });
+}
+
+export function supprimerOperations(base, ids) {
+  if (ids.length === 0) return;
+  base.lot(() => {
+    for (const id of ids) base.ecrire(`DELETE FROM operation WHERE ${GROUPABLE}`, [id]);
+  });
 }
 
 // --- Budgets (D9) ---
@@ -157,16 +288,17 @@ export function supprimerBudget(base, id) {
 }
 
 // Dépenses de la période dans les catégories du budget (et leurs sous-catégories), avec `exclue`.
+// Seules les dépenses des comptes « dans mon quotidien » comptent (D61).
 export function depensesDuBudget(base, budgetId, { debut, fin }) {
   return base.lire(
     `SELECT ${CHAMPS_OPERATION},
             EXISTS (SELECT 1 FROM budget_exclusion e WHERE e.budget_id = ? AND e.operation_id = o.id) AS exclue
      ${JOINTURES_OPERATION}
-     WHERE o.type = 'depense' AND o.date >= ? AND o.date <= ?
+     WHERE o.type = 'depense' AND o.date >= ? AND o.date <= ? AND p.quotidien = 1
        AND (o.categorie_id IN (SELECT categorie_id FROM budget_categorie WHERE budget_id = ?)
             OR c.parent_id IN (SELECT categorie_id FROM budget_categorie WHERE budget_id = ?))
      ORDER BY o.date DESC, o.id DESC`, [budgetId, debut, fin, budgetId, budgetId]
-  ).map((o) => ({ ...o, exclue: o.exclue === 1 }));
+  ).map((o) => ({ ...lireOperation(o), exclue: o.exclue === 1 }));
 }
 
 // Exclut une dépense du calcul d'un budget, ou l'y remet.
@@ -179,7 +311,7 @@ export function exclureDuBudget(base, budgetId, operationId, exclue) {
 // Récurrentes de dépense des catégories du budget (sous-catégories comprises), pas encore validées pour le mois
 // de leur date prévue, et dont cette date tombe dans la période — même si elle est déjà passée (D52).
 export function recurrentesDuBudget(base, budget, periode) {
-  const suivie = (r) => r.type === 'depense'
+  const suivie = (r) => r.type === 'depense' && r.quotidien
     && (budget.categorieIds.includes(r.categorieId) || budget.categorieIds.includes(r.categorieParentId));
   const aValider = new Map(); // mois → identifiants pas encore validés
   const estAValider = (id, mois) => {
@@ -252,13 +384,13 @@ export function listerRecurrentes(base) {
     `SELECT r.id, r.type, r.montant, r.jour, r.note,
             r.categorie_id AS categorieId, c.nom AS categorie, c.icone AS icone, c.parent_id AS categorieParentId,
             parent.nom AS categorieParent,
-            r.porte_monnaie_id AS porteMonnaieId, p.nom AS porteMonnaie
+            r.porte_monnaie_id AS porteMonnaieId, p.nom AS porteMonnaie, p.quotidien = 1 AS quotidien
      FROM recurrente r
      JOIN categorie c ON c.id = r.categorie_id
      LEFT JOIN categorie parent ON parent.id = c.parent_id
      JOIN porte_monnaie p ON p.id = r.porte_monnaie_id
      ORDER BY r.jour, c.nom`
-  );
+  ).map((r) => ({ ...r, quotidien: r.quotidien === 1 }));
 }
 
 const valeursRecurrente = ({ type, montant, categorieId, porteMonnaieId, jour, note = '' }) =>
@@ -351,6 +483,7 @@ export function supprimerRemboursement(base, id) {
 // --- Graphiques (D11) ---
 
 // Dépenses de la période par catégorie (une sous-catégorie compte dans sa catégorie), les plus grosses d'abord.
+// Comptes « dans mon quotidien » seulement (D61).
 export function depensesParCategorie(base, { debut, fin }) {
   return base.lire(
     `SELECT COALESCE(parent.id, c.id) AS id, COALESCE(parent.nom, c.nom) AS nom,
@@ -358,22 +491,17 @@ export function depensesParCategorie(base, { debut, fin }) {
      FROM operation o
      JOIN categorie c ON c.id = o.categorie_id
      LEFT JOIN categorie parent ON parent.id = c.parent_id
-     WHERE o.type = 'depense' AND o.date >= ? AND o.date <= ?
+     JOIN porte_monnaie p ON p.id = o.porte_monnaie_id
+     WHERE o.type = 'depense' AND o.date >= ? AND o.date <= ? AND o.masquee = 0 AND p.quotidien = 1
      GROUP BY COALESCE(parent.id, c.id)
      ORDER BY montant DESC`, [debut, fin]
   );
 }
 
-// Solde total de tous les porte-monnaie le soir du jour `date` (prêts comptés dans le solde compris, D28, D34).
+// Solde du quotidien le soir du jour `date` (D61) : comptes « dans mon quotidien » seulement, prêts comptés
+// dans le solde compris (D28, D34). Un transfert vers l'épargne le fait baisser sans être une dépense.
 export function soldeTotalAu(base, date) {
-  return base.lire(
-    `SELECT (SELECT COALESCE(SUM(solde_depart), 0) FROM porte_monnaie)
-          + (SELECT COALESCE(SUM(CASE type WHEN 'revenu' THEN montant WHEN 'depense' THEN -montant ELSE 0 END), 0)
-             FROM operation WHERE date <= ?)
-          - (SELECT COALESCE(SUM(montant), 0) FROM pret WHERE date <= ? AND compte_solde = 1)
-          + (SELECT COALESCE(SUM(r.montant), 0) FROM remboursement r JOIN pret pr ON pr.id = r.pret_id
-             WHERE r.date <= ? AND pr.compte_solde = 1) AS solde`, [date, date, date]
-  )[0].solde;
+  return listerPorteMonnaie(base, date).filter((p) => p.quotidien).reduce((somme, p) => somme + p.solde, 0);
 }
 
 // --- Import (D26) ---
@@ -421,11 +549,13 @@ export function importerOperations(base, operations) {
       return creer(nom, type, parent, parentId, icone);
     }
 
-    // Nombre d'opérations déjà en base pour chaque contenu identique.
-    const signature = (o) => [o.type, o.montant, o.categorieId, o.porteMonnaieId, o.date, o.note].join('|');
+    // Nombre d'opérations déjà en base pour chaque contenu identique. La catégorie y est reconnue à son nom,
+    // pas à son rangement : une catégorie déplacée (D71) ne fait pas réimporter ses opérations. La catégorie
+    // n'est cherchée ou créée que pour une opération vraiment ajoutée.
+    const signature = (o) => [o.type, o.montant, cleNom(o.categorie ?? ''), o.porteMonnaieId, o.date, o.note].join('|');
     const presentes = new Map();
-    for (const o of base.lire(`SELECT type, montant, categorie_id AS categorieId, porte_monnaie_id AS porteMonnaieId, date, note
-                               FROM operation WHERE type != 'transfert'`)) {
+    for (const o of base.lire(`SELECT o.type, o.montant, c.nom AS categorie, o.porte_monnaie_id AS porteMonnaieId, o.date, o.note
+                               FROM operation o LEFT JOIN categorie c ON c.id = o.categorie_id WHERE o.type != 'transfert'`)) {
       presentes.set(signature(o), (presentes.get(signature(o)) ?? 0) + 1);
     }
 
@@ -433,15 +563,14 @@ export function importerOperations(base, operations) {
       const valeurs = {
         type: o.type, montant: o.montant, date: o.date, note: o.note,
         porteMonnaieId: idPorteMonnaie(o.porteMonnaie),
-        categorieId: idCategorie(o),
       };
       resume.porteMonnaie.add(valeurs.porteMonnaieId);
-      const s = signature(valeurs);
+      const s = signature({ ...valeurs, categorie: o.categorie });
       if (presentes.get(s) > 0) {
         presentes.set(s, presentes.get(s) - 1);
         resume.dejaPresentes++;
       } else {
-        creerOperation(base, valeurs);
+        creerOperation(base, { ...valeurs, categorieId: idCategorie(o) });
         resume.operations++;
       }
     }
@@ -450,17 +579,22 @@ export function importerOperations(base, operations) {
 }
 
 // Opérations les plus récentes d'abord ; filtres facultatifs : porte-monnaie, période.
-export function listerOperations(base, { porteMonnaieId = null, debut = null, fin = null } = {}) {
+// `quotidien` (D61), sans compte choisi : seulement les opérations d'un compte « dans mon quotidien »
+// (un transfert entre le quotidien et l'épargne en fait partie).
+export function listerOperations(base, { porteMonnaieId = null, debut = null, fin = null, quotidien = false } = {}) {
   const conditions = [];
   const params = [];
   if (porteMonnaieId !== null) {
     conditions.push('(o.porte_monnaie_id = ? OR o.vers_porte_monnaie_id = ?)');
     params.push(porteMonnaieId, porteMonnaieId);
+  } else if (quotidien) {
+    conditions.push('(p.quotidien = 1 OR vers.quotidien = 1)');
   }
   if (debut) { conditions.push('o.date >= ?'); params.push(debut); }
   if (fin) { conditions.push('o.date <= ?'); params.push(fin); }
   const ou = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
-  return base.lire(`SELECT ${CHAMPS_OPERATION} ${JOINTURES_OPERATION} ${ou} ORDER BY o.date DESC, o.id DESC`, params);
+  return base.lire(`SELECT ${CHAMPS_OPERATION} ${JOINTURES_OPERATION} ${ou} ORDER BY o.date DESC, o.id DESC`, params)
+    .map(lireOperation);
 }
 
 // Le téléphone contient-il déjà des données saisies ou importées ? (restauration, critère 14.6)
@@ -509,7 +643,7 @@ export function suggestionsNotes(base, type, texte, max = 5) {
 // --- Mode démonstration (bloc E0) ---
 
 // Remplit une base neuve, en mémoire, avec des données d'essai datées autour d'aujourd'hui :
-// 2 comptes, 3 mois d'opérations, 2 budgets dont un dépassé, 2 récurrentes à valider,
+// 2 comptes du quotidien et un livret hors quotidien (D61), 3 mois d'opérations, 2 budgets dont un dépassé, 2 récurrentes à valider,
 // une dépense datée plus tard et 2 prêts dont un remboursé. Ne touche jamais aux vraies données.
 export function remplirDemonstration(base, aujourdhuiJour) {
   const T = aujourdhuiJour;
@@ -567,6 +701,11 @@ export function remplirDemonstration(base, aujourdhuiJour) {
     const jourLoisirs = moisDe(apresDemain) === moisDe(T) ? 1 : 15;
     creerBudget(base, { nom: 'Loisirs', maximum: 15000, jourDepart: jourLoisirs, categorieIds: [cat('Loisirs')], icone: 'party' });
     exclureDuBudget(base, courses, cadeau, true);
+
+    // Épargne et placements (D61) : un livret hors quotidien, alimenté par un transfert, et sa valeur mise à jour.
+    const livret = creerPorteMonnaie(base, { nom: 'Livret A', soldeDepart: 500000, quotidien: false });
+    creerOperation(base, { type: 'transfert', montant: 10000, porteMonnaieId: courant, versPorteMonnaieId: livret, date: ceMois(11), note: 'Mise de côté' });
+    mettreAJourValeur(base, livret, 512500, ceMois(0));
 
     // Prêts : un en cours (pour mémoire), un remboursé.
     const julien = creerPret(base, { personne: 'Julien', montant: 20000, date: moisPasse(1, 14), porteMonnaieId: courant, note: 'Billets de train' });

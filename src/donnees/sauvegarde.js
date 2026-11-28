@@ -170,7 +170,7 @@ export async function restaurer(sauvegarde) {
   const contenu = new Uint8Array(await reponse.arrayBuffer());
   // Un fichier de base de données commence toujours par « SQLite format 3 ».
   if (new TextDecoder().decode(contenu.slice(0, 15)) !== 'SQLite format 3') {
-    throw new Error("Le fichier du Drive n'est pas une sauvegarde Moneta lisible.");
+    throw new Error("Le fichier du Drive n'est pas une sauvegarde Moneto lisible.");
   }
   clearTimeout(minuterie);
   await remplacerStockage(contenu);

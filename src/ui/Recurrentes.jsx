@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Feuille, Champ, Message, FicheDetail } from './Commun.jsx';
+import { Feuille, Champ, ChampMontant, Message, FicheDetail } from './Commun.jsx';
 import { Pastille } from './Categories.jsx';
 import { ChoixCategorie, ChoixPorteMonnaie } from './Saisie.jsx';
-import { formaterEuros, lireMontant, montantPourSaisie } from '../logique/argent.js';
+import { formaterEuros, montantPourSaisie, calculerMontant, estUnCalcul } from '../logique/argent.js';
 import { aujourdhui, jourPrevu, libelleJour, libelleDate, dateDeValidation } from '../logique/dates.js';
 import {
   creerRecurrente, modifierRecurrente, supprimerRecurrente,
@@ -41,8 +41,8 @@ function Formulaire({ base, porteMonnaie, recurrente, fermer, rafraichir }) {
 
   function enregistrer(e) {
     e.preventDefault();
-    const centimes = lireMontant(montant);
-    if (centimes === null || centimes <= 0) return setMessage('Indique un montant, par exemple 12,50.');
+    const { centimes, erreur } = calculerMontant(montant);
+    if (erreur) return setMessage(estUnCalcul(montant) ? erreur : 'Indique un montant, par exemple 12,50.');
     if (!categorieId) return setMessage('Choisis une catégorie.');
     const valeurs = { type, montant: centimes, categorieId, porteMonnaieId, jour, note: note.trim() };
     if (recurrente) modifierRecurrente(base, recurrente.id, valeurs);
@@ -78,8 +78,7 @@ function Formulaire({ base, porteMonnaie, recurrente, fermer, rafraichir }) {
           <button type="button" role="tab" aria-selected={type === 'revenu'}
             className={type === 'revenu' ? 'actif' : ''} onClick={() => changerType('revenu')}>Revenu</button>
         </div>
-        <Champ libelle="Montant (€)" value={montant} onChange={(e) => setMontant(e.target.value)}
-          inputMode="decimal" placeholder="0,00" className="montant-saisie" />
+        <ChampMontant libelle="Montant (€)" valeur={montant} changer={setMontant} signaler={setMessage} />
         <ChoixCategorie key={type} base={base} type={type} choisie={categorieId} choisir={setCategorieId} />
         <ChoixPorteMonnaie libelle="Compte" porteMonnaie={porteMonnaie} valeur={porteMonnaieId} choisir={setPorteMonnaieId} />
         <label className="champ">

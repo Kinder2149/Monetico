@@ -3,7 +3,7 @@
 > Document de référence du projet. Toute décision figée est en section 6.
 > Ce qui n'est pas écrit ici n'est pas décidé : on demande à Kinder.
 
-Dernière mise à jour : 2026-11-26 — bloc E fusionné dans main, en attente de la capture de Kinder.
+Dernière mise à jour : 2026-11-28 — APK 1.0.0 refait et documenté (claude/bloc-i) ; fusion en attente de l'accord écrit de Kinder, puis sa capture.
 
 ---
 
@@ -11,24 +11,27 @@ Dernière mise à jour : 2026-11-26 — bloc E fusionné dans main, en attente d
 
 ```
 STATUT DU PROJET : Actif
+MISSION : Évolutions et APK final (blocs F, I et G réunis) — Close (validée par Kinder le 2026-11-28 sans capture ; dispense écrite : « Je valide j'ai utilisé sur téléphone, connexion google sans problème, clôture et fusionne »)
+  Étape : F0 à F7 — Close — critère : section 10, « Bloc F » (tests de code ; icône et lancement Android non vus à l'écran)
+  Étape : I1 à I4 — Close — critère : section 10, « Bloc I » (130 tests réussis)
+  Étape : G0 à G3 — Close — critère : section 10, « Bloc G » (clé créée par Kinder, version 1.0.0, client Google « Moneto publication », APK signé vérifié)
+  Étape : Suite complète des tests — Close — critère : 3_CHANTIER §6, C1 et C3 : le build passe ; le niveau N3 passe par le banc, tout vert ou rouges connus
+  Étape : Vérification finale par une sous-conversation neuve — Close — critère : section 10, F8, I5 et G4 : vérification par une session neuve ; l'APK s'installe et Moneta s'ouvre avec le bon nom et la bonne icône, hors connexion l'appli fonctionne, la connexion Google propose le compte
+  Étape : APK refait et documentation — Close — critère : section 10, G5 : APK refait après la vérification, documents à jour, fusion sur accord écrit de Kinder, test final sur son vrai téléphone avec captures
 MISSION : Bloc A — Saisie de base (étapes 1 à 6) — Close
 MISSION : Bloc B — Import (étape 7) — Close
-MISSION : Bloc C — Le reste (étapes 8 à 14) — Fusionné dans main, en attente de la capture de Kinder (R29)
+MISSION : Bloc C — Le reste (étapes 8 à 14, fusionné dans main, R29) — Close (validée par Kinder le 2026-11-28 sans capture ; dispense écrite : « Monetico est validé, je l'utilise depuis une semaine »)
 PHASE : 6 Implémentation
   Étape : 8 à 13 Budgets, récurrentes, prêts, graphiques, icône galerie, réglages — Close — critère : critères de la section 10 vérifiés sur le téléphone virtuel le 2026-11-04 (écart de l'étape 12 accepté, D29)
   Étape : 14 Sauvegarde Google Drive — Close — critère 1 vérifié sur le téléphone virtuel (2026-11-18) ; critères 2 à 7 : les 6 manipulations testées et validées par Kinder avec sa connexion Google (2026-11-24, sur l'APK de test du 2026-11-24) — critère : sans connexion Google l'appli fonctionne ; connecté, « Dernière sauvegarde : à l'instant » ; la sauvegarde suit chaque modification, « en attente » hors connexion, puis part seule ; restauration depuis le Drive (section 10, 7 critères)
   Étape : Corrections après test (D34 à D41) — Codées, vérifiées dans l'aperçu — critère : section 10, « Corrections après test »
   Étape : Retouches D44, D45, D46 — Codées et fusionnées dans main (2026-11-17)
   Étape : Correction du plantage de « À venir » (D56) — Codée et vérifiée (branche claude/correction-a-venir-d56, 43 tests réussis, 2026-11-18) — critère : avec au moins une récurrente à valider, l'onglet Opérations › « À venir » s'affiche (liste et solde prévu), sans écran blanc
-MISSION : Bloc E — Refonte des écrans (étapes E0 à E11) — En attente de ma capture
+MISSION : Bloc E — Refonte des écrans (étapes E0 à E11) — Close (validée par Kinder le 2026-11-28 sans capture ; dispense écrite : « Monetico est validé, je l'utilise depuis une semaine »)
   Étape : E0 à E10 — Close — critère : section 10, « Bloc E » (tests de code, 78 réussis le 2026-11-26)
-  Étape : E11 Clôture — En implémentation — critère : fusion sur accord écrit de Kinder (2026-11-26) faite ; reste le test final de Kinder avec capture
-MISSION : Bloc F — Évolutions après usage (étapes F0 à F8) — Plan prêt — En attente (2) : démarre à la clôture du bloc E (D57)
-MISSION : Bloc I — Sélection multiple et rangement des catégories (étapes I1 à I5) — Plan prêt — En attente (3) : démarre à la clôture du bloc F (D72)
-MISSION : Bloc G — Livraison de l'APK final (étapes G0 à G5) — Plan prêt — En attente (4) : démarre à la clôture du bloc I (D65, D72)
+  Étape : E11 Clôture — Close — critère : fusion sur accord écrit de Kinder (2026-11-26) faite ; test final avec capture dispensé par Kinder le 2026-11-28 (R72)
 MISSION : Bloc D — Version ordinateur (étape 15) — En attente (5), après l'APK final
   Étape : 15 Moneta sur PC — Planifiée — critère : voir section 10 (P9 à trancher avant)
-CAPTURE : bloc E — Opérations « Ce mois-ci », appui long sur une opération puis « Modifier », et les écrans F1 à F11 (section 10) ; bloc C — attendue de Kinder pour la fermeture (test final, R11) ; il a validé les 6 manipulations de l'étape 14 par écrit le 2026-11-24
 SESSIONS : aucune
 IDÉES PARQUÉES :
   - Récurrentes à la date et « Ignorer ce mois » (branche bloc-h, D66) : réflexion à ouvrir après le bloc E
@@ -72,11 +75,11 @@ jamais vers un serveur de l'éditeur.
   et la bibliothèque officielle Google de connexion (D33).
 - Projet totalement indépendant de Vault Watch (même socle, aucun code ni donnée partagés).
 
-### Organisation du code (état au 2026-11-26 : 19 modules sur 20)
+### Organisation du code (état au 2026-11-28 : 20 modules sur 20, limite atteinte)
 
 | Couche | Modules | Rôle |
 |---|---|---|
-| Interface (`src/ui/`) | App, Accueil, Operations, Saisie, Comptes, Categories, Commun, Icones, Budgets, Recurrentes, Prets, Graphiques, Reglages | Écrans, barre du bas, panneaux de saisie |
+| Interface (`src/ui/`) | App, Accueil, Operations, Saisie, Comptes, Categories, Commun, Icones, Dessins, Budgets, Recurrentes, Prets, Graphiques, Reglages | Écrans, barre du bas, panneaux de saisie ; `Dessins` = dessins des icônes de catégorie |
 | Logique (`src/logique/`) | argent, dates, importMoneyLover | Format des montants, totaux, regroupement par jour, recherche, dates, lecture de l'export Money Lover |
 | Données (`src/donnees/`) | base, depot, sauvegarde | Base sql.js conservée sur l'appareil, lectures et écritures, sauvegarde et restauration Google Drive |
 
@@ -87,7 +90,7 @@ jamais vers un serveur de l'éditeur.
 - Données conservées dans le stockage interne du téléphone (IndexedDB de l'appli).
 - Police Manrope intégrée (`public/polices/`), aucun chargement en ligne.
 - Identifiant Android de l'appli : `fr.kinder.moneta` (définitif une fois publiée).
-- Tests automatiques : `tests/` (78 tests au 2026-11-26), lancés par le banc d'essai `npm run banc` (résumé d'une page dans `rapports/`, non suivi).
+- Tests automatiques : `tests/` (130 tests au 2026-11-28), lancés par le banc d'essai `npm run banc` (résumé d'une page dans `rapports/`, non suivi).
 - Mode démonstration : adresse `?demo` dans l'aperçu ; données d'exemple en mémoire, les vraies données ne sont jamais touchées.
 - Partie Android écrite dans le projet : `GoogleDrivePlugin` (D33) et `PartagePlugin` (menu « Partager » d'Android pour l'export, D40), sans bibliothèque ajoutée.
 
@@ -97,10 +100,12 @@ jamais vers un serveur de l'éditeur.
 - L'utilisateur crée autant de porte-monnaie qu'il veut (ex. compte courant, épargne, espèces).
 - Une vue « Tous les comptes » additionne les soldes ; on peut aussi n'en afficher qu'un.
 - **Transfert** d'argent d'un porte-monnaie à un autre (ni dépense, ni revenu).
+- Comptes « dans mon quotidien » ou « épargne et placements » (D61) : seul le total du quotidien est affiché en grand ; « Patrimoine » additionne les deux ; « Mettre à jour la valeur » d'un placement (écart ni dépense ni revenu).
 
 ### 4.2 Opérations
 - Dépense ou revenu, saisi à la main : montant, catégorie, porte-monnaie, date, note.
 - Monnaie : **euro uniquement**.
+- Calculatrice à côté du champ montant (D58). Masquer une opération sans la supprimer (D60). Sélection multiple : changer catégorie, compte ou date, ou supprimer, en une fois (D69).
 
 ### 4.3 Catégories
 - Catégories et sous-catégories (deux niveaux), séparées entre dépenses et revenus.
@@ -108,6 +113,7 @@ jamais vers un serveur de l'éditeur.
   nom, icône, ajout, suppression, sous-catégories.
 - Icônes : bibliothèque d'icônes libre de droits intégrée à l'application,
   **ou** image choisie dans la galerie du téléphone.
+- Appui long sur une catégorie : voir ses opérations, déplacer (rangement, D70, D71), modifier. Catégories repliables dans le choix (D59). Trois packs d'icônes au choix dans Réglages (D63).
 
 Liste de départ (modèle) :
 
@@ -159,6 +165,7 @@ Liste de départ (modèle) :
 - Option dans les réglages : connexion Google pour sauvegarder dans le Drive de l'utilisateur.
 - Une fois connectée, **chaque changement est envoyé automatiquement** dans le Drive.
 - Hors connexion : l'envoi attend le retour du réseau, sans perte.
+- Restauration depuis le Drive sur un nouveau téléphone, avec confirmation (D31) ; bouton « Sauvegarder maintenant » (D46).
 
 ### 4.9 Import de l'historique Money Lover
 - Mission à part, à partir d'un export Money Lover fourni par Kinder.
@@ -175,28 +182,35 @@ Liste de départ (modèle) :
 - Connexion bancaire : jamais.
 - Suivi de mes propres dettes : non.
 
-## 5. Charte graphique — piste A « Menthe claire »
+### 4.12 Apparence
+- Charte « Cap » et logo « Moneto » (D75). Mode sombre : Automatique (par défaut), Clair ou Sombre, dans Réglages (D62).
 
-Maquette de référence (écran d'accueil) : https://claude.ai/artifact/EPjjEzJ3CvzYuFy8MGXZQ2 (artboard « A · Menthe claire »).
+## 5. Charte graphique — piste C « Cap » (D75, remplace « Menthe claire »)
 
-| Rôle | Valeur |
-|---|---|
-| Fond de l'application | `#F4F7F6` |
-| Cartes / surfaces | `#FFFFFF` |
-| Texte principal | `#0F1A17` |
-| Texte secondaire | `#4B5B56` |
-| Couleur principale (boutons, onglet actif, barre de budget) | `#0F766E` |
-| Couleur principale, survol / appui | `#115E59` |
-| Fond doux (carte « À valider ») | `#E6F4F1` |
-| Fond des barres de progression, séparateurs | `#E3ECE9` / `#EDF2F0` |
-| Montant positif (entrées) | `#067647` |
-| Montant négatif (sorties) | `#B42318` |
+Maquette de référence : `rapports/maquettes-charte.html`, piste C. Les valeurs sont écrites dans les deux blocs de `src/style.css`.
 
+| Rôle | Clair | Sombre |
+|---|---|---|
+| Fond de l'application | `#F3F5FC` | `#0C0F1F` |
+| Cartes / surfaces | `#FFFFFF` | `#171B31` |
+| Texte principal | `#101530` | `#EEF0FC` |
+| Texte secondaire | `#4A5170` | `#A9AFD0` |
+| Couleur principale (boutons, onglet actif, barre de budget) | `#2B45D4` | `#9EADFF` |
+| Texte sur la couleur principale | `#FFFFFF` | `#0C1245` |
+| Couleur principale, appui | `#2236AC` | `#BBC5FF` |
+| Fond doux (carte « À valider ») | `#E7EBFD` | `#232A52` |
+| Fond des barres de progression / séparateurs | `#DFE3F3` / `#ECEEF8` | `#2A3052` / `#282E4D` |
+| Montant positif (entrées) | `#0A6E4A` | `#5FD3A4` |
+| Montant négatif (sorties) | `#B4232F` | `#FF9098` |
+| Bandeau du solde / texte sur le bandeau | `#2B45D4` / `#FFFFFF` | `#222E80` / `#F2F4FF` |
+
+- **Logo** : signe bleu (« m » en deux arches, pièce jaune `#FFC857`) et mot « moneto », en tracés ; mêmes dessins pour l'icône et le lancement Android.
+- **Accueil** : titre, compte affiché, recherche et solde (42 px, centré) sur un bandeau aux coins bas arrondis ; boutons et « + » en formes rondes.
 - Police : **Manrope** (400 à 800), embarquée dans l'application (pas de chargement en ligne).
-- Solde total : 36 px, gras 800. Textes courants : 15 px. Libellés secondaires : 12–13 px.
-- Cartes : coins arrondis 20 px, fond blanc sur fond menthe très clair.
+- Solde total : gras 800. Textes courants : 15 px. Libellés secondaires : 12–13 px.
+- Cartes : coins arrondis 20 px.
 - Icônes de catégorie : dessins en couleur « Fluent Emoji Flat » (Microsoft, MIT), sans fond de couleur ; une catégorie sans icône reçoit un dessin deviné d'après son nom (D42, remplace D35).
-- Bouton « + » central : carré arrondi 56 px, couleur principale, légère ombre, en relief dans la barre du bas.
+- Bouton « + » central : rond de 56 px, couleur principale, légère ombre, en relief dans la barre du bas.
 - Barre du bas : Accueil · Opérations · « + » · Budgets · Comptes.
 - Zones tactiles : 44 px minimum. Contrastes lisibles (4,5:1 minimum pour le texte).
 
@@ -286,6 +300,10 @@ Présentation commune des écrans (bloc E, D47 à D55) :
 | D70 | **Appui long sur une catégorie** (D68) : « Voir ses opérations » (liste groupée par jour, tout l'historique, total, sous-catégories comprises, sélection avec « Tout sélectionner »), « Déplacer », « Modifier » (comme le simple toucher). | 2026-11-26 |
 | D71 | **Rangement des catégories** : « Déplacer » vers une autre grande catégorie, ou « Aucune » ; deux niveaux (D5), ordre alphabétique, jamais entre dépenses et revenus. Les sous-catégories d'une catégorie déplacée la suivent, côte à côte avec elle. Budgets et graphiques suivent le nouveau rangement, mois passés compris ; un budget qui suivait la catégorie regroupée compte toujours les mêmes dépenses. Un message annonce le regroupement et les budgets touchés avant confirmation. | 2026-11-26 |
 | D72 | **Bloc I** « Sélection multiple et rangement » : après le bloc F, avant le bloc G (APK final). Aucune dépendance ajoutée. Les récurrentes à la date (D66) restent à part. | 2026-11-26 |
+| D73 | **Nom (F0)** : « **Moneto** », choisi par Kinder en connaissant le verdict « risqué » (au moins trois applis de budget du Play Store portent ce nom, une société financière aussi ; registres de marques non consultés directement). À revoir avant toute publication (P1). Identifiant `fr.kinder.moneta` inchangé (D64, D65). | 2026-11-26 |
+| D74 | **Pack d'icônes 3D** (F5) : Kinder autorise le téléchargement d'environ 70 images « Fluent Emoji 3D » de Microsoft (licence MIT) depuis `github.com/microsoft/fluentui-emoji`, intégrées à l'appli ; aucune dépendance. | 2026-11-26 |
+| D75 | **Charte et logo (F6)** : Kinder choisit la **piste C « Cap »** (bleu, solde sur bandeau, police Manrope gardée, logo « Moneto » de la maquette `rapports/maquettes-charte.html`). Elle remplace « Menthe claire » (D17, section 5), en clair et en sombre. | 2026-11-26 |
+| D76 | **Mission réunie** : blocs F, I et G forment une seule mission ; l'APK final est refait après la vérification (décision de Kinder, R69 du projet Méthode) ; remplace sur ce point l'ordre F, I, G des décisions antérieures. | 2026-11-28 |
 
 ## 7. Points ouverts (à trancher au moment indiqué)
 
@@ -296,10 +314,14 @@ Présentation commune des écrans (bloc E, D47 à D55) :
 
 ## 8. Méthode de travail
 
-Six phases, aucune ne se saute : débroussaillage → réflexion → figeage → plan → cadrage d'étape → implémentation.
-Phases 1 à 5 terminées le 2026-11-03 (critères validés). **Phase en cours : 6 — Clôture du bloc E, en attente de la capture de Kinder.**
+> **2026-11-28** : mission « Évolutions et APK final » close et fusionnée dans `main` sur accord écrit de Kinder (usage sur son téléphone, connexion Google sans problème ; pas de capture, R72 du projet Méthode).
 
-**Avancement (2026-11-26)**
+Six phases, aucune ne se saute : débroussaillage → réflexion → figeage → plan → cadrage d'étape → implémentation.
+Phases 1 à 5 terminées le 2026-11-03 (critères validés). **Phase en cours : 6 — Blocs F, I et G codés et vérifiés (2026-11-28), APK 1.0.0 refait et signé. Reste : fusion sur l'accord écrit de Kinder, puis sa capture finale.**
+
+> Renvoi (D76) : blocs F, I et G forment une seule mission ; l'APK final est refait après la vérification.
+
+**Avancement (2026-11-28)**
 
 | Bloc | État |
 |---|---|
@@ -307,10 +329,12 @@ Phases 1 à 5 terminées le 2026-11-03 (critères validés). **Phase en cours : 
 | B — Import (étape 7) | **Terminé** : vérifié par une autre IA avec le vrai export (1 858 opérations, solde 649,54 €), fusionné dans la branche principale le 2026-11-03. À noter : l'import a créé des catégories proches de celles du modèle (Abonnement / Abonnements, Bar / Café/Bar). |
 | C — Le reste (étapes 8 à 14) | Codé, vérifié, fusionné dans la branche principale ; étape 14 validée par Kinder le 2026-11-24. En attente de sa capture pour la fermeture. |
 | E — Refonte des écrans (E0 à E11) | Codé. Vérification finale par une autre IA le 2026-11-26 : F1 à F11 réussis ; un défaut grave (appui long sur les listes par mois) et sept défauts moindres corrigés puis contrôlés (D67). Fusionné le 2026-11-26 avec l'accord de Kinder. Reste : son test final avec capture. |
-| F — Évolutions après usage, G — Livraison | Plan prêt, en attente (D57, D65). |
+| F — Évolutions après usage | Codé (F0 à F7) et vérifié par une autre IA le 2026-11-28 (`rapports/resultat-verification-f-i-g.md`) ; sur claude/bloc-i, non fusionné. |
+| I — Sélection et rangement | Codé (I1 à I4) et vérifié le 2026-11-28 ; sur claude/bloc-i, non fusionné. |
+| G — Livraison | APK `Moneto-1.0.0.apk` refait le 2026-11-28 depuis claude/bloc-i : signé avec la clé de publication (même certificat que le 2026-11-26), version 1.0.0 (code 2). G4 : 14 critères sur 15 réussis, connexion Google non vérifiée (aucun compte sur le téléphone virtuel). G5 : documents à jour. Fusion en attente de l'accord écrit de Kinder ; capture de Kinder à faire. |
 | D — Ordinateur (étape 15) | Pas commencé, après l'APK final. Avant de coder : P9. |
 
-Fabrication de l'appli : `npm run android`, puis `gradlew assembleDebug` dans `android/` avec le Java d'Android Studio. Téléphone virtuel : `Medium_Phone_API_36.1`.
+Fabrication de l'APK final : `npm run android`, puis `gradlew clean assembleRelease` (signature réglée hors du projet, `V:DEVkeys`) ; toute nouvelle livraison augmente `versionCode`. Version de test : `npm run android`, puis `gradlew assembleDebug` dans `android/` avec le Java d'Android Studio. Téléphone virtuel : `Medium_Phone_API_36.1`.
 
 - Le plan découpe le produit en étapes ordonnées, chacune produisant quelque chose de visible à l'écran.
 - Critères de validation : proposés par Claude Code, validés par Kinder avant toute ligne de code (D21, section 10).
@@ -322,6 +346,8 @@ Fabrication de l'appli : `npm run android`, puis `gradlew assembleDebug` dans `a
 ## 9. Plan des étapes (phase 4, validé le 2026-11-03)
 
 Chaque étape produit quelque chose de visible à l'écran. Une étape à la fois, dans cet ordre.
+
+Renvoi (D76) : blocs F, I et G réunis en une seule mission ; l'APK final est refait après la vérification.
 
 **Bloc A — Saisie de base**
 
@@ -426,7 +452,7 @@ P1 (nom) se tranche avant la publication.
 **Valables pour toutes les étapes**
 - Tout fonctionne en mode avion.
 - Après fermeture complète et réouverture de l'appli, tout ce qui a été saisi est toujours là.
-- Les écrans respectent la charte « Menthe claire » (section 5) ; montants au format français (1 234,56 €).
+- Les écrans respectent la charte « Cap » (section 5), en clair et en sombre ; montants au format français (1 234,56 €).
 
 ### Bloc A — Saisie de base
 

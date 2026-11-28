@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pastille } from './Categories.jsx';
-import { Feuille, LigneOperation, FicheDetail } from './Commun.jsx';
-import { IconeTransfert } from './Icones.jsx';
+import { Feuille, Champ, Message, LigneOperation, FicheDetail, DessinOperation, signeOperation, useRetour } from './Commun.jsx';
 import { FenetreCategories } from './Saisie.jsx';
-import { formaterEuros, parJour, rechercher, entreesSorties, totalDuJour, titreOperation, detailOperation, resumePeriode } from '../logique/argent.js';
+import {
+  formaterEuros, parJour, rechercher, entreesSorties, totalDuJour, titreOperation, detailOperation, resumePeriode, estMiseAJour,
+  selectionnable, typeCommun,
+} from '../logique/argent.js';
 import {
   aujourdhui, bornesDuMois, decalerMois, jourPrevu, libelleJour, libelleOngletMois, moisDe, moisEntre,
 } from '../logique/dates.js';
 import {
   listerOperations, listerPorteMonnaie, listerCategories, recurrentesAValider, budgetsDeLOperation, exclureDuBudget,
+  modifierOperations, supprimerOperations,
 } from '../donnees/depot.js';
 
 // Récurrente pas encore validée : à titre indicatif dans « À venir » ; avec `valider`, un bouton
@@ -30,31 +33,141 @@ function LignePrevue({ prevue: r, valider }) {
   );
 }
 
-// Appui long sur une opération : modifier, dupliquer (D46) ou supprimer (D38).
-function MenuOperation({ operation: o, agir, fermer }) {
-  const titre = o.type === 'transfert' ? 'Transfert' : o.categorie;
+// Appui long sur une opération : modifier, dupliquer (D46), masquer ou réafficher (D60), supprimer (D38).
+// Une mise à jour de la valeur (D61) se supprime seulement.
+// `selectionner` (listes à sélection multiple, D69) : propose « Sélectionner » sur une dépense ou un revenu.
+function MenuOperation({ operation: o, agir, fermer, selectionner }) {
+  const titre = o.type === 'transfert' || estMiseAJour(o) ? titreOperation(o) : o.categorie;
+  if (estMiseAJour(o)) {
+    return (
+      <Feuille titre={`${titre} · ${signeOperation(o)}${formaterEuros(o.montant)}`} fermer={fermer}>
+        <p className="texte-2">{[libelleJour(o.date), o.porteMonnaie].filter(Boolean).join(' · ')}</p>
+        <button className="bouton danger" onClick={() => { fermer(); agir({ ...o, aSupprimer: true }); }}>Supprimer</button>
+        <button className="bouton secondaire espace-haut" onClick={fermer}>Annuler</button>
+      </Feuille>
+    );
+  }
   return (
     <Feuille titre={`${titre} · ${formaterEuros(o.montant)}`} fermer={fermer}>
       <p className="texte-2">{[libelleJour(o.date), o.note].filter(Boolean).join(' · ')}</p>
       <button className="bouton" onClick={() => { fermer(); agir(o); }}>Modifier</button>
+      {selectionner && selectionnable(o) && (
+        <button className="bouton secondaire espace-haut" onClick={() => { fermer(); selectionner(o.id); }}>Sélectionner</button>
+      )}
       <button className="bouton secondaire espace-haut" onClick={() => { fermer(); agir({ ...o, dupliquer: true }); }}>Dupliquer</button>
+      <button className="bouton secondaire espace-haut" onClick={() => { fermer(); agir({ ...o, basculerMasque: true }); }}>{o.masquee ? 'Réafficher' : 'Masquer'}</button>
       <button className="bouton danger espace-haut" onClick={() => { fermer(); agir({ ...o, aSupprimer: true }); }}>Supprimer</button>
       <button className="bouton secondaire espace-haut" onClick={fermer}>Annuler</button>
     </Feuille>
   );
 }
 
-const eurosSignes = (v) => `${v < 0 ? '− ' : ''}${formaterEuros(Math.abs(v))}`;
+export const eurosSignes = (v) => `${v < 0 ? '− ' : ''}${formaterEuros(Math.abs(v))}`;
+
+// --- Sélection multiple (D69), réutilisable par toute liste d'opérations ---
+
+// À donner à `ListeOperations` et à `BarreSelection`. Le retour du téléphone quitte la sélection.
+export function useSelection() {
+  const [ids, setIds] = useState(null); // null : pas de sélection en cours
+  const quitter = () => setIds(null);
+  useRetour(ids !== null, quitter);
+  return {
+    active: ids !== null,
+    ids: ids ?? [],
+    commencer: (id) => setIds([id]),
+    basculer: (id) => setIds((v) => (v.includes(id) ? v.filter((x) => x !== id) : [...v, id])),
+    cocher: (liste) => setIds(liste), // « Tout sélectionner » : les identifiants à cocher
+    quitter,
+  };
+}
+
+// Barre en bas : nombre coché et actions groupées. `operations` : celles de la liste affichée ;
+// seules les cochées parmi elles sont modifiées. Après une action, la sélection se termine.
+export function BarreSelection({ base, operations, selection, rafraichir }) {
+  const [fenetre, setFenetre] = useState(null); // 'categorie', 'compte', 'date' ou 'supprimer'
+  const [date, setDate] = useState(aujourdhui());
+  const [message, setMessage] = useState('');
+  const coches = selection.ids.join();
+  useEffect(() => setMessage(''), [coches]);
+  if (!selection.active) return null;
+
+  const cochees = operations.filter((o) => selectionnable(o) && selection.ids.includes(o.id));
+  const ids = cochees.map((o) => o.id);
+  const nombre = `${ids.length} opération${ids.length > 1 ? 's' : ''}`;
+  const type = typeCommun(cochees);
+  const fermer = () => setFenetre(null);
+  const terminer = () => { fermer(); selection.quitter(); rafraichir(); };
+  const changer = (valeurs) => { modifierOperations(base, ids, valeurs); terminer(); };
+  const categorie = () => (type
+    ? setFenetre('categorie')
+    : setMessage('Pour changer la catégorie, coche seulement des dépenses ou seulement des revenus.'));
+
+  return (
+    <>
+      <div className="place-selection" />
+      <div className="barre-selection" role="toolbar" aria-label="Actions sur la sélection">
+        <div className="selection-tete">
+          <strong aria-live="polite">{ids.length} cochée{ids.length > 1 ? 's' : ''}</strong>
+          <button className="bouton-petit" onClick={selection.quitter}>Annuler</button>
+        </div>
+        <Message texte={message} />
+        <div className="selection-actions">
+          <button className="bouton-petit" disabled={!ids.length} onClick={categorie}>Catégorie</button>
+          <button className="bouton-petit" disabled={!ids.length} onClick={() => setFenetre('compte')}>Compte</button>
+          <button className="bouton-petit" disabled={!ids.length} onClick={() => setFenetre('date')}>Date</button>
+          <button className="bouton-petit supprimer" disabled={!ids.length} onClick={() => setFenetre('supprimer')}>Supprimer</button>
+        </div>
+      </div>
+      {fenetre === 'categorie' && (
+        <FenetreCategories categories={listerCategories(base, type)} choisie={null}
+          prendre={(categorieId) => changer({ categorieId })} fermer={fermer} />
+      )}
+      {fenetre === 'compte' && (
+        <Feuille titre={`Compte de ${nombre}`} fermer={fermer}>
+          {listerPorteMonnaie(base).map((p) => (
+            <button key={p.id} className="bouton secondaire espace-haut" onClick={() => changer({ porteMonnaieId: p.id })}>{p.nom}</button>
+          ))}
+          <button className="bouton lien-danger" onClick={fermer}>Annuler</button>
+        </Feuille>
+      )}
+      {fenetre === 'date' && (
+        <Feuille titre={`Date de ${nombre}`} fermer={fermer}>
+          <Champ libelle="Nouvelle date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          <div className="actions">
+            <button className="bouton secondaire" onClick={fermer}>Annuler</button>
+            <button className="bouton" disabled={!date} onClick={() => changer({ date })}>Changer la date</button>
+          </div>
+        </Feuille>
+      )}
+      {fenetre === 'supprimer' && (
+        <Feuille titre={`Supprimer ${nombre} ?`} fermer={fermer}>
+          <p className="texte-2">La suppression est définitive et les soldes seront recalculés.</p>
+          <div className="actions">
+            <button className="bouton secondaire" onClick={fermer}>Annuler</button>
+            <button className="bouton danger" onClick={() => { supprimerOperations(base, ids); terminer(); }}>Supprimer</button>
+          </div>
+        </Feuille>
+      )}
+    </>
+  );
+}
 
 // Liste d'opérations regroupées par jour, réutilisée par l'accueil.
 // `prevues` : récurrentes à valider, mêlées aux opérations (onglet « À venir ») ; `croissant` : plus proches d'abord.
-export function ListeOperations({ operations, ouvrir, agir, vide, prevues = [], croissant = false, valider }) {
+// `selection` (de `useSelection`) : active la sélection multiple ; sans elle, le menu reste inchangé.
+export function ListeOperations({ operations, ouvrir, agir, vide, prevues = [], croissant = false, valider, selection }) {
   const [menu, setMenu] = useState(null);
   const elements = [
     ...operations,
     ...prevues.map((r) => ({ ...r, prevue: true })),
   ].sort((a, b) => (croissant ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date)));
   if (elements.length === 0) return <p className="vide">{vide}</p>;
+  // En sélection : toucher coche ou décoche, sans fiche ni menu ; ce qui ne se coche pas est inerte.
+  const ligne = (o) => {
+    if (!selection?.active) return <LigneOperation operation={o} ouvrir={ouvrir} menu={setMenu} />;
+    if (!selectionnable(o)) return <LigneOperation operation={o} coche={null} />;
+    return <LigneOperation operation={o} coche={selection.ids.includes(o.id)} ouvrir={() => selection.basculer(o.id)} />;
+  };
   return (
     <>
       {parJour(elements).map(({ jour, operations: duJour }) => (
@@ -66,13 +179,13 @@ export function ListeOperations({ operations, ouvrir, agir, vide, prevues = [], 
           <ul className="carte liste">
             {duJour.map((o) => (
               <li key={o.prevue ? `prevue-${o.id}-${o.date}` : o.id}>
-                {o.prevue ? <LignePrevue prevue={o} valider={valider} /> :<LigneOperation operation={o} ouvrir={ouvrir} menu={setMenu} />}
+                {o.prevue ? <LignePrevue prevue={o} valider={valider} /> : ligne(o)}
               </li>
             ))}
           </ul>
         </section>
       ))}
-      {menu && <MenuOperation operation={menu} agir={agir} fermer={() => setMenu(null)} />}
+      {menu && <MenuOperation operation={menu} agir={agir} fermer={() => setMenu(null)} selectionner={selection?.commencer} />}
     </>
   );
 }
@@ -99,9 +212,9 @@ function ResumePeriode({ elements, titre, solde, legende, libelleVariation }) {
   );
 }
 
-// Solde des porte-monnaie affichés au soir du jour donné.
+// Solde des porte-monnaie affichés au soir du jour donné ; « tous les comptes » = le quotidien (D61).
 const soldeAu = (base, porteMonnaieId, date) =>
-  listerPorteMonnaie(base, date).filter((p) => porteMonnaieId === null || p.id === porteMonnaieId)
+  listerPorteMonnaie(base, date).filter((p) => (porteMonnaieId === null ? p.quotidien : p.id === porteMonnaieId))
     .reduce((somme, p) => somme + p.solde, 0);
 
 // Glisser le doigt à l'horizontale change de période (D44), en carrousel (D46) : le contenu suit le doigt,
@@ -165,19 +278,21 @@ function useGlisser(peutPlusTard, peutPlusTot, versPlusTard, versPlusTot) {
 function recurrentesPrevues(base, compteId, jour) {
   return [jour, decalerMois(`${moisDe(jour)}-01`, 1)].flatMap((dansLeMois) =>
     recurrentesAValider(base, moisDe(dansLeMois))
-      .filter((r) => compteId === null || r.porteMonnaieId === compteId)
+      .filter((r) => (compteId === null ? r.quotidien : r.porteMonnaieId === compteId))
       .map((r) => ({ ...r, date: jourPrevu(r.jour, dansLeMois) })));
 }
 
 const A_VENIR = 'avenir';
 
 // Onglet Opérations (D37) : un onglet par mois, du plus ancien à « Ce mois-ci », puis « À venir ».
-export default function Operations({ base, porteMonnaieId, ouvrir, agir, rechercheInitiale = false, compteInitial = null }) {
+export default function Operations({ base, porteMonnaieId, ouvrir, agir, rafraichir, rechercheInitiale = false, compteInitial = null }) {
   const jour = aujourdhui();
   const [recherche, setRecherche] = useState('');
   const [rechercheOuverte, setRechercheOuverte] = useState(rechercheInitiale);
   const [periode, setPeriode] = useState(moisDe(jour));
   const ongletActif = useRef(null);
+  // Sélection multiple (D69). Changer de mois, de recherche ou de filtre la quitte : rien de caché n'est modifié.
+  const selection = useSelection();
 
   const [filtre, setFiltre] = useState({ compte: compteInitial, categorie: null }); // D46
   const [fenetre, setFenetre] = useState(null); // 'compte' ou 'categorie'
@@ -185,7 +300,7 @@ export default function Operations({ base, porteMonnaieId, ouvrir, agir, recherc
   const compteId = filtre.compte ?? porteMonnaieId;
   const categories = [...listerCategories(base, 'depense'), ...listerCategories(base, 'revenu')];
   const categorieFiltree = categories.flatMap((c) => [c, ...c.sous]).find((c) => c.id === filtre.categorie);
-  const toutes = listerOperations(base, { porteMonnaieId: compteId })
+  const toutes = listerOperations(base, { porteMonnaieId: compteId, quotidien: true })
     .filter((o) => !filtre.categorie || o.categorieId === filtre.categorie || o.categorieParentId === filtre.categorie);
   const plusAncienne = toutes.at(-1)?.date ?? jour;
   const mois = moisEntre(plusAncienne < jour ? plusAncienne : jour, jour);
@@ -205,7 +320,7 @@ export default function Operations({ base, porteMonnaieId, ouvrir, agir, recherc
   let contenu;
   if (recherche.trim()) {
     contenu = (
-      <ListeOperations operations={rechercher(toutes, recherche)} ouvrir={ouvrir} agir={agir} vide="Aucune opération ne correspond." />
+      <ListeOperations operations={rechercher(toutes, recherche)} ouvrir={ouvrir} agir={agir} selection={selection} vide="Aucune opération ne correspond." />
     );
   } else if (periode === A_VENIR) {
     const operations = toutes.filter((o) => o.date > jour);
@@ -214,14 +329,14 @@ export default function Operations({ base, porteMonnaieId, ouvrir, agir, recherc
     const actuel = soldeAu(base, compteId, jour);
     const { entrees, sorties } = entreesSorties([...operations, ...prevues]);
     const soldePrevu = soldeAu(base, compteId, '9999-12-31') + entreesSorties(prevues).entrees - entreesSorties(prevues).sorties;
-    const legende = operations.length + prevues.length === 0
+    const legende = !operations.some((o) => !o.masquee) && prevues.length === 0
       ? "Rien de prévu : le solde prévu est le solde d'aujourd'hui."
       : `Aujourd'hui ${eurosSignes(actuel)} ${entrees - sorties < 0 ? '−' : '+'} à venir ${formaterEuros(Math.abs(entrees - sorties))}`;
     contenu = (
       <>
         <ResumePeriode elements={[...operations, ...prevues]} titre="Solde prévu" solde={filtre.categorie ? null : soldePrevu}
           legende={legende} libelleVariation="À venir" />
-        <ListeOperations operations={operations} prevues={prevues} croissant ouvrir={ouvrir} agir={agir}
+        <ListeOperations operations={operations} prevues={prevues} croissant ouvrir={ouvrir} agir={agir} selection={selection}
           vide="Rien de prévu : ni opération datée après aujourd'hui, ni récurrente à valider." />
       </>
     );
@@ -233,7 +348,7 @@ export default function Operations({ base, porteMonnaieId, ouvrir, agir, recherc
       <>
         <ResumePeriode elements={operations} titre={fin >= jour ? "Solde aujourd'hui" : 'Solde en fin de mois'} solde={filtre.categorie ? null : soldeFin}
           legende="Solde du compte, tout l'historique compris" libelleVariation="Variation" />
-        <ListeOperations operations={operations} ouvrir={ouvrir} agir={agir}
+        <ListeOperations operations={operations} ouvrir={ouvrir} agir={agir} selection={selection}
           vide={toutes.length ? 'Aucune opération ce mois-là.' : 'Aucune opération pour le moment. Touche « + » pour en ajouter une.'} />
       </>
     );
@@ -254,11 +369,11 @@ export default function Operations({ base, porteMonnaieId, ouvrir, agir, recherc
         <h1 className="titre-ecran">Opérations</h1>
         <div className="icones-entete">
           <button className={'bouton-rond' + (rechercheOuverte ? ' active' : '')} aria-label="Rechercher une opération"
-            onClick={() => { if (rechercheOuverte) setRecherche(''); setRechercheOuverte(!rechercheOuverte); }}>
+            onClick={() => { selection.quitter(); if (rechercheOuverte) setRecherche(''); setRechercheOuverte(!rechercheOuverte); }}>
             <IconeLoupe />
           </button>
           <button className={'bouton-rond' + (filtre.compte || filtre.categorie ? ' active' : '')} aria-label="Filtres"
-            onClick={() => setFenetre('filtres')}>
+            onClick={() => { selection.quitter(); setFenetre('filtres'); }}>
             <IconeFiltres />
           </button>
         </div>
@@ -266,19 +381,19 @@ export default function Operations({ base, porteMonnaieId, ouvrir, agir, recherc
       {rechercheOuverte && (
         <label className="champ recherche">
           <span className="sr">Rechercher</span>
-          <input type="search" value={recherche} onChange={(e) => setRecherche(e.target.value)}
+          <input type="search" value={recherche} onChange={(e) => { selection.quitter(); setRecherche(e.target.value); }}
             placeholder="Rechercher une note ou une catégorie" autoFocus />
         </label>
       )}
       {(filtre.compte || filtre.categorie) && (
         <div className="filtres">
           {filtre.compte && (
-            <button className="puce active" onClick={() => setFiltre({ ...filtre, compte: null })}>
+            <button className="puce active" onClick={() => { selection.quitter(); setFiltre({ ...filtre, compte: null }); }}>
               {comptes.find((p) => p.id === filtre.compte)?.nom} ×
             </button>
           )}
           {filtre.categorie && (
-            <button className="puce active" onClick={() => setFiltre({ ...filtre, categorie: null })}>
+            <button className="puce active" onClick={() => { selection.quitter(); setFiltre({ ...filtre, categorie: null }); }}>
               {categorieFiltree?.nom} ×
             </button>
           )}
@@ -312,15 +427,16 @@ export default function Operations({ base, porteMonnaieId, ouvrir, agir, recherc
         <div className="onglets-mois" role="tablist">
           {periodes.map((m) => (
             <button key={m} role="tab" aria-selected={periode === m} ref={periode === m ? ongletActif : null}
-              className={periode === m ? 'actif' : ''} onClick={() => setPeriode(m)}>
+              className={periode === m ? 'actif' : ''} onClick={() => { selection.quitter(); setPeriode(m); }}>
               {m === A_VENIR ? 'À venir' : libelleOngletMois(m, jour)}
             </button>
           ))}
         </div>
       )}
       <div className="cadre-glisser">
-        <div className="zone-glisser" {...(recherche.trim() ? {} : glisser)}>{contenu}</div>
+        <div className="zone-glisser" {...(recherche.trim() ? {} : selection.active ? { ref: glisser.ref } : glisser)}>{contenu}</div>
       </div>
+      <BarreSelection base={base} operations={toutes} selection={selection} rafraichir={rafraichir} />
     </>
   );
 }
@@ -329,10 +445,12 @@ export default function Operations({ base, porteMonnaieId, ouvrir, agir, recherc
 // Pour une dépense, la ligne « Budget » permet de l'exclure d'un budget ou de l'y remettre (D51).
 export function FicheOperation({ base, operation: o, retour, agir, rafraichir }) {
   const transfert = o.type === 'transfert';
+  const miseAJour = estMiseAJour(o);
   const budgets = budgetsDeLOperation(base, o);
-  const type = transfert ? 'Transfert' : o.type === 'revenu' ? 'Revenu' : 'Dépense';
+  const type = transfert ? 'Transfert' : miseAJour ? 'Ni dépense ni revenu' : o.type === 'revenu' ? 'Revenu' : 'Dépense';
   const infos = transfert
     ? [{ libelle: 'De', valeur: o.porteMonnaie }, { libelle: 'Vers', valeur: o.versPorteMonnaie }]
+    : miseAJour ? [{ libelle: 'Compte', valeur: o.porteMonnaie }]
     : [
       { libelle: 'Catégorie', valeur: [o.categorieParent, o.categorie].filter(Boolean).join(' › ') },
       { libelle: 'Compte', valeur: o.porteMonnaie },
@@ -354,18 +472,19 @@ export function FicheOperation({ base, operation: o, retour, agir, rafraichir })
   }
   return (
     <FicheDetail retour={retour}
-      dessin={transfert
-        ? <span className="pastille transfert grande" aria-hidden="true"><IconeTransfert /></span>
-        : <Pastille categorie={{ nom: o.categorie ?? '?', icone: o.icone }} />}
+      dessin={<DessinOperation operation={o} grande />}
       titre={titreOperation(o)}
-      montant={`${o.type === 'revenu' ? '+ ' : o.type === 'depense' ? '− ' : ''}${formaterEuros(o.montant)}`}
+      montant={`${signeOperation(o)}${formaterEuros(o.montant)}`}
       classeMontant={o.type === 'revenu' ? 'positif' : o.type === 'depense' ? 'negatif' : ''}
-      sousTitre={`${type} · ${libelleJour(o.date)}`}
+      sousTitre={`${type} · ${libelleJour(o.date)}${o.masquee ? ' · Masquée, non comptée' : ''}`}
       infos={infos}
-      actions={(
+      actions={miseAJour ? (
+        <button className="bouton lien-danger" onClick={() => agir({ ...o, aSupprimer: true })}>Supprimer</button>
+      ) : (
         <>
           <button className="bouton" onClick={() => agir(o)}>Modifier</button>
           <button className="bouton secondaire espace-haut" onClick={() => agir({ ...o, dupliquer: true })}>Dupliquer</button>
+          <button className="bouton secondaire espace-haut" onClick={() => agir({ ...o, basculerMasque: true })}>{o.masquee ? 'Réafficher' : 'Masquer'}</button>
           <button className="bouton lien-danger" onClick={() => agir({ ...o, aSupprimer: true })}>Supprimer</button>
         </>
       )} />

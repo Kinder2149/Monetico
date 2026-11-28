@@ -53,7 +53,7 @@ function iconesParDefaut() {
     .join('\n');
 }
 
-const MIGRATIONS = [
+export const MIGRATIONS = [
   `CREATE TABLE porte_monnaie (
      id INTEGER PRIMARY KEY,
      nom TEXT NOT NULL,
@@ -136,6 +136,15 @@ const MIGRATIONS = [
   `ALTER TABLE pret ADD COLUMN compte_solde INTEGER NOT NULL DEFAULT 0`,
   // Icône d'un budget (D46) : nom du catalogue ou photo, comme pour une catégorie.
   `ALTER TABLE budget ADD COLUMN icone TEXT`,
+  // 11e place : prise par la branche « bloc-h », jamais fusionnée (D66). Une base passée par elle est déjà
+  // à la version 11 : cette place reste sans effet pour que la suite s'applique à toutes les bases.
+  'SELECT 1',
+  // Masquer du solde (D60) : l'opération reste dans l'historique mais n'est plus comptée nulle part.
+  `ALTER TABLE operation ADD COLUMN masquee INTEGER NOT NULL DEFAULT 0`,
+  // Épargne et placements (D61) : un compte non coché « dans mon quotidien » n'entre ni dans le total en grand,
+  // ni dans les entrées et sorties, ni dans les budgets. Les comptes existants restent cochés (soldes inchangés).
+  // Ses mises à jour de valeur sont des opérations « hausse » ou « baisse » (ni dépense ni revenu).
+  `ALTER TABLE porte_monnaie ADD COLUMN quotidien INTEGER NOT NULL DEFAULT 1`,
 ];
 
 export function migrer(db) {

@@ -6,19 +6,80 @@
   src: url('/polices/manrope-latin.woff2') format('woff2');
 }
 
-/* Charte « Menthe claire » (PROJET_CONTEXTE, section 5) */
+/* Couleurs de l'appli, par rôle : c'est le seul endroit où elles sont écrites (D62, D64).
+   Changer de charte = changer les valeurs de ces deux blocs, rôle par rôle. */
+
+/* Clair : charte « Cap » (D75, PROJET_CONTEXTE section 5). */
 :root {
-  --fond: #F4F7F6;
+  color-scheme: light;
+  --fond: #F3F5FC;
   --carte: #FFFFFF;
-  --texte: #0F1A17;
-  --texte-2: #4B5B56;
-  --principal: #0F766E;
-  --principal-appui: #115E59;
-  --doux: #E6F4F1;
-  --piste: #E3ECE9;
-  --separateur: #EDF2F0;
-  --positif: #067647;
-  --negatif: #B42318;
+  --texte: #101530;
+  --texte-2: #4A5170;
+  --principal: #2B45D4;
+  --principal-appui: #2236AC;
+  --sur-principal: #FFFFFF;
+  --doux: #E7EBFD;
+  --piste: #DFE3F3;
+  --separateur: #ECEEF8;
+  --positif: #0A6E4A;
+  --negatif: #B4232F;
+  --sur-negatif: #FFFFFF;
+  --bandeau: #2B45D4;
+  --sur-bandeau: #FFFFFF;
+  --bandeau-controle: rgba(255, 255, 255, 0.12);
+  --bandeau-contour: rgba(255, 255, 255, 0.5);
+  --logo-fond: #2B45D4;
+  --logo-trait: #FFFFFF;
+  --logo-point: #FFC857;
+  --voile: rgba(16, 21, 48, 0.35);
+  --ombre-principal: rgba(43, 69, 212, 0.35);
+  /* Parts du camembert : teintes bien distinctes, gris pour « Autres ». */
+  --serie-1: #2B45D4;
+  --serie-2: #F59E0B;
+  --serie-3: #14B8A6;
+  --serie-4: #EC4899;
+  --serie-5: #8B5CF6;
+  --serie-6: #84CC16;
+  --serie-autres: #94A3B8;
+}
+
+/* Sombre : charte « Cap » (D62, D75). */
+:root[data-theme='sombre'] {
+  color-scheme: dark;
+  --fond: #0C0F1F;
+  --carte: #171B31;
+  --texte: #EEF0FC;
+  --texte-2: #A9AFD0;
+  --principal: #9EADFF;
+  --principal-appui: #BBC5FF;
+  --sur-principal: #0C1245;
+  --doux: #232A52;
+  --piste: #2A3052;
+  --separateur: #282E4D;
+  --positif: #5FD3A4;
+  --negatif: #FF9098;
+  --sur-negatif: #2A0508;
+  --bandeau: #222E80;
+  --sur-bandeau: #F2F4FF;
+  --bandeau-controle: rgba(255, 255, 255, 0.12);
+  --bandeau-contour: rgba(255, 255, 255, 0.5);
+  --logo-fond: #2B45D4;
+  --logo-trait: #FFFFFF;
+  --logo-point: #FFC857;
+  --voile: rgba(0, 0, 0, 0.6);
+  --ombre-principal: rgba(0, 0, 0, 0.45);
+  --serie-1: #9EADFF;
+  --serie-2: #F59E0B;
+  --serie-3: #2DD4BF;
+  --serie-4: #F472B6;
+  --serie-5: #8B5CF6;
+  --serie-6: #A3E635;
+  --serie-autres: #94A3B8;
+}
+
+/* Dimensions communes aux deux thèmes. */
+:root {
   --rayon: 20px;
   --haut: env(safe-area-inset-top, 0px);
   --bas: env(safe-area-inset-bottom, 0px);
@@ -47,7 +108,7 @@ button, input, select { font: inherit; color: inherit; }
   display: flex;
   flex-direction: column;
   background: var(--fond);
-  /* La bande de l'heure reste au fond menthe : la liste ne défile pas dessous. */
+  /* La bande de l'heure reste au fond de l'appli : la liste ne défile pas dessous. */
   padding-top: var(--haut);
 }
 
@@ -103,13 +164,13 @@ button, input, select { font: inherit; color: inherit; }
   margin: 0 6px 6px;
   transform: translateY(-14px);
   border: 0;
-  border-radius: 16px;
+  border-radius: 999px;
   background: var(--principal);
-  color: #fff;
+  color: var(--sur-principal);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 6px 16px rgba(15, 118, 110, 0.35);
+  box-shadow: 0 6px 16px var(--ombre-principal);
   cursor: pointer;
 }
 
@@ -173,24 +234,34 @@ button, input, select { font: inherit; color: inherit; }
   font-weight: 700;
 }
 
-.libelle-solde { margin: 20px 0 2px; font-size: 13px; }
-.solde { margin: 0; font-size: 36px; font-weight: 800; }
+/* Bandeau de l'accueil (charte « Cap ») : titre, compte affiché et solde, sur toute la largeur. */
+.bandeau { margin: -20px -16px 14px; padding: 18px 16px 20px; border-radius: 0 0 28px 28px; background: var(--bandeau); color: var(--sur-bandeau); text-align: center; }
+.bandeau .marque { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; text-align: left; }
+.bandeau .marque svg { border: 1.5px solid var(--bandeau-contour); border-radius: 9px; }
+.bandeau .titre-ecran { margin: 0; }
+.bandeau .selecteur select, .bandeau .bouton-rond { background: var(--bandeau-controle); color: var(--sur-bandeau); }
+.bandeau .selecteur select option { background: var(--carte); color: var(--texte); }
+.bandeau .selecteur select:focus-visible, .bandeau .bouton-rond:focus-visible { outline: 2px solid var(--sur-bandeau); }
+.libelle-solde { margin: 18px 0 0; font-size: 13px; }
+.solde { margin: 0; font-size: 42px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+/* Logo « Moneto » en tracés : le mot suit la couleur du texte. */
+.logo-moneto { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 4px 0 18px; color: var(--texte); }
 
 /* Boutons */
 .bouton {
   width: 100%;
   min-height: 48px;
   border: 0;
-  border-radius: 14px;
+  border-radius: 999px;
   background: var(--principal);
-  color: #fff;
+  color: var(--sur-principal);
   font-weight: 700;
   cursor: pointer;
 }
 
 .bouton:active { background: var(--principal-appui); }
 .bouton.secondaire { background: var(--piste); color: var(--texte); }
-.bouton.danger { background: var(--negatif); }
+.bouton.danger { background: var(--negatif); color: var(--sur-negatif); }
 .bouton.lien-danger { background: none; color: var(--negatif); margin-top: 8px; }
 
 .actions { display: flex; gap: 12px; margin-top: 16px; }
@@ -199,7 +270,7 @@ button, input, select { font: inherit; color: inherit; }
 .voile {
   position: fixed;
   inset: 0;
-  background: rgba(15, 26, 23, 0.35);
+  background: var(--voile);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -326,6 +397,19 @@ section .titre-section { margin-top: 20px; }
 
 /* Saisie */
 .montant-saisie { font-size: 24px !important; font-weight: 800; }
+
+/* Calculatrice (D58) */
+.ligne-montant { display: flex; gap: 8px; }
+.ligne-montant input { flex: 1; min-width: 0; }
+.bouton-calcul { flex: none; width: 48px; min-height: 48px; display: grid; place-items: center; border: 1px solid var(--piste); border-radius: 12px; background: var(--fond); color: var(--principal); cursor: pointer; }
+.bouton-calcul[aria-expanded="true"] { background: var(--doux); border-color: var(--principal); }
+.calculatrice { display: flex; flex-direction: column; gap: 8px; color: var(--texte); }
+.calculatrice .message { margin: 0; }
+.calcul-ecran { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; min-height: 40px; align-items: center; padding: 0 4px; font-size: 20px; overflow-wrap: anywhere; }
+.calcul-touches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.calcul-touches button { min-height: 44px; border: 0; border-radius: 12px; background: var(--piste); font-size: 20px; font-weight: 700; cursor: pointer; }
+.calcul-touches .large { grid-column: span 2; }
+.calcul-touches .valider { background: var(--principal); color: var(--sur-principal); }
 .champ select {
   min-height: 48px;
   border: 1px solid var(--piste);
@@ -408,7 +492,7 @@ section .titre-section { margin-top: 20px; }
 .depenses-budget li { display: flex; align-items: center; gap: 10px; min-height: 56px; }
 .depenses-budget li.exclue .ligne { opacity: 0.45; text-decoration: line-through; }
 .depenses-budget li.exclue .ligne-nom, .depenses-budget li.exclue .montant-budget { opacity: 0.45; text-decoration: line-through; }
-.bouton-petit { min-height: 44px; padding: 0 12px; border: 1px solid var(--piste); border-radius: 12px; background: var(--fond); font-weight: 700; font-size: 13px; color: var(--principal); }
+.bouton-petit { min-height: 44px; padding: 0 14px; border: 1px solid var(--piste); border-radius: 999px; background: var(--fond); font-weight: 700; font-size: 13px; color: var(--principal); }
 
 /* Récurrentes : carte « À valider » sur fond vert doux */
 .carte.a-valider { background: var(--doux); margin-bottom: 12px; }
@@ -606,7 +690,7 @@ section .titre-section { margin-top: 20px; }
 .lignes-a-valider { list-style: none; margin: 0; padding: 0; }
 .lignes-a-valider li { display: flex; align-items: center; gap: 12px; padding: 8px 0; font-weight: 600; }
 .lignes-a-valider li + li { border-top: 1px solid var(--piste); }
-.lignes-a-valider .bouton-petit { flex: none; background: var(--principal); border-color: var(--principal); color: #fff; }
+.lignes-a-valider .bouton-petit { flex: none; background: var(--principal); border-color: var(--principal); color: var(--sur-principal); }
 .montant-a-valider { display: block; font-size: 14px; font-weight: 700; margin-top: 2px; }
 .titre-lien { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .budget-accueil + .budget-accueil { margin-top: 12px; }
@@ -635,3 +719,24 @@ section .titre-section { margin-top: 20px; }
 .ligne-budget { align-items: center; }
 .detail-graphique .titre-section:first-child { margin-top: 0; }
 .detail-graphique .carte { background: var(--fond); }
+
+/* Réglages › Icônes (D63) */
+.carte.pack { display: block; width: 100%; margin-bottom: 12px; border: 2px solid transparent; text-align: left; color: var(--texte); cursor: pointer; }
+.carte.pack.choisi { border-color: var(--principal); }
+.pack-titre { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; margin-bottom: 10px; }
+.pack-actif { color: var(--principal); font-size: 13px; }
+.pack-apercu { display: flex; justify-content: space-between; }
+
+/* Sélection multiple (D69) : cases à cocher et barre d'actions, qui couvre la barre des onglets. */
+.coche-ligne { flex: none; width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--texte-2); display: grid; place-items: center; font-weight: 800; }
+.coche-ligne.cochee { background: var(--principal); border-color: var(--principal); color: var(--sur-principal); }
+.coche-ligne.absente { visibility: hidden; }
+.ligne.non-cochable { opacity: 0.4; cursor: default; }
+.place-selection { height: 80px; }
+.barre-selection { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; max-width: 480px; margin: 0 auto;
+  background: var(--carte); border-top: 1px solid var(--separateur); padding: 10px 12px calc(var(--bas) + 10px); }
+.selection-tete { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.selection-actions { display: grid; grid-template-columns: repeat(4, auto); gap: 8px; }
+.selection-actions .bouton-petit { padding: 0 6px; }
+.selection-actions .supprimer { color: var(--negatif); }
+.barre-selection button:disabled { opacity: 0.45; }

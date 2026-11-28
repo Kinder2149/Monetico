@@ -1,7 +1,8 @@
 // Pictogrammes au trait : barre du bas dessinée pour Moneta, catégories issues de Lucide.
 
-import { ArrowLeftRight, ImagePlus, Settings, Wallet } from 'lucide-react';
-import { DESSINS } from './dessins.js';
+import { useSyncExternalStore } from 'react';
+import { ArrowLeftRight, Calculator, ImagePlus, Settings, Wallet } from 'lucide-react';
+import { DESSINS, TRAITS, image3d, lirePack, abonnerPack } from './dessins.js';
 
 function Trait({ children, taille = 24 }) {
   return (
@@ -11,6 +12,32 @@ function Trait({ children, taille = 24 }) {
     </svg>
   );
 }
+
+// Logo « Moneto » (D75) : un « m » en deux arches et une pièce en point de mire. Tout est en tracés,
+// aucune police n'est nécessaire. L'icône et le lancement Android reprennent les mêmes dessins.
+export const SigneMoneto = ({ taille = 30 }) => (
+  <svg width={taille} height={taille} viewBox="0 0 512 512" aria-hidden="true">
+    <rect width="512" height="512" rx="120" fill="var(--logo-fond)" />
+    <path d="M112 384V260a72 72 0 0 1 144 0V384M256 260a72 72 0 0 1 144 0V384" fill="none" stroke="var(--logo-trait)"
+      strokeWidth="56" strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx="400" cy="112" r="42" fill="var(--logo-point)" />
+  </svg>
+);
+
+export const LogoMoneto = () => (
+  <div className="logo-moneto" role="img" aria-label="Moneto">
+    <SigneMoneto taille={52} />
+    <svg width="139" height="31" viewBox="0 6 217 48" fill="none" stroke="currentColor" strokeWidth="10"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 47V25M5 34a9 9 0 0 1 18 0V47M23 34a9 9 0 0 1 18 0V47" />
+      <circle cx="67" cy="36" r="11" />
+      <path d="M93 47V25M93 35a10 10 0 0 1 20 0V47" />
+      <path d="M128 36H150A11 11 0 1 0 146.8 43.8" />
+      <path d="M167 14V40q0 7 8 7h1M161 25H176" />
+      <circle cx="201" cy="36" r="11" />
+    </svg>
+  </div>
+);
 
 export const IconeAccueil = () => (
   <Trait><path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V20h14V9.5" /><path d="M10 20v-5h4v5" /></Trait>
@@ -36,13 +63,14 @@ export const IconeReglages = () => <Settings size={22} strokeWidth={2} aria-hidd
 export const IconePhoto = () => <ImagePlus size={20} strokeWidth={2} aria-hidden="true" />;
 
 export const IconeTransfert = () => <ArrowLeftRight size={20} strokeWidth={2} aria-hidden="true" />;
+export const IconeCalculatrice = () => <Calculator size={22} strokeWidth={2} aria-hidden="true" />;
 
 export const IconePlus = () => (
   <Trait taille={28}><path d="M12 5v14" /><path d="M5 12h14" /></Trait>
 );
 
-// --- Icônes de catégories : dessins en couleur « Fluent Emoji Flat », licence MIT (D42) ---
-// Seuls les dessins listés dans dessins.js sont intégrés à l'appli ; la clé est ce qui est enregistré en base.
+// --- Icônes de catégories : trois packs (D63), « Fluent Emoji Flat » par défaut (D42) ---
+// Seules les clés listées dans dessins.js sont proposées ; la clé est ce qui est enregistré en base.
 
 export const ICONES_CATEGORIES = DESSINS;
 
@@ -74,9 +102,17 @@ export function iconeParNom(nom = '') {
   return 'ellipsis';
 }
 
-export function IconeCategorie({ nom, taille = 20 }) {
+// `pack` force un pack (aperçu des Réglages) ; sinon c'est le pack choisi.
+export function IconeCategorie({ nom, taille = 20, pack }) {
+  const actif = useSyncExternalStore(abonnerPack, lirePack, lirePack);
+  const choisi = pack ?? actif;
   const dessin = DESSINS[nom];
-  return dessin
-    ? <svg width={taille} height={taille} viewBox="0 0 32 32" aria-hidden="true" dangerouslySetInnerHTML={{ __html: dessin }} />
-    : null;
+  if (!dessin) return null;
+  if (choisi === '3d') return <img src={image3d(nom)} width={taille} height={taille} alt="" />;
+  if (choisi === 'trait') {
+    const Pictogramme = TRAITS[nom];
+    // Un trait paraît plus grand qu'un dessin plein : un peu réduit.
+    return <Pictogramme size={Math.round(taille * 0.75)} strokeWidth={1.75} aria-hidden="true" />;
+  }
+  return <svg width={taille} height={taille} viewBox="0 0 32 32" aria-hidden="true" dangerouslySetInnerHTML={{ __html: dessin }} />;
 }

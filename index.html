@@ -3,8 +3,37 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#F4F7F6" />
-    <title>Moneta</title>
+    <!-- Remplie par main.jsx avec la couleur de fond du thème. -->
+    <meta name="theme-color" content="" />
+    <title>Moneto</title>
+    <!-- Apparence (D62) : « auto » suit le téléphone, sinon « clair » ou « sombre ». Ce script est ici, et non
+         dans un module, pour poser le thème avant le premier affichage (pas d'éclair clair à l'ouverture). -->
+    <script id="apparence">
+      (function () {
+        var CLE = 'moneta.apparence';
+        var telephone = window.matchMedia('(prefers-color-scheme: dark)');
+        var abonnes = [];
+        var choix = 'auto';
+        try { choix = localStorage.getItem(CLE); } catch (e) { /* choix par défaut */ }
+        if (choix !== 'clair' && choix !== 'sombre') choix = 'auto';
+        function theme() { return choix === 'auto' ? (telephone.matches ? 'sombre' : 'clair') : choix; }
+        function appliquer() {
+          document.documentElement.dataset.theme = theme();
+          abonnes.forEach(function (f) { f(theme()); });
+        }
+        telephone.addEventListener('change', appliquer);
+        window.apparence = {
+          lire: function () { return choix; },
+          choisir: function (nouveau) {
+            choix = nouveau;
+            try { localStorage.setItem(CLE, nouveau); } catch (e) { /* vaut jusqu'à la fermeture */ }
+            appliquer();
+          },
+          abonner: function (f) { abonnes.push(f); f(theme()); },
+        };
+        appliquer();
+      })();
+    </script>
   </head>
   <body>
     <div id="racine"></div>

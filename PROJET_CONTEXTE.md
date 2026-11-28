@@ -11,8 +11,7 @@ Dernière mise à jour : 2026-11-28 — APK 1.0.0 refait et documenté (claude/b
 
 ```
 STATUT DU PROJET : Actif
-MISSION : Évolutions et APK final (blocs F, I et G réunis) — En attente de ma capture
-CAPTURE : Moneto sur ton téléphone, APK 1.0.0 installé (accueil, puis Comptes › roue dentée › Sauvegarde, puis Réglages › À propos) — H1 : icône et nom « Moneto » ; H2 : connecté à Google, « Dernière sauvegarde : à l'instant » ; H3 : une opération saisie, « Restaurer depuis le Drive », écran « Restaurer la sauvegarde du … ? », puis Annuler ; H4 : « Version de Moneto 1.0.0 »
+MISSION : Évolutions et APK final (blocs F, I et G réunis) — Close (validée par Kinder le 2026-11-28 sans capture ; dispense écrite : « Je valide j'ai utilisé sur téléphone, connexion google sans problème, clôture et fusionne »)
   Étape : F0 à F7 — Close — critère : section 10, « Bloc F » (tests de code ; icône et lancement Android non vus à l'écran)
   Étape : I1 à I4 — Close — critère : section 10, « Bloc I » (130 tests réussis)
   Étape : G0 à G3 — Close — critère : section 10, « Bloc G » (clé créée par Kinder, version 1.0.0, client Google « Moneto publication », APK signé vérifié)
@@ -314,6 +313,8 @@ Présentation commune des écrans (bloc E, D47 à D55) :
 | P9 | Version ordinateur : forme (appli dans le navigateur ou installée) et règle en cas de modification sur les deux appareils. | Avant l'étape 15 |
 
 ## 8. Méthode de travail
+
+> **2026-11-28** : mission « Évolutions et APK final » close et fusionnée dans `main` sur accord écrit de Kinder (usage sur son téléphone, connexion Google sans problème ; pas de capture, R72 du projet Méthode).
 
 Six phases, aucune ne se saute : débroussaillage → réflexion → figeage → plan → cadrage d'étape → implémentation.
 Phases 1 à 5 terminées le 2026-11-03 (critères validés). **Phase en cours : 6 — Blocs F, I et G codés et vérifiés (2026-11-28), APK 1.0.0 refait et signé. Reste : fusion sur l'accord écrit de Kinder, puis sa capture finale.**

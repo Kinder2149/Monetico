@@ -1,5 +1,8 @@
 # CHANGELOG — Moneta
 
+## 2026-11-28 — Mission « Évolutions et APK final » close et fusionnée
+- Validation et accord de fusion de Kinder : « Je valide j'ai utilisé sur téléphone, connexion google sans problème, clôture et fusionne ». Connexion Google (capture H2) prouvée par son usage, sans capture (dispense).
+
 ## 2026-11-28 — Évolutions et APK final : APK refait et documentation (étape close)
 - APK 1.0.0 (version 2) refait depuis claude/bloc-i, signé avec la clé de publication (même certificat que l'APK du 2026-11-26, pas la clé de test). L'ancien est gardé dans `rapports/Moneto-1.0.0-avant-verification.apk`.
 - Contenu de l'appli identique à celui de l'APK du 2026-11-26 (504 fichiers de contenu comparés, aucune différence, contrôlé par la session mère) ; version lue dans l'APK : 1.0.0. 130 tests réussis.

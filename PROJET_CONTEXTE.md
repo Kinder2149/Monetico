@@ -16,7 +16,7 @@ MISSION : Évolutions et APK final (blocs F, I et G réunis) — En implémentat
   Étape : I1 à I4 — Close — critère : section 10, « Bloc I » (130 tests réussis)
   Étape : G0 à G3 — Close — critère : section 10, « Bloc G » (clé créée par Kinder, version 1.0.0, client Google « Moneto publication », APK signé vérifié)
   Étape : Suite complète des tests — Close — critère : 3_CHANTIER §6, C1 et C3 : le build passe ; le niveau N3 passe par le banc, tout vert ou rouges connus
-  Étape : Vérification finale par une sous-conversation neuve — Planifiée — critère : section 10, F8, I5 et G4 : vérification par une session neuve ; l'APK s'installe et Moneta s'ouvre avec le bon nom et la bonne icône, hors connexion l'appli fonctionne, la connexion Google propose le compte
+  Étape : Vérification finale par une sous-conversation neuve — Close — critère : section 10, F8, I5 et G4 : vérification par une session neuve ; l'APK s'installe et Moneta s'ouvre avec le bon nom et la bonne icône, hors connexion l'appli fonctionne, la connexion Google propose le compte
   Étape : APK refait et documentation — Planifiée — critère : section 10, G5 : APK refait après la vérification, documents à jour, fusion sur accord écrit de Kinder, test final sur son vrai téléphone avec captures
 MISSION : Bloc A — Saisie de base (étapes 1 à 6) — Close
 MISSION : Bloc B — Import (étape 7) — Close

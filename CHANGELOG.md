@@ -1,5 +1,10 @@
 # CHANGELOG — Moneta
 
+## 2026-11-28 — Évolutions et APK final : vérification finale (étape close)
+- Sous-conversation neuve (Sonnet), aperçu et téléphone virtuel : G1 à G6, I-F1 à I-F6, installation avec nom et icône, hors connexion : 14 critères réussis sur 15, aucun échec.
+- Non vérifié : la connexion Google propose le compte (l'écran Google s'ouvre, mais le téléphone virtuel n'a aucun compte) ; à prouver par la capture H2 de Kinder sur son téléphone.
+- Défauts de visuel non bloquants, pour la clôture : bande de l'heure d'une autre couleur que le bandeau (aperçu et mode forcé) ; onglet de mois coupé ; opération masquée très pâle en clair ; packs « Couleur plat » et « 3D » presque identiques ; flèche aussi sur les catégories sans sous-catégorie ; grand vide autour de la flèche retour, jauge hors de la carte ; titre « Aujourd'hui » redondant.
+
 ## 2026-11-28 — Évolutions et APK final : suite complète des tests (étape close)
 - Banc d'essai sur claude/bloc-i (version b309061) : 130 tests réussis sur 130, aucun rouge ; le build passe ; aucun fichier hors périmètre ; main n'a rien de plus que la branche.
 - Le banc de ce projet ne couvre que les calculs et les écrans simulés (N1) : l'écran et le téléphone sont vus à la vérification finale.

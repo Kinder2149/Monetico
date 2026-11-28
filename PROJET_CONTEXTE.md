@@ -3,7 +3,7 @@
 > Document de référence du projet. Toute décision figée est en section 6.
 > Ce qui n'est pas écrit ici n'est pas décidé : on demande à Kinder.
 
-Dernière mise à jour : 2026-11-28 — APK 1.0.0 refait et documenté (claude/bloc-i) ; fusion en attente de l'accord écrit de Kinder, puis sa capture.
+Dernière mise à jour : 2026-11-28 — mission « Évolutions et APK final » close (APK 1.0.0), fusionnée dans main sur accord écrit de Kinder ; aucune mission en cours.
 
 ---
 
@@ -21,7 +21,7 @@ MISSION : Évolutions et APK final (blocs F, I et G réunis) — Close (validée
 MISSION : Bloc A — Saisie de base (étapes 1 à 6) — Close
 MISSION : Bloc B — Import (étape 7) — Close
 MISSION : Bloc C — Le reste (étapes 8 à 14, fusionné dans main, R29) — Close (validée par Kinder le 2026-11-28 sans capture ; dispense écrite : « Monetico est validé, je l'utilise depuis une semaine »)
-PHASE : 6 Implémentation
+PHASE : aucune mission en cours
   Étape : 8 à 13 Budgets, récurrentes, prêts, graphiques, icône galerie, réglages — Close — critère : critères de la section 10 vérifiés sur le téléphone virtuel le 2026-11-04 (écart de l'étape 12 accepté, D29)
   Étape : 14 Sauvegarde Google Drive — Close — critère 1 vérifié sur le téléphone virtuel (2026-11-18) ; critères 2 à 7 : les 6 manipulations testées et validées par Kinder avec sa connexion Google (2026-11-24, sur l'APK de test du 2026-11-24) — critère : sans connexion Google l'appli fonctionne ; connecté, « Dernière sauvegarde : à l'instant » ; la sauvegarde suit chaque modification, « en attente » hors connexion, puis part seule ; restauration depuis le Drive (section 10, 7 critères)
   Étape : Corrections après test (D34 à D41) — Codées, vérifiées dans l'aperçu — critère : section 10, « Corrections après test »
@@ -30,7 +30,7 @@ PHASE : 6 Implémentation
 MISSION : Bloc E — Refonte des écrans (étapes E0 à E11) — Close (validée par Kinder le 2026-11-28 sans capture ; dispense écrite : « Monetico est validé, je l'utilise depuis une semaine »)
   Étape : E0 à E10 — Close — critère : section 10, « Bloc E » (tests de code, 78 réussis le 2026-11-26)
   Étape : E11 Clôture — Close — critère : fusion sur accord écrit de Kinder (2026-11-26) faite ; test final avec capture dispensé par Kinder le 2026-11-28 (R72)
-MISSION : Bloc D — Version ordinateur (étape 15) — En attente (5), après l'APK final
+MISSION : Bloc D — Version ordinateur (étape 15) — En attente (5)
   Étape : 15 Moneta sur PC — Planifiée — critère : voir section 10 (P9 à trancher avant)
 SESSIONS : aucune
 IDÉES PARQUÉES :

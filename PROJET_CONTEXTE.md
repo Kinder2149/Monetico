@@ -10,7 +10,7 @@ Dernière mise à jour : 2026-11-28 — mission « Évolutions et APK final » c
 ## STATUT — fait foi pour les statuts (lu par Pilotage et par le tableau de mission)
 
 ```
-STATUT DU PROJET : Actif
+STATUT DU PROJET : En pause
 MISSION : Évolutions et APK final (blocs F, I et G réunis) — Close (validée par Kinder le 2026-11-28 sans capture ; dispense écrite : « Je valide j'ai utilisé sur téléphone, connexion google sans problème, clôture et fusionne »)
   Étape : F0 à F7 — Close — critère : section 10, « Bloc F » (tests de code ; icône et lancement Android non vus à l'écran)
   Étape : I1 à I4 — Close — critère : section 10, « Bloc I » (130 tests réussis)

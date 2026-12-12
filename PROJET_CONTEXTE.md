@@ -15,7 +15,7 @@ MISSION : aucune
 REPRISE
   Fait : APK 1.0.0 livré (blocs A à I, F, G et E), validé par Kinder le 2026-11-28 ; fusionné dans main sur accord écrit de Kinder.
   Reste : Bloc D, étape 15 « Moneta sur PC » (planifiée, critère en section 10, P9 à trancher avant).
-  Prochaine action : À trancher par Kinder : lancer le Bloc D (étape 15, version ordinateur) ou garder Moneta en pause ?
+  Prochaine action : Aucune : projet en pause (décision de Kinder, 2026-12-12) ; à sa reprise : lancer le Bloc D (étape 15, version ordinateur) ou garder Moneta en pause ?
   Branche : à vérifier (aucune mission ouverte)
   Date : 2026-12-12
 SERVICES : section 2

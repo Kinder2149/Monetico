@@ -305,6 +305,13 @@ Présentation commune des écrans (bloc E, D47 à D55) :
 | D75 | **Charte et logo (F6)** : Kinder choisit la **piste C « Cap »** (bleu, solde sur bandeau, police Manrope gardée, logo « Moneto » de la maquette `rapports/maquettes-charte.html`). Elle remplace « Menthe claire » (D17, section 5), en clair et en sombre. | 2026-11-26 |
 | D76 | **Mission réunie** : blocs F, I et G forment une seule mission ; l'APK final est refait après la vérification (décision de Kinder, R69 du projet Méthode) ; remplace sur ce point l'ordre F, I, G des décisions antérieures. | 2026-11-28 |
 
+### Règles reprises de la méthode v9 (12/12/2026)
+
+> Textes sortis de METHODO par la v9, copiés mot pour mot (mission C du chantier v9, étape C2).
+
+**R69** (tri : P Monetico ; source : registre, ligne 231, absente de METHODO)
+> **R69** — Monetico : les blocs F, I et G forment une seule mission ; l'APK final est refait après la vérification de cette mission. (mission « Chantier final »)
+
 ## 7. Points ouverts (à trancher au moment indiqué)
 
 | # | Point | Quand |
